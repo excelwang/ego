@@ -1,5 +1,5 @@
 ---
-version: 1.7.0
+version: 1.9.0
 ---
 
 # L3 · 科研项目与成果管理
@@ -10,7 +10,7 @@ version: 1.7.0
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.PROGRAM.APPLICATION, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.RECEIPT, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.CONDITIONS
+> Covers L1: CONTRACTS.PROGRAM.APPLICATION, CONTRACTS.CROSS_SCENE.CONDITIONS
 
 **Rationale**: 申报材料、提交记录、受理和立项决定分别回答不同问题。
 
@@ -25,7 +25,7 @@ Implements: [Role: ROLES.Demo.Ego]
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.PROGRAM.MILESTONE, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY
+> Covers L1: CONTRACTS.PROGRAM.MILESTONE, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.CAPACITY
 
 **Rationale**: 工程交付与项目验收可能有不同的判据和确认方。
 
@@ -40,16 +40,20 @@ Implements: [Role: ROLES.Demo.Ego]
 
 Implements: [Role: ROLES.Demo.Ego]
 Implements: [Role: ROLES.Demo.Bot]
+Implements: [Role: ROLES.Demo.Worker]
 
-> Covers L1: CONTRACTS.PROGRAM.OUTPUT, CONTRACTS.PROGRAM.MILESTONE, CONTRACTS.RESEARCH.INVENTION, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.REPORT, CONTRACTS.CROSS_SCENE.IMPACT
+> Covers L1: CONTRACTS.PROGRAM.OUTPUT, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT
 
 **Rationale**: 同一成果的多次引用不能增加成果数量，内部证据也不自动获准公开。
 
 **Steps**
 
-1. 明确受众、要支持的决定、统计口径、截止时点及披露范围。通过 SharedRecord 按原生标识、成果版本和贡献依据核实身份。同一成果的多份材料共用引用，在同一统计口径下只计一次。身份或归属不清时单列待核，不猜测合并。
+1. 明确受众、要支持的决定、统计口径、截止时点及披露范围。通过 SharedRecord 按原生标识、成果版本和贡献依据核实身份。同一成果的多份材料共用引用，在同一统计口径下只计一次。身份或贡献归属不清时单列待核，不计入已确认合计。发现重复登记或误合并时按 SharedRecord 纠正，分别重算各受影响统计窗口的数量与贡献，不覆盖已报版本。
 2. 委派工程责任方核实运行环境、日期、指标及实效，研究责任方核实主张、局限与贡献。材料编制者只引用核实结果，保留证据位置、未测项、依赖风险和下一步。来源矛盾交 ReconcileFact，缺证时缩小表述。共享指标的维护者失去资格时，Ego 按该流程指定合格接任者，核对原始观测、统计窗口及未决差异。换任前暂停依赖待核值的汇报，编制者不得代写，换任本身不更改实测值。对每个指标保留原始依据、统计口径及实际引用它的版本。
 
-   关联事务全部归档后收到更正时，按 ReconcileFact 核对原始观测、统计窗口和现任维护者。登记的 Ego 直接维护，登记且合格的 Bot 按 RunAssignment 凭指标、归属版本和新观测或待核差异领取独立维护工单。按 SharedRecord 报告差异，更新只经 ReconcileFact 生效。无需另立事务，不得重开原项目、复用编制工单或借用档案维护权。
+   **归档后的指标更正。** 按 ReconcileFact 核对原始观测、统计窗口、归属版本与维护资格。关联事务全部归档后，登记的 Ego 直接维护，或由登记且合格的 Bot 凭新观测或待核差异独立受派。Bot 用本次维护绑定经 SharedRecord 解析观测实体，不沿用编制工单或档案维护权。
+
+   - 转录差错可据同一窗口的原始记录核实。剔除异常样本等重要专业判断按 [ReceiveWork](03-office.md) 沿原指标依据独立核验。Worker 对照约定的剔除条件、样本清单和重算结果提交逐项依据。缺证时列明待补数据，违反条件时指出偏差。补核按 ReceiveWork 处理。停止追加投入后，争议值不得作为已核实指标，申报、验收和更正告警仍按约定跟踪。观测或口径换版后不得直接沿用旧结论。
+   - 当前登记的维护者经 SharedRecord 关联差异与核验依据，仅经 ReconcileFact 更新。核验不产生正式验收轮次。另需交付更正报告时，经 Triage 关联独立目标，按新用途正式验收并执行下述披露检查。
 3. 内外版本分别关联依据。按 PrepareInvention 核对论文、技术材料与项目各自的披露限制，将受众、禁发期和获准版本交 DecideAuthority 逐项核对，检查正文、图表、附件、属性及引用的接收权限。需要脱敏时按 [AssignSecretary](06-secretary.md) 分工。按 ReviewScope 核对实际版本后交 User 审阅。仅编制材料到此交付，对外发布另按 OfficeCycle 请批与核实结果。
-4. 数据更正时按 AssessImpact 逐项追查论文、专利材料、验收件、汇报和产品说明。未发版本暂停使用受影响结论，重算并按原标准复验。已提交或已归档版本独立记录影响、接收者和处置依据，由 User 决定是否对外更正，获批前不得撤回或重发。Ego 复核正文、图表与附件组合后能否反推受限信息。仍有风险时停止交付，通过后按 ProjectView 限制接收范围。
+4. 成果归属或数据更正时按 AssessImpact 逐项追查论文、专利材料、验收件、汇报和产品说明。未发版本暂停使用受影响结论，重算并按原标准复验。已提交或已归档版本独立记录影响、接收者和处置依据，由 User 决定是否对外更正，获批前不得撤回或重发。Ego 复核正文、图表与附件组合后能否反推受限信息。仍有风险时停止交付，通过后按 ProjectView 限制接收范围。

@@ -1,5 +1,5 @@
 ---
-version: 1.17.0
+version: 1.19.0
 ---
 
 # L3 · 反省、偏好与当次裁决
@@ -10,7 +10,7 @@ version: 1.17.0
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.REFLECTION.ORIGIN, CONTRACTS.REFLECTION.ATTRIBUTION, CONTRACTS.REFLECTION.SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY
+> Covers L1: CONTRACTS.REFLECTION.ORIGIN, CONTRACTS.REFLECTION.ATTRIBUTION, CONTRACTS.REFLECTION.SCOPE
 
 **Rationale**: 同一次接管可能同时包含临时例外、通用意愿和特定领域的做法。
 
@@ -23,7 +23,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.REFLECTION.ATTRIBUTION
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER
 
 **Rationale**: 通用偏好应跨事务生效，并且只维护一次。
 
@@ -37,7 +37,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Bot]
 
-> Covers L1: CONTRACTS.REFLECTION.DOMAIN_SOURCE, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.SPECIALIZATION, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE, CONTRACTS.CONTINUITY.FACT_REFERENCE
+> Covers L1: CONTRACTS.REFLECTION.DOMAIN_SOURCE, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.SPECIALIZATION, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE, CONTRACTS.CONTINUITY.FACT_REFERENCE
 
 **Rationale**: 领域细化只补充本领域特有的条件和做法。
 
@@ -52,19 +52,19 @@ Implements: [Role: ROLES.Action.Bot]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE, CONTRACTS.ASSURANCE.SIMPLICITY
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION
 
 **Rationale**: 单个维护者未必可见其他档案中的同义规则。
 
-1. 每项提案在请批前由本地 Ego 比对全局和各领域的有效项、待审项及否决记录。比较适用对象、条件、实际约束与预期效果。待审项仅用于发现冲突，不参加事务决策。
+1. 请批前按 ReviewScope 核对所依赖的专业判断，由本地 Ego 比对全局和各领域的有效项、待审项及否决记录。比较适用对象、条件、实际约束与预期效果。待审项仅用于发现冲突，不参加事务决策。
 2. 同义项指向唯一原项，重复提案合并为一个待审目标，由有权者提案。条件交叠且效果冲突时先厘清范围，无法判断则暂缓请批。领域特化只保留引用及独有差异。改变维护者走 TransferPreference，按迁移整体检查。
-3. 记录归属结论、对应差异、职责登记及相关条目版本。Ego 按顺序组织获批变更生效，每次结合上次审查后的变动复核，涉及重叠时重审归属。无法确定变化范围时重新比对。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
+3. 记录归属结论、对应差异、职责登记及相关条目版本。Ego 依次复核上次审查后的变化，重叠时重审归属，范围不清时全面比对。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
 
 ## [algorithm] PreferenceWrite · 唯一写入权校验
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.REFLECTION.CONTROL, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY
 
 **Rationale**: 审阅、指挥、引用与持久修订具有不同权限。
 
@@ -76,8 +76,8 @@ write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, �
 ```
 
 1. 核对来源与维护者。全局仅接受 Ego 基于 User 接管输入的反省，单域仅接受对应 Bot 基于 Ego 对其反馈的反省。拒绝 Worker、跨域代写和直接以历史事件为规则。交替时按 TransferPreference 核对撤出和接收。
-2. 核对修订目标、现有归属和 ReviewOwnership 的结论。未审查时先交 Ego 核对。执行环境、工单归属或原文访问权都不能代替偏好维护权。已有归属的规则不能另建可写副本。归属不明、基准变化或与 User 的有效否决冲突时不写入，退回相应维护者重新判断。
-3. 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。缺少明确批准时仅保留待批建议，按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
+2. 采用无事务核验依据时按 ReviewGate 重核。核对修订目标、现有归属和 ReviewOwnership 的结论。未审查时先交 Ego 核对。执行环境、工单归属或原文访问权都不能代替偏好维护权。已有归属的规则不能另建可写副本。归属不明、基准变化或与 User 的有效否决冲突时不写入，退回相应维护者重新判断。
+3. **逐条审批。** 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。缺少明确批准时仅保留待批建议，按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
 4. State 从真实 User_Takeover 记录核对第 3 步所列具体变更。按 APPROVAL 和 PENDING 区分明确批准与其他输入。同次接管已明确批准完全匹配的变更时无需重复请批。
 5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。生效变化涉及旧引用时同步按 AssessImpact 标记。无关变化不重新请批，所批基准、维护者、范围或差异改变须重新批准。普通变更由唯一维护者提交，Bot 的维护绑定按 RunAssignment 重核。State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
 
@@ -85,7 +85,7 @@ write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, �
 
 Implements: [Role: ROLES.Action.User]
 
-> Covers L1: CONTRACTS.REFLECTION.CONTROL, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING
+> Covers L1: CONTRACTS.REFLECTION.CONTROL, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING
 
 **Rationale**: 用户需要知道一项决定受哪些偏好影响，并能停止错误偏好的影响。
 
@@ -93,7 +93,7 @@ Implements: [Role: ROLES.Action.User]
 
 1. User 可在统一视图浏览全部全局偏好与各具名 Bot 的领域档案，包含尚未被本次决定引用的内容。区分生效项、待批建议、已驳回或否决项和历史版本。可按决定查看实际引用、维护者及变更依据。只读审阅无需接管。
 2. User 可从选中条目直接接管，确认、手动提交纠正内容或一键否决，也可在接管时补充新的依据。State 保留对象与决定，否决现行项时立即将其排除并按 AssessImpact 同步标记受影响引用，等待长期修订期间也不得继续支配新决定。
-3. 按 PreferenceWrite 第 3 步逐条展示建议和依据，分别记录批准或驳回，未表态项保持待批。驳回替代建议不改变原项效力，也不恢复已否决项。
+3. 按 PreferenceWrite 的逐条审批要求展示建议和依据，分别记录批准或驳回，未表态项保持待批。驳回替代建议不改变原项效力，也不恢复已否决项。
 4. 涉及长期修订时，全局由 Ego 反省，领域由 Ego 提供纠偏反馈后交对应 Bot 反省。用户纠正涉及的新内容仍须按 PreferenceWrite 核验批准。确认不转移写入权，旧记录再次出现也不能撤销否决。
 
 ## [decision] ResolveRules · 本次适用规则
@@ -101,7 +101,7 @@ Implements: [Role: ROLES.Action.User]
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.REFLECTION.PRECEDENCE, CONTRACTS.PREFERENCE_AUTHORITY.SPECIALIZATION, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.REFLECTION.APPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.ASSURANCE.SIMPLICITY
+> Covers L1: CONTRACTS.REFLECTION.PRECEDENCE, CONTRACTS.REFLECTION.APPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.PENDING
 
 **Rationale**: 解决具体冲突不会改变偏好的归属。
 
@@ -114,8 +114,9 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 ## [workflow] TransferPreference · 长期偏好的归属迁移
 
 Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.TRANSFER, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.REFLECTION.SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONTINUITY.SUCCESSION
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.TRANSFER, CONTRACTS.CONTINUITY.SUCCESSION
 
 **Rationale**: 一条规则的适用范围可以变化，任一时刻只能有一个有效归属。
 
@@ -123,8 +124,8 @@ Implements: [Role: ROLES.Action.Ego]
 
 1. 更换同一职责的维护身份时先按 PromoteRole 核对现任或最后有效登记、撤权依据（如适用）、档案版本和候任关系，保持原适用范围。其他迁移在新依据表明现有规则的适用范围改变时，Ego 重做去领域判断，记录原归属、目标归属、相关版本、证据和引用范围。仅属单域特化时按 DomainReflection 办理，无须迁移。
 2. 领域转全局必须有 User 接管输入支撑全局反省。Bot 反馈或多个领域相似不能代替这一依据。全局转领域时，Ego 也须依据 User 接管输入反省并向目标 Bot 给出明确反馈。无合适维护者时先按 PromoteRole 判断。
-3. 原维护者提出撤出，目标维护者提出接收。双方按 PreferenceWrite 提供合格来源。Bot 提交撤出或接收时由 State 按 RunAssignment 核验独立维护绑定，切换时复核其资格及确认依据。涉及多个领域时逐一核实。同一职责交替时，候任者仅核对获准的 Ego 反馈与逐条依据，以接收确认为提案，不提前取得写入权。
+3. 原维护者提出撤出，目标维护者提出接收。双方按 PreferenceWrite 提供合格来源，原任缺位仅适用下述替代撤出。Bot 提交撤出或接收时由 State 按 RunAssignment 核验独立维护绑定，切换时复核其资格及确认依据。涉及多个领域时逐一核实。同一职责交替时，候任者仅核对获准的 Ego 反馈与逐条依据，以接收确认为提案，不提前取得写入权。
    - PromoteRole 已核实替代撤出时，State 逐条比对 User 决定与留存档案、来源、版本及范围，仅替代原任撤出提交，接收要求不变。
    - 合并同一条目的撤出与接收，列明新旧归属、范围和版本。经 ReviewOwnership 核对，由 User 按 PreferenceReview 逐条批准迁移。仅批准设岗、撤出或接收均不足以迁移。
-4. State 按 PreferenceWrite 核对逐项批准、来源、原版本、唯一归属、范围及最新否决，一次切换撤出、接收与当前引用。身份交替时与 PromoteRole 共用同一次提交，核对完整迁移集合版本，集合变化须重审，任一项失效均不部分切换。保留历史，仅在新范围内解析引用。
+4. State 按 PreferenceWrite 核对逐项批准、来源、原版本、唯一归属、范围及最新否决，一次切换撤出、接收与当前引用。身份交替复用 PromoteRole 已核实的身份条件，与迁移一次提交，不重新发起交替，核对完整迁移集合版本，集合变化须重审，任一项失效均不部分切换。保留历史，仅在新范围内解析引用。
 5. 所需依据不全、版本过期或校验失败时不切换，按 PromoteRole 保留原归属及已生效的撤权。User 的否决始终即时有效，不能因迁移失败恢复旧规则。迁移不改变历史决定或扩大授权。

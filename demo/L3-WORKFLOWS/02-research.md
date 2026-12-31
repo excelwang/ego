@@ -1,5 +1,5 @@
 ---
-version: 1.15.0
+version: 1.17.0
 ---
 
 # L3 · 科学研究与学术成果
@@ -10,14 +10,14 @@ version: 1.15.0
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.SECRETARY.PREFERENCES, CONTRACTS.RESEARCH.THESIS, CONTRACTS.RESEARCH.SUBMISSION, CONTRACTS.RESEARCH.REVISION, CONTRACTS.RESEARCH.LITERATURE, CONTRACTS.RESEARCH.SOURCES, CONTRACTS.RESEARCH.BLIND, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.PERIODS
+> Covers L1: CONTRACTS.RESEARCH.THESIS, CONTRACTS.RESEARCH.SUBMISSION, CONTRACTS.RESEARCH.REVISION, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.PERIODS
 
 **Rationale**: 研究结论、匿名评审材料与公开提交稿需要分别核实。
 
 **Steps**
 
 1. 围绕科学问题明确检索范围。首次检索、获准来源更新或约定复查时，按需委派 Worker 筛选文献并更新研究脉络。持续检索按 ObserveSignal 关联主题、来源、期次与上次覆盖时点。周期调整后，按来源和检索条件比对已查区间，复用仍适用的结果，补查遗漏、更新和新增范围。Ego 从截稿与返修期限倒推修改、出处核查、双盲评审、格式检查和审批耗时，按 WatchTiming 设定提醒，预计来不及时说明影响和补救。
-2. 组织整理已有研究、拟主张的贡献、论证链、实验依据与缺口。User 可在立意或逻辑推演处接管。按 ReviewScope 记录各阶段验收安排。核心立意获 User 确认、必要论据齐备且所需验收通过后，按 Handoff 交付写作依据，撰写、出处核查与双盲评审分别委派。优先复用已获批且合格的写作 Bot，无此角色时由 Worker 承担一次性写作。确需长期积累才按 PromoteRole 请批。待批或驳回不建档，不中断获准的写作工单。依据修正时按 AssessImpact 追查受影响的稿件、技术材料和项目报告。已投稿的版本单独留证，撤稿或发出更正均须 User 另批。
+2. 组织整理已有研究、拟主张的贡献、论证链、实验依据与缺口。Ego 按 SharedRecord 核实预印本与正式发表版本的对应关系，出处核查仍以实际引用的版本为准。User 可在立意或逻辑推演处接管。按 ReviewScope 记录各阶段验收安排。核心立意获 User 确认、必要论据齐备且所需验收通过后，按 Handoff 交付写作依据，撰写、出处核查与双盲评审分别委派。优先复用已获批且合格的写作 Bot，无此角色时由 Worker 承担一次性写作。确需长期积累才按 PromoteRole 请批。待批或驳回不建档，不中断获准的写作工单。依据修正时按 AssessImpact 追查受影响的稿件、技术材料和项目报告。已投稿的版本单独留证，撤稿或发出更正均须 User 另批。
 3. 写作者提交稿件与证据映射后，先由独立 Worker 按 ResearchEvidence 核查出处。通过后按 [AssignSecretary](06-secretary.md) 分工，在本地按 [RedactMaterials](../../specs/L3-RUNTIME/07-confidential-admin.md) 处理作者身份、单位及附件属性。核验匿名性时须覆盖正文和可反查的引用。Ego 核对匿名稿件、匿名证据与获准范围后按 ProjectView 交付，另派 Worker 双盲评审。两项检查均以原稿版本为目标。Ego 在本地关联匿名副本、图表、证据和对应标准，按 ReviewGate 逐项核对保真依据。隐去的数据或改变含义的图表不能沿用副本结论。内部初审与复审按 TrackReview 留证。内部评审意见按 ResearchEvidence 匿名回传，返修轮次同样适用。匿名证据不足按 ResearchEvidence 处理。
 4. 按目标格式检查稿件。按 MaintainBundle 为本轮投稿关联同版稿件的出处核查、双盲评审和格式检查凭据，返修时另列修改对照及回复信。任一必要检查未通过或提交材料不齐时不得投稿。修订后按 AssessImpact 复核受影响的结论，内部评审按 TrackReview 追踪问题并提交验收依据。需机械排版时按 AssignSecretary 派工，已锁定版本的修改须先经 RequestChange。
 5. 投稿需恢复作者信息时，由现任机要秘书在重新核对本次权限后按 [RestoreFields](../../specs/L3-RUNTIME/07-confidential-admin.md) 生成独立还原件，按稿件对应的时点引用 Ego 核实的任职信息，核对作者、单位和附件。Ego 另行安排核实专业内容未变并复查受影响的验收项。按 Handoff 交付核验通过的版本。首次投稿和每轮返修均向 User 呈现目标、稿件版本与附件清单，返修时附修改对照及回复信。按 PrepareInvention 核对适用的跨成果披露限制，取得本次明确批准并核对实际提交内容后才可按 ExecuteAction 提交。目标或材料改变须重新核验与请批。
@@ -33,7 +33,7 @@ Implements: [Role: ROLES.Demo.Ego]
 Implements: [Role: ROLES.Demo.Bot]
 Implements: [Role: ROLES.Demo.Worker]
 
-> Covers L1: CONTRACTS.RESEARCH.WRITING, CONTRACTS.RESEARCH.THESIS
+> Covers L1: CONTRACTS.RESEARCH.WRITING
 
 **Rationale**: 写作偏好只能约束表达，不能补足缺失证据。
 
@@ -48,13 +48,13 @@ Implements: [Role: ROLES.Demo.Worker]
 Implements: [Role: ROLES.Demo.Worker]
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.RESEARCH.LITERATURE, CONTRACTS.RESEARCH.SOURCES, CONTRACTS.RESEARCH.BLIND, CONTRACTS.RESEARCH.WRITING
+> Covers L1: CONTRACTS.RESEARCH.LITERATURE, CONTRACTS.RESEARCH.SOURCES, CONTRACTS.RESEARCH.BLIND
 
 **Rationale**: 不同委派具有各自的信息边界。
 
 | 委派 | 允许输入 | 结果 |
 |---|---|---|
-| 文献跟踪 | 研究问题、检索范围、原始来源 | 筛选理由、相关发现及原文位置，合并重复来源，说明脉络变化 |
+| 文献跟踪 | 研究问题、检索范围、原始来源 | 筛选理由、相关发现及原文位置，标出重复来源和版本差异，说明脉络变化 |
 | 写作工单 | 已确认立意、获准证据和只读写作要求 | 按 WriteManuscript 的成果要求交付，不引入私有档案 |
 | 出处核查 | 当前稿件、引用原文、实验记录与比对依据 | 原文不支持结论或漏交必交出处时列明偏差。访问中断时记录待核引文、原文位置和补核条件 |
 | 双盲评审 | 含可核验证据的匿名稿件及冻结标准 | 逐项审查创新性、实验漏洞、逻辑跳跃和图表自洽性，按 VerifyResult 给出通过依据、未达标项或证据缺口 |
@@ -71,14 +71,14 @@ Implements: [Role: ROLES.Demo.Ego]
 Implements: [Role: ROLES.Demo.Bot]
 Implements: [Role: ROLES.Demo.Worker]
 
-> Covers L1: CONTRACTS.RESEARCH.EXPERIMENT, CONTRACTS.RESEARCH.LITERATURE, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY
+> Covers L1: CONTRACTS.RESEARCH.EXPERIMENT, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY
 
 **Rationale**: 研究可能排除原假设，约定的研究问题仍可得到回答。
 
 **Steps**
 
-1. 明确待检验主张、假设、已知结果和最有力的反例。列出替代解释及可区分它们的观测。理论研究保留推导、适用条件和反例检查。实验研究在观察结果前明确对照、样本或数据划分、指标与判据。执行者提交预计机时、设备时段、经费及已用额度，Ego 按 AllocateResource 核对并安排。达到约定上限时停止超额实验，保留负面结果和未解问题，追加投入交 User。
-2. 需要工程协作时由 Ego 按 AssignWork 委派，按 SharedRecord 关联获准输入、方法版本、环境、参数、重复次数、原始结果及偏离计划的原因。复现另记条件和差异，不覆盖首轮记录。数据或统计口径更正时标明受影响的观察及结论，交 Ego 按 AssessImpact 复核下游引用。
+1. 明确待检验主张、假设、已知结果和最有力的反例。列出替代解释及可区分它们的观测。理论研究保留推导、适用条件和反例检查。实验研究在观察结果前明确对照、样本或数据划分、指标与判据。执行者提交预计机时、设备时段、经费及已用额度，Ego 按 AllocateResource 核对并安排。复现使用本地设备时也要计入约定机时，标明工单已预留量和追加量，不因免计费而并发占用同一名额。达到约定上限时停止超额实验，保留负面结果和未解问题，追加投入交 User。
+2. 需要工程协作时由 Ego 按 AssignWork 委派，按 SharedRecord 关联获准输入、方法版本、环境、参数、重复次数、原始结果及偏离计划的原因。同次观测的导出表和原始记录只算一份观测。复现即使数值相同也单列运行依据与条件差异，不覆盖首轮记录。观测归属、数据或统计口径更正时标明受影响的观察及结论，交 Ego 按 AssessImpact 复核下游引用。已归档项目的共享指标更正按 [ReportOutputs](07-program.md) 核实，原研究结论与更正依据分别留存。
 3. 研究执行者核对贡献归属、统计口径和证据支持范围，区分支持、否定和仍无法判断，保留异常和负面结果。列明局限、未复现项和下一项最有价值的验证。Ego 按 ReviewScope 和 CloseAffair 核对研究目标，未做论文或未取得正向结果本身不阻止独立研究办结。
 
 ## [workflow] TrackReview · 内部初审与逐项复审
@@ -86,7 +86,7 @@ Implements: [Role: ROLES.Demo.Worker]
 Implements: [Role: ROLES.Demo.Worker]
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.RESEARCH.BLIND, CONTRACTS.RESEARCH.REVIEW_TRACK, CONTRACTS.RESEARCH.REVISION, CONTRACTS.CROSS_SCENE.REVIEW
+> Covers L1: CONTRACTS.RESEARCH.BLIND, CONTRACTS.RESEARCH.REVIEW_TRACK, CONTRACTS.CROSS_SCENE.REVIEW
 
 **Rationale**: 保留每轮判断可以看清修改解决了哪些问题。
 
@@ -100,7 +100,7 @@ Implements: [Role: ROLES.Demo.Ego]
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.RESEARCH.INVENTION, CONTRACTS.RESEARCH.EXPERIMENT, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT
+> Covers L1: CONTRACTS.RESEARCH.INVENTION
 
 **Rationale**: 同一研究成果可用于不同材料，允许披露的内容和时间各不相同。
 

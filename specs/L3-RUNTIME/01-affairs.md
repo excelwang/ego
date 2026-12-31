@@ -1,16 +1,16 @@
 ---
-version: 1.24.0
+version: 1.26.0
 ---
 
 # L3 · 信号与事务生命周期
 
-本组规格承接 L0 v1.15.0、L1 v1.26.0 和 L2 v1.23.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.15.0、L1 v1.28.0 和 L2 v1.25.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
 Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTROL.INTAKE, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.AUTHORITY.EXPIRY
+> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.RECURRING
 
 **Rationale**: 外部事件要保留可核对的出处，后续的分诊不能改变来源。
 
@@ -36,7 +36,7 @@ observe(原生来源, 只读对象引用, 已设条件, 时限与起算依据, �
 
 Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.ASSURANCE.SIMPLICITY
+> Covers L1: CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.RECOVERY
 
 **Rationale**: 监听持续运行，角色按需启动。通知丢失时仍能从记录接续。
 
@@ -44,7 +44,7 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
 1. Daemon 根据已登记的输入、到期、异常和交付条件，从 State 取得待处理引用，唤醒 Ego 或通知正在运行的 Ego。重复通知可合并，未处理项保持可发现。有效派工按 RunAssignment 启动。
 2. State 仅在处置决定或后续待办已持久保存后推进对应事件的处理进度。中断后按原引用查找已有处置，复用派工和动作记录。等待新证据时登记再次触发条件，避免反复唤醒。
-3. 启动时先恢复监听，按 ObserveSignal 补查缺口与过期未办事项。对照宿主核实存续实例，隔离身份或状态不明的执行。扫描未处理事件、未判读接管输入、未启动委派、中断工单（含维护工单）、待决事项和未结动作，按原引用合并并发到达的通知。
+3. 启动时先恢复监听，按 ObserveSignal 补查缺口与过期未办事项。按 RunAssignment 核对宿主实例，隔离身份或状态不明的执行。扫描未处理事件、未判读接管输入、未启动委派、中断工单（含维护工单）、待决事项和未结动作，按原引用合并并发到达的通知。
 4. 已核实且仍有效的未启动委派可继续启动。中断或效果不明的工作交 Ego 按 RecoverAffair 核实后决定接续。无法唤醒时保留待办，按 WatchTiming 告警。
 
 **组件失效时的边界**
@@ -61,8 +61,9 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 ## [decision] WatchTiming · 监听时效判断
 
 Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.CONTROL.TAKEOVER
+> Covers L1: CONTRACTS.CONTINUITY.TIMELINESS
 
 **Rationale**: 到期前收到通知仍可能来不及处理。
 
@@ -70,13 +71,13 @@ Implements: [Role: ROLES.Action.Ego]
 2. Daemon 按 Watch 版本、ObserveSignal 和实际报告凭据统一计算发现、上报与中断时长，逐项判定是否超限并交 State 留证。Ego 据此判断影响。以向 User 发出为上报时点，无须等待阅读。中断从可核实的中断起点算至恢复或当前时刻，起点不明时从最后核实处评估可能影响。缺少时间依据时标明未知，已有证据足以认定超时的仍记超时。
 3. 来源能力不足、剩余时间不足或中断预计超限时立即报告，无需等待实际逾期。已超时同样立即报告影响、缺口和可行补救，需本人决定时交 DecideAuthority。State 保留原时限、报告及补查结果，供 InspectAffair 查阅。
 4. 启用时约定 Ego 无响应的判据、故障或超时阈值、通知渠道和最少字段。涉及外发时，Ego 先按 DecideAuthority 核定接收者、触发条件、有效期间和字段范围。基础告警仅说明监听标识、异常类型和已知时间，不附原始资料。启用前及依赖变化时，Ego 向 User 说明各渠道覆盖的故障及所需的宿主、Daemon、State 和交付能力。逐项标明无法实时告警的情形，不得将恢复后补报计作实时覆盖。恢复时 Daemon 按中断区间补查触发条件和发出凭据，缺证标明未知。Ego 核对遗漏，立即补报影响及补救。基础告警单独记时，不能抵消业务上报延误。
-5. Ego 无响应时，Daemon 不代为判读输入。State 按 Takeover 核对告警对象、渠道、接收者、字段及授权依赖。明确撤销立即生效，能按已登记范围排除冲突的渠道照常使用，无法排除冲突时暂缓该渠道外发。备用渠道须有独立有效的授权且能排除冲突。切换前若原渠道已有预留，Daemon 须先按 ExecuteAction 的发起前关闭规则请求关闭，确认关闭并释放预留后才可改发。切换时沿用告警引用，核对各渠道发出凭据，已发出或效果不明时不得改发。备用渠道外发须以新请求按 ActionGrant 另取单次令牌。无可用渠道时按 WakeAgents 留存缺口，判读后重核触发条件和已有回执，仍需发送时沿用原告警引用，已失效时仅留证并按第 4 步补报。
+5. Ego 无响应时 Daemon 不判读输入。State 按 Takeover 核对告警对象、渠道、接收者、字段及授权依赖，仅用能排除冲突的有效渠道。改发前核查各渠道凭据，已发出或效果不明不得改发。原渠道有预留时须经 ExecuteAction 确认发起前关闭并释放。备用渠道沿用告警引用，外发须有独立授权，以新请求按 ActionGrant 另取单次令牌。无可用渠道按 WakeAgents 留证，判读后复核触发及回执，仍需发送时沿用原引用，已失效时仅留证并补报。
 
 ## [interface] RecordEvent · 记录真实来源
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.REFLECTION.ORIGIN, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.REPORT
+> Covers L1: CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.REFLECTION.ORIGIN, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY
 
 **Rationale**: 相同内容由不同主体提供时，反省资格不同。
 
@@ -97,23 +98,26 @@ State 按可信入口或宿主核实的实际发起方和输入方式标记并�
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.ATTENTION.FILTER, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.CONTROL.INTAKE, CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.CONTINUITY.RECURRING
+> Covers L1: CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.CONTINUITY.EXIT_CRITERIA
 
-**Rationale**: 一条新消息可能只是已有事务缺少的证据。
+**Rationale**: 新消息可能只是已有事务的证据。
 
-1. 按 WatchTiming 核对时效，主动检查 ObserveSignal 的新信号与补查结果，识别机会、风险和期限变化，不等待 User 在线，也不自行扩大监听范围。接受未经整理的输入。最终归属由同一个 Ego 判断。接管中的想法、资料和现实反馈由 Takeover 记录后交来，已有事务的资料或反馈直接关联原事务，按原状态判断能否推进。
-2. 业务派工或请批前，Ego 比对原生标识、目标对象、范围、周期和完成标准。同一目标共用事务和待办，保留各来源。仅共享实体或时间不足以合并。归属未明时不建事务，暂停可能重复的业务派工、请批与执行。仅可按原信号派发分诊，State 按事件和目的复用工单或意见。缺少资料授权时按 DecideAuthority 仅就缺项请批。请求随信号关联已有事务后按 Transition 重算，分诊意见与批准均不构成立项。
-3. 既不关联已有目标也无需独立跟进的信号仅留处置记录，撤出失去用途的待决请求。已有目标沿用原引用，已归档目标只追加独立证据，后续新目标另行关联。独立交付或不同周期分别管理，标明依赖。Ego 提交归属依据，State 按 RecordContracts 核对候选集合并查重，关联信号、分诊意见及待决请求，不转移权限。业务派工按 RunAssignment 查重。
-   确认独立新目标后，State 经 Transition 初始化唯一事务为 PENDING_FILTER。判断充分时可在同一次处理中立项或放弃。放弃后不再派工、执行或请批。立项须明确目标、范围、约束、授权、投入标准和整体完成标准，可直接引用有效约定。涉及期限、投入上限、退出条件、现实结果或专项验收时明确相应条件。按需制定替代路径，不推定期限。未按 Transition 预先确认客观退出条件并取得授权时，Ego 不得自主终止。
-4. 对消耗型事务，达到满意标准即停止增加投入。对复利型事务，按已确认的高标准核验证据。两者均不得省略必要的授权和验收。
-5. 目标变更或取消时，沿依赖关系暂停冲突动作，核实在途效果，分别复核下游目标和许可。不得自动取消关联事务或撤销已发生的效果。新事项立项或既有事务的成本、风险、期限发生变化时，按 Prioritize 复核关联安排。无冲突且已获授权的工作直接推进。已有事务收到现实反馈时按 Transition 逐项核验，不能凭通知直接办结。
-6. 发现误合并或重复立项时，Ego 暂停冲突工作，按 RecoverAffair 核对在途效果，再按第 2、3 步重新划分目标。保留原始记录和修正理由，按目标关联证据，逐项重核待决请求、授权和完成条件。重复事务按 Transition 的终止规则处理，缺少终止依据时停止重复派工并请 User 裁决。
+1. Ego 主动评估 ObserveSignal 的信号、补查结果和 Takeover 的零散输入，按 WatchTiming 核对时效，识别机会、风险和期限变化，不等 User 在线或扩大监听。
+2. 业务派工或请批前按 SharedRecord 核实相关实体，比对原生标识、目标、范围、周期和完成标准。共享实体或时间不足以合并。归属未明不建事务，暂停可能重复的业务派工、请批与执行。仅按信号委派分诊和必要的独立核验。State 按事件和目的复用工单或意见。资料授权缺项按 DecideAuthority 请批。采信前按 ReviewScope 核对用途，意见和批准均不构成立项。
+3. Ego 提交归属依据，State 按 RecordContracts 查重，同一目标共用事务及待办，关联各来源、意见和待决请求，按 Transition 重算，不转移权限。业务派工经 RunAssignment。已归档目标仅独立留证。独立交付或不同周期分别管理并标明依赖。无需独立跟进且无已有目标的信号仅留处置，按放弃规则清理。
+4. 独立新目标由 Transition 初始化为 PENDING_FILTER，可同时立项或放弃。立项须明确目标、范围、约束、授权、投入及整体完成标准，可引用有效约定。列明适用的期限、投入上限、退出条件、现实结果与专项验收，按需准备替代路径，不推定期限。消耗型达标即停止追加投入，复利型按已确认高标准核证。自主终止仅按 Transition 办理。
+5. 新立项或成本、风险、期限变化时按 Prioritize 复核。目标变更或取消时暂停冲突动作，核实在途效果，逐项复核下游目标和许可，不自动取消关联事务或撤销效果。无冲突且获准的工作继续。现实反馈按 Transition 核实，不能凭通知办结。
+6. 误合并或重复立项时暂停冲突工作，按 RecoverAffair 核清在途效果后重新核对归属。保留原记录与纠正依据，按目标关联证据，重核待决请求、授权和完成条件。重复事务按 Transition 终止，依据不足停派并请 User 裁决。
+
+**放弃与撤出。** Ego 标明放弃范围、请求用途和相关委派。State 按 RecordContracts 核对归属及接管决定，仅对未立项目标一次登记放弃、按 DecideAuthority 撤出失效关联、按 RunAssignment 停用专属委派和绑定，并对已有事务按 Transition 重算。信号无需占位事务。已立项的改按终止规则办理。
+
+放弃后停止为该目标派工、发起动作或请批，对已撤出的用途，迟到答复和结果仅留证。保留共享请求的其他用途、硬阻塞和在途效果，继续必要的纠偏与核销。
 
 ## [decision] Prioritize · 跨事务取舍
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.ATTENTION.PRIORITIES, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.REFLECTION.APPLICATION, CONTRACTS.CONTINUITY.RESOURCE
+> Covers L1: CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.ATTENTION.PRIORITIES
 
 **Rationale**: 资源有限时，选择一项工作也会改变其他事项的成本和风险。
 
@@ -125,7 +129,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.AUTHORITY.STOP, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.AUTHORITY.EXPIRY
+> Covers L1: CONTRACTS.CONTINUITY.STATUS, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ATTENTION.FILTER
 
 **Rationale**: 同样处于停顿的事务，可能分别缺少批准、现实结果或纠偏。
 
@@ -143,7 +147,7 @@ State 仅通过本流程初始化和更新事务主状态。每次按最新版�
 **人工解除。** 每项阻塞分别核对以下条件。
 
 1. Ego 提供针对该项阻塞的 User 接管决定或经核实的人工纠偏记录。State 核对处置人、处置内容与本次阻塞的对应关系。仅进入接管、无关决定或以往的处置记录均不满足条件。
-2. Ego 提供阻塞原因已消除的复核依据。自动复核结果只能证明当前情况，不能替代人工处置。冻结违规按 ProtectAsset 核实，失败阻塞按 RetryLimit 第 7 步核实能否继续重试，成果是否达标另由验收裁定。
+2. Ego 提供阻塞原因已消除的复核依据。自动复核结果只能证明当前情况，不能替代人工处置。冻结违规按 ProtectAsset 核实，失败阻塞按 RetryLimit 的新增授权条件核实，成果是否达标另由验收裁定。
 3. State 仅解除上述条件均满足的阻塞项。按主状态裁定表重算，保留未解除的阻塞和其他限制。
 
 **现实结果。** Ego 按有效约定指明等待对象、本次尝试、预期结果和匹配条件，State 登记版本。仅等内部工单不进入 AWAITING_PHYSICAL。
@@ -152,7 +156,7 @@ State 仅通过本流程初始化和更新事务主状态。每次按最新版�
 2. State 核对来源、凭据、条件版本与匹配结论。成功、明确失败、拒绝或取消均可结束对应尝试的等待。仅有提交回执、接管、批准、交回、转述或无关反馈均不足为据。未知或矛盾时保留待核条件，必要时转请 User。重复凭据不重复推进。
 3. 仅清除已查明的等待项，按剩余条件重算。在途或效果不明的动作仍按 RecoverAffair 核实，不得重复发起。Ego 依 CloseAffair 另核整体目标。目标未达成时在授权内另选路径，必要时交 DecideAuthority 或按终止规则处理。
 
-**主状态裁定。** Triage 确认新目标后初始化为 PENDING_FILTER。State 核实事件归属、决定权限和当前版本，合并全部限制，按下表首个满足项裁定。待决事项由 DecideAuthority 复核，拒绝不授权替代方案。收到反馈先留证，解除任何条件后重新裁定，期间不得短暂放行。
+**主状态裁定。** Triage 确认新目标后初始化为 PENDING_FILTER。State 核实事件归属、决定权限和当前版本，按 Triage 和 DecideAuthority 先排除失效关联，再合并剩余限制，按下表首个满足项裁定。待决事项由 DecideAuthority 复核，拒绝不授权替代方案。收到反馈先留证，解除任何条件后重新裁定，期间不得短暂放行。
 
 | 条件（按顺序） | 状态与处理 |
 |---|---|
@@ -161,7 +165,7 @@ State 仅通过本流程初始化和更新事务主状态。每次按最新版�
 | 存在未解除的硬阻塞 | BLOCKED 异常阻塞 |
 | 须 User 决定，包括分诊待决 | AWAITING_USER 待决定 |
 | 已立项且仍待约定的现实结果 | AWAITING_PHYSICAL 待现实反馈 |
-| 尚未立项且 Ego 经 Triage 决定放弃 | ARCHIVED，注明放弃 |
+| 尚未立项且 Ego 经 Triage 决定放弃（含解除阻塞后仍有效的放弃决定） | ARCHIVED，注明放弃 |
 | 尚未立项 | PENDING_FILTER 待过滤 |
 | 已立项且 Ego 按 CloseAffair 提交完成结论并通过核验 | ARCHIVED，注明完成 |
 | 其余已立项事务 | IN_PROGRESS 推进中 |
@@ -170,7 +174,7 @@ State 仅通过本流程初始化和更新事务主状态。每次按最新版�
 
 **留证与归档。** 记录状态、原因、证据引用和未决条件。放弃和终止均须保留原因、实际进展和已发生的效果，向 User 可见，不计入完成。
 
-归档生效时，State 同步禁止依赖该事务的新派工和业务动作发起，按 RunAssignment 停用相关委派和绑定，撤出仅服务该事务的待决请求。动作、重试和资源分别按 ExecuteAction、RetryLimit 和 AllocateResource 核销，归档本身不能证明执行已停止或效果已结清。
+归档生效时，State 同步禁止依赖该事务的新派工和业务动作发起，按 RunAssignment 停用相关委派和绑定，按 DecideAuthority 撤出失效的请求关联。动作、重试和资源分别按 ExecuteAction、RetryLimit 和 AllocateResource 核销，归档本身不能证明执行已停止或效果已结清。
 
 Ego 逐项列明未达目标和未结义务，保留 Watch 和 RecoverAffair 跟踪依据。后续凭据独立关联，另需履行或纠正的工作经 Triage 关联新目标并单独核权，不重开原事务。
 
@@ -178,7 +182,7 @@ Ego 逐项列明未达目标和未结义务，保留 Watch 和 RecoverAffair 跟
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.CONTINUITY.BUNDLE
+> Covers L1: CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.CONTINUITY.EXIT_CRITERIA
 
 **Rationale**: 工单完成或动作成功只说明局部工作有了结果。
 

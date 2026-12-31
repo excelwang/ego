@@ -1,5 +1,5 @@
 ---
-version: 1.14.0
+version: 1.16.0
 ---
 
 # L3 · 产品研发与运行维护
@@ -10,7 +10,7 @@ version: 1.14.0
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.BASELINE, CONTRACTS.DEVELOPMENT.DECISIONS, CONTRACTS.DEVELOPMENT.IMPLEMENT, CONTRACTS.DEVELOPMENT.INDEPENDENCE, CONTRACTS.DEVELOPMENT.MERGE, CONTRACTS.DEVELOPMENT.PORTFOLIO, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.CONDITIONS
+> Covers L1: CONTRACTS.DEVELOPMENT.BASELINE, CONTRACTS.DEVELOPMENT.DECISIONS, CONTRACTS.DEVELOPMENT.MERGE, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT
 
 **Rationale**: 架构、约定变更和合并有各自的批准依据，项目之间的进度和许可不能混用。
 
@@ -46,7 +46,7 @@ Implements: [Role: ROLES.Demo.Worker]
 
 Implements: [Role: ROLES.Demo.Worker]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.INDEPENDENCE, CONTRACTS.DEVELOPMENT.IMPLEMENT
+> Covers L1: CONTRACTS.DEVELOPMENT.INDEPENDENCE
 
 **Rationale**: 自测成功无法单独证明实现遵守了架构和边界。
 
@@ -58,7 +58,7 @@ Implements: [Role: ROLES.Demo.Worker]
 
 Implements: [Role: ROLES.Demo.User]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.PORTFOLIO, CONTRACTS.DEVELOPMENT.DECISIONS, CONTRACTS.CROSS_SCENE.REPORT
+> Covers L1: CONTRACTS.DEVELOPMENT.PORTFOLIO
 
 **Rationale**: 项目间独立保留断点，减少上下文切换成本。
 
@@ -71,7 +71,7 @@ Implements: [Role: ROLES.Demo.User]
 
 Implements: [Role: ROLES.Demo.Worker]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.SPEC_REVIEW, CONTRACTS.DEVELOPMENT.DECISIONS
+> Covers L1: CONTRACTS.DEVELOPMENT.SPEC_REVIEW
 
 **Rationale**: 独立审查应能识别下层约定偏离上位目标的情况。
 
@@ -86,35 +86,35 @@ Implements: [Role: ROLES.Demo.Worker]
 Implements: [Role: ROLES.Demo.Bot]
 Implements: [Role: ROLES.Demo.Worker]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.DIAGNOSIS, CONTRACTS.DEVELOPMENT.SPEC_REVIEW
+> Covers L1: CONTRACTS.DEVELOPMENT.DIAGNOSIS, CONTRACTS.CROSS_SCENE.CAPACITY
 
 **Rationale**: 先定位可复核的偏差，才能判断该修复哪项工作。
 
 **Steps**
 
 1. 受派者核对生效基线和目标环境，留存首次失败时间、输入、预期、实际结果和版本。沿依赖核对各项目受影响路径，区分已证实事实、可能原因和未复现项。风险扩大时报告 Ego 并按 RecoverAffair 控制影响。
-2. 性能比较核对工作负载、数据规模、资源、并发、采样窗口及指标口径。条件不一致时分列结果和差异，不能据此断言改善。定时任务分别核对触发、执行和产出，检查依赖故障时仍应成立的要求。
+2. 性能测试与实验复现共用设备时，启动和追加负载前按 AllocateResource 核对时段、并发名额与工单预留。排队耗时与实际采样窗口分列。性能比较核对工作负载、数据规模、资源、并发、采样窗口及指标口径。条件不一致时分列结果和差异，不能据此断言改善。定时任务分别核对触发、执行和产出，检查依赖故障时仍应成立的要求。
 3. 实现偏离时优先修实现，约定有疑义时经 Ego 交 ReviewSpecification。经 SharedRecord 交付诊断、修复建议、影响和未测项。
 
 ## [workflow] VerifyOperation · 运行变更与恢复
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.ROLLOUT, CONTRACTS.DEVELOPMENT.DIAGNOSIS, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.CONDITIONS
+> Covers L1: CONTRACTS.DEVELOPMENT.ROLLOUT, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.IMPACT
 
 **Rationale**: 运行恢复需要目标环境的实际证据。
 
 **Steps**
 
-1. 先核对 DiagnoseService 的依据或计划变更目标。明确受影响依赖、资源竞争、检查条件、回退触发条件、可用版本和不可恢复部分。修复涉及开发时沿用 DevelopProject 的适用门禁。分别核对合并、部署及回退授权。
-2. 按 ReviewScope 安排独立检查，经 ExecuteAction 执行获准变更。失败或状态未知时按 RecoverAffair 核实。满足回退条件且具备许可才可回退，随后核实实际版本和剩余影响。
+1. 先核对 DiagnoseService 的依据或计划变更目标。按 SharedRecord 关联仓库、构建记录与目标环境的实际发布版本。同一产物部署到两个环境时分别核实结果，不能用一处的恢复凭据关闭另一处故障。明确受影响依赖、资源竞争、检查条件、回退触发条件、可用版本和不可恢复部分。修复涉及开发时沿用 DevelopProject 的适用门禁。分别核对合并、部署及回退授权。
+2. 按 ReviewScope 安排独立检查，若发布记录误关联，先按 SharedRecord 纠正并复核受影响的部署和回退依据。经 ExecuteAction 执行获准变更。失败或状态未知时按 RecoverAffair 核实。满足回退条件且具备许可才可回退，随后核实实际版本和剩余影响。
 3. 按 MaintainBundle 分列实现、自测、独立验收、部署和实际运行证据。部署回执仅证明部署结果。以恢复为目标时，在目标环境复验原问题及关联路径，按约定观察期跟踪。仅发布成功或临时缓解时列出剩余工作。达到约定目标才按 CloseAffair 办结。另有持续运行监测委托时按 ObserveSignal 跟踪，单次故障修复不取消后续监测。
 
 ## [workflow] VerifyCapability · 团队能力维护
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.CAPABILITY, CONTRACTS.CROSS_SCENE.REVIEW
+> Covers L1: CONTRACTS.DEVELOPMENT.CAPABILITY
 
 **Rationale**: 岗位获批后仍需知道实际可用范围。
 

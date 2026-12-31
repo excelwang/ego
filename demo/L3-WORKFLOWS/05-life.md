@@ -1,5 +1,5 @@
 ---
-version: 1.13.0
+version: 1.15.0
 ---
 
 # L3 · 日常琐事的周期、比选与办理
@@ -11,16 +11,16 @@ version: 1.13.0
 Implements: [Role: ROLES.Demo.Ego]
 Implements: [Role: ROLES.Demo.Bot]
 
-> Covers L1: CONTRACTS.LIFE.RECURRING, CONTRACTS.LIFE.FEEDBACK, CONTRACTS.LIFE.OPTIONS, CONTRACTS.LIFE.SENSITIVE, CONTRACTS.CROSS_SCENE.SCOPE, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.PERIODS
+> Covers L1: CONTRACTS.LIFE.RECURRING, CONTRACTS.LIFE.FEEDBACK, CONTRACTS.LIFE.SENSITIVE, CONTRACTS.CROSS_SCENE.SCOPE, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.PERIODS
 
 **Rationale**: 本期提醒、方案选择和实际履行需要分别跟踪。
 
 **Steps**
 
-**持续委托。** 按 ObserveSignal 区分期次。邮件、短信及补查信号并发到达时，Ego 按收款方、账户、账单号和账期比对付款记录与线下凭据，经 DecideAuthority 按 RecordContracts 复用同一期付款效果。不同账期即使金额相同也分别办理。月缴改季缴时，核对季度账单覆盖的月份和已抵扣款项，保留在途付款依据，金额归属不明时暂停相关付款。停止续费委托不自动取消外部订阅，仍跟踪在途支付、订单与退款。
+**持续委托。** 按 ObserveSignal 区分期次。Ego 按 SharedRecord 用收款方、账户、账单号和账期核对邮件、短信及补查记录。多次提醒共用已核实的账单，按 DecideAuthority 比对线上及线下付款效果。不同账期即使同额也分别办理。账单错配时先核对原扣款、退款及在途授权，归属未明不补付。月缴改季缴时，核对季度账单覆盖的月份和已抵扣款项，保留在途付款依据，金额归属不明时暂停相关付款。停止续费委托不自动取消外部订阅，仍跟踪在途支付、订单与退款。
 
 1. Ego 可按[通用本地访问权限](../../specs/L1-CONTRACTS.md) 直接核对个人证件有效期或家庭资料，无需单独请批。即使没有事务、信号、工单或 Watch，也可按 ActionGrant 凭常设授权调用本地只读工具。另存证件、计费查询或对外提供资料须另核授权，仍受 LIFE.SENSITIVE 限制。需由[机要秘书](06-secretary.md)整理证件时须有对应委派授权，不能凭整理许可将原件用于比选、预订或外发。秘书以获准资料核对账单、续费、证件到期、体检、维保或出行准备的本期目标与期限。区分仅需提醒、提供备选和需要实际办理的事项。Ego 按 WatchTiming 为预约、受理、办理和审批预留时间，期限或可用时段变化时重新核对。已约定的提醒按 ObserveSignal 触发，秘书跟进每期结果并提交依据，不沿用上期付款或具体办理的资料使用许可。
-2. 机要秘书按 CompareOptions 提交精选方案、来源和取舍。Ego 按 AllocateResource 核对日程、预算与名额，内部预留不能证明外部锁价或订位。按 ReviewScope 核对用途，符合条件的内部比选可由秘书自检、Ego 复核。转为办理时重判验收和授权，需独立判断时另派 Worker。User 可接管决定偏好及突发情况的取舍。
+2. 机要秘书按 CompareOptions 提交精选方案、来源和取舍。Ego 按 AllocateResource 核对日程、预算与名额，内部预留不能证明外部锁价或订位。按 ReviewScope 核对用途，内部比选采用自检时，秘书按 CompareOptions 逐项附来源，Ego 对同版方案的费用、报价时点、有效期和可撤销性逐项复核，按 ReviewGate 核对两方依据。转为办理时重判验收和授权，需独立判断时另派 Worker。User 可接管决定偏好及突发情况的取舍。
 3. 接管中的现场记录、线下办理凭据和真实感受按 Triage、AttributeInput 处理。临时接受更高费用不自动改变长期节约偏好。
 4. 报价、库存或时段失效时按 DecideAuthority 撤出旧选项并重核新方案。临场变化按 AssessImpact 核对联程、住宿、预约和在途结果。付款、不可逆预订及证件和家庭敏感资料的使用按 LIFE.SENSITIVE 请批。会议改期批准不覆盖预订，选中方案或同意调研不授权付款。
 5. 秘书按获批方案办理预约、预订和续费。ExecuteAction 核对实际收款方、金额、期次或预约时段。仅查订单时记录回执和缺口，交付比选报告仍按第 2 步验收。
@@ -38,4 +38,4 @@ Implements: [Role: ROLES.Demo.Bot]
 
 - 在获准视角内按 ResolveRules 核对本次约束和偏好。发往外部的查询只含必要的非敏感参数，不能附带证件、家庭敏感资料、用户画像、偏好档案或取舍理由。即使办理用途已获批，比选查询仍不得使用这些资料。
 - 按偏好和当前约束筛选可行方案。可行方案充足时返回 2–3 个选项，说明成本、可撤销性和关键差异。只有一个时说明缺口，没有可行项时指出限制，不拼凑候选。
-- 通过 SharedRecord 交付方案、来源引用和取舍依据。需要证件或家庭敏感资料才能继续办理时停止比选，交 Ego 单独请批。不得将比选权限当作订购或付款权限。注明报价时间、有效期限和待核条件。期限未明时标出不确定性，办理前重查。
+- 自检时区分来源未公布期限与遗漏约定的期限检查，分别标出未知项和偏差。通过 SharedRecord 交付方案、来源引用和取舍依据。需要证件或家庭敏感资料才能继续办理时停止比选，交 Ego 单独请批。不得将比选权限当作订购或付款权限。注明报价时间、有效期限和待核条件。期限未明时标出不确定性，办理前重查。

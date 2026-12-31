@@ -1,5 +1,5 @@
 ---
-version: 1.22.0
+version: 1.24.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -10,7 +10,7 @@ version: 1.22.0
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.CONTINUITY.IMPACT
+> Covers L1: CONTRACTS.ASSURANCE.LOCK, CONTRACTS.CONTINUITY.UNBLOCK
 
 **Rationale**: 改动验收依据会让既有结论失去可核实的基础。
 
@@ -29,7 +29,7 @@ protect(目标及版本, 当前冻结基准, 请求者, 拟议操作, 批准依�
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.ASSURANCE.APPROVER
+> Covers L1: CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.ASSURANCE.APPROVER
 
 **Rationale**: 申请变更与获准采用新约定具有不同的效力。
 
@@ -46,11 +46,19 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONTINUITY.IMPACT
+> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ATTENTION.QUALITY
 
 **Rationale**: 简化组织方式后，成果仍需满足相同的放行标准。
 
 **适用范围。** 仅执行参数已确定的动作且不产生或依赖待验收成果时，按 ExecuteAction 核验动作和回执，按 CloseAffair 核实约定结果，无需 ReviewPlan。确定性检查产生的凭据直接供 ReviewGate 核验，不递归验收。动作生成待交付成果或使用已有成果时，对相应成果执行下列规则。
+
+**无事务采信。** Ego 按实际用途区分原流程依据与业务交付。普通分诊意见由 Triage 核对，事实由 ReconcileFact 核实，偏好提案由 ReviewOwnership 和 PreferenceWrite 审查。Ego 对拟采信的判断按下文正式验收的风险判断要求说明依据，State 按 ReviewGate 的独立验收条件判定是否必须独立核验。无此要求时仍按原流程核实。缺少用途或判断依据时不得直接采信。
+
+需要独立核验时，以原依据明确对象、核验标准、版本与范围，按 RunAssignment 派工，不建事务或正式轮次，补核同样沿用原依据。沿用下述分项、隔离与证据要求，以工单记录代替 ReviewPlan。仅用于核验的结论直接交 ReviewGate，不递归派发核验。出现独立业务交付目标时先经 Triage 关联或建立事务，按新用途正式验收。旧凭据仅经 AssessImpact 确认后按项复用，不得改称维护以规避正式失败。
+
+**无事务核验的继续与停止。** 补核或恢复前，Ego 按 QUALITY 核对新增证据、修正或中断进度，结合纠正可能性、收益、风险、期限、投入和授权说明是否继续。值得继续且条件满足时才按 RunAssignment 办理。否则停止追加投入，保留未通过项、依赖限制及原有维护和告警义务，按 WakeAgents 登记再评估条件。新依据只触发复核，不恢复旧资格。确需本人决定时按 DecideAuthority 上报。不得据此放弃已立项目标或触发正式失败阻塞。
+
+**正式验收步骤**
 
 1. Ego 按 REVIEW_REQUIRED 说明用途、风险、价值、是否涉及重要专业判断或关键对外交付、纠正难度及检查对各项标准的覆盖情况，注明依据和不确定项。按 ReviewGate 返回的可选方式安排验收，可加严并记录原因。
 2. 派发前 Ego 在 ReviewPlan 中确定验收目标、轮次和各项标准的评审范围。分项不拆分原目标的重试额度。独立验收按 ProjectView 派发。对匿名或对抗评审，必要证据可匿名时随成果提供。无法匿名时，仅在约定允许分项验收且不违反匿名要求时，将可分离的核验项另派给有权查看证据的独立 Worker。原评审者只能就获派范围下结论。不可分离、缺少合格人选或无法隔离时保留缺口并报告。
@@ -61,30 +69,34 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONFIDENTIAL_ADMIN.REDACTION
+> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.BLIND_REVIEW
 
 **Rationale**: 同一成果在派工、交付、交接及办结时适用一致的验收要求。
 
 ```text
-reviewGate(已确认约定, 成果与标准版本, 用途与任务或动作依据, Ego 判断及依据, 拟选方式, 可选验收凭据)
-  → 可选方式 | 仅限验收或纠偏访问 | 本轮失败 | 待核(缺项) | 放行 | 拒绝(原因)
+reviewGate(已确认约定或原核验依据, 成果与标准版本, 用途与任务或动作依据, Ego 判断及依据, 拟选方式, 可选验收凭据)
+  → 可选方式 | 仅限验收或纠偏访问 | 原用途可采信 | 未达标 | 本轮失败 | 待核(缺项) | 放行 | 拒绝(原因)
 ```
 
-**用途边界。** State 按已登记的任务或动作及其实际用途核对访问。仅为检查、定位或修正而访问待验成果时，不要求该成果先通过，仍须满足资料授权、隔离、冻结保护和适用的 RetryLimit。涉及 Tool 时经 ExecuteAction 核权。专为检查生成的衍生材料须有对应原件、版本和检查范围的保真依据。匿名材料须按 RedactMaterials 核验隔离与逐项保真依据，直调凭据按实际动作核对，委派依据按实际工单核对。State 按实际访问路径核对身份、范围和上述依据，工单访问经 ProjectView，直调访问经 ActionGrant，缺项则拒绝提供该版本。检查凭据仅覆盖已核实的版本和标准，检查访问不授予业务使用权。用途不明时拒绝，业务动作依赖成果、跨阶段交接或办结时须按下列规则放行。
+**用途边界。** State 按登记的任务或动作核实实际用途。检查、定位或修正可以访问尚未通过的成果，仍受授权、隔离、冻结及 RetryLimit 约束。检查衍生件须有对应原件、版本和范围的保真依据，匿名件另核下述匿名评审条件。工单按 ProjectView 核验，直调按 ActionGrant 核验，Tool 动作均经 ExecuteAction。用途不明或依据不全拒绝访问。检查凭据仅覆盖核实的版本与标准。业务使用、交接和办结均须另核放行。
 
 1. 独立验收始终可选。约定要求独立验收、重大风险、高价值、重要专业判断或关键对外交付任一成立，或必要判断不明时，只允许独立验收。
 2. 其余情形下，确定性检查覆盖全部标准时可选完整校验。仅供内部使用、风险低且易纠正时可选执行者自检加 Ego 复核。拟选方式须同时满足已确认约定和已登记的加严要求。
-3. 安排时返回可选方式并拒绝不合规选择。正式验收时，State 核对本轮目标、范围、版本和分项依据，按下表自上而下汇总。放行时重算最低要求，核对实际用途、版本和所选方式的全部凭据。独立验收还须核对实际评审身份、资格、与执行者的独立性及 ProjectView 隔离记录。后续使用时凭据失效则拒绝放行，交 AssessImpact 复核，不据此补记失败。
+3. 安排时返回可选方式并拒绝不合规选择。State 对正式验收核对本轮目标，对无事务独立核验核对原依据。两者均核对范围、版本和分项依据，按下表自上而下汇总。放行或采信时重算最低要求，核对实际用途、版本和所选方式的全部凭据。独立验收与核验还须核对实际评审身份、资格、与执行者的独立性及 ProjectView 隔离记录。后续使用时凭据失效则拒绝放行或采信，交 AssessImpact 复核，不据此补记失败。
 
-| 当前有效依据 | 本轮裁定 |
+| 当前有效依据 | 证据裁定 |
 |---|---|
 | 任一必要项已证实未达标 | 立即失败，其他待核项不推迟结论 |
 | 全部标准达标，方式合规，自检与 Ego 复核、完整校验或独立验收的相应凭据齐备有效 | 通过 |
 | 其余情况，包括缺项、冲突未决或凭据过期 | 待核，返回缺口 |
 
-正式结论经 RetryLimit 唯一登记后生效，仅通过可放行。重复核验沿用仍有效的结论。
+**结论用途。** 事务内正式结论经 RetryLimit 唯一登记后生效，仅通过可放行。重复核验沿用仍有效的结论。
 
-**匿名评审。** ReviewPlan 保留原件和标准版本。Worker 仅使用 ProjectView 允许的匿名评审资料。State 在汇总与放行时逐项匹配原件、副本、标准版本、评审范围和 RedactMaterials 的保真依据。仅将匹配项的结论归入原件对应标准，不转移整件放行结论。隐藏、失真或无法匹配的部分交 ReviewScope 分项核验或保留缺口。依据变化按 AssessImpact 复核。
+无事务独立核验按表对应返回未达标、原用途可采信或待核。State 经 SharedRecord 关联原依据、对象及标准版本、用途、范围、核验者和逐项凭据。原流程采信前及依赖该判断的提交生效时由 State 重核第 3 步，只有匹配且通过的部分可作依据，必要项未通过不得采信整体。缺证、未达标或换版时暂停相关操作，由 ReviewScope 决定是否继续。结论不授予写入、批准或业务放行权，也不触发 RetryLimit。
+
+**自检与复核。** 执行者在交付记录中逐项给出自检结果及证据，Ego 对照同版成果与标准逐项复核并记录结论和依据。State 从原交付及验收记录核对双方身份、版本与覆盖范围。漏做必检项按未达标处理。无已证实的失败项时，仅有自述或缺复核均待核。无需另派工单。
+
+**匿名评审。** ReviewPlan 或无事务核验工单保留原件和标准版本。Worker 仅使用 ProjectView 允许的匿名评审资料。State 在汇总、采信与放行时逐项匹配原件、副本、标准版本、评审范围和 RedactMaterials 的保真依据。仅将匹配项的结论归入原件对应标准，不转移整件放行结论。隐藏、失真或无法匹配的部分交 ReviewScope 分项核验或保留缺口。依据变化按 AssessImpact 复核。
 
 **完整校验。** Ego 将每项已确认标准对应到获准的确定性检查，说明覆盖依据。Tool 经 ExecuteAction 执行，按动作引用返回检查标识与版本、成果版本、标准版本及逐项结果。State 从实际执行记录核对来源和对应关系，仅在当前全部标准都有匹配的通过凭据且符合第 1 至 3 步时放行。逐项结果和缺口交 Ego 按 ReviewScope 核对。无法确定覆盖情况时按第 1 步重选，不能用执行者自述补证。
 
@@ -92,11 +104,11 @@ reviewGate(已确认约定, 成果与标准版本, 用途与任务或动作依�
 
 Implements: [Role: ROLES.Action.Worker]
 
-> Covers L1: CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.BLIND_REVIEW
+> Covers L1: CONTRACTS.ASSURANCE.VERIFY
 
 **Rationale**: 执行者的自查和说明不足以证明成果达到用户确认的目标。
 
-先检查独立性、隔离和版本。通过前置检查后，按 ReviewScope 的分项判据核实获派标准，分别提交偏差和缺口。只有最后一行允许返回通过。
+正式验收与无事务独立核验共用下表。先检查独立性、隔离和版本。通过前置检查后，按 ReviewScope 的分项判据核实获派标准，分别提交偏差和缺口。只有最后一行允许返回通过。
 
 | 检查 | 处理 |
 |---|---|
@@ -112,7 +124,7 @@ Implements: [Role: ROLES.Action.Worker]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.REDACTION, CONTRACTS.CONFIDENTIAL_ADMIN.RESTORATION, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.IMPACT
+> Covers L1: CONTRACTS.ASSURANCE.HANDOFF
 
 **Rationale**: 下一阶段只能消费通过验收并符合其可见范围的成果。
 
@@ -130,7 +142,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTINUITY.RECOVERY
+> Covers L1: CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONTINUITY.UNBLOCK
 
 **Rationale**: 换人或重新派单不能重置同一失败记录。
 
@@ -139,7 +151,7 @@ retry(事务, 验收目标, 基准版本, 结论引用, 重试授权及适用范
   → 本轮通过 | 接续原请求 | 可重试(剩余额度) | 已预留或已启动(重试引用) | 待核实 | 阻塞(失败依据, 解除条件)
 ```
 
-正式验收从提交成果供 ReviewScope 所定的放行检查开始。此前自查修订只受期限、投入及授权约束。按 ReviewGate 的汇总结果登记正式结论。仅待核时保留原轮及未结请求，不登记结论或新增重试，执行中断按第 5、6 步处理。正式失败后退回草稿或换人修正仍计重试。外部效果不明先交 RecoverAffair。
+仅事务内的正式验收适用本节。正式验收从提交成果供 ReviewScope 所定的放行检查开始。此前自查修订只受期限、投入及授权约束。按 ReviewGate 的汇总结果登记正式结论。仅待核时保留原轮及未结请求，不登记结论或新增重试，执行中断按第 5、6 步处理。正式失败后退回草稿或换人修正仍计重试。外部效果不明先交 RecoverAffair。
 
 **待核期间换版。** 仅在尚无正式结论且没有已确认的必要项失败时适用。Ego 按 AssessImpact 标明可复用证据和须重验的范围。State 核对变更依据与当前轮次，在一次更新中按 RunAssignment 结束旧版评审委派并停用绑定、更新 ReviewPlan 的成果与标准版本并保留版本历史。未证明仍适用的项全部待核，旧版迟到结果只留证。沿用原轮次、重试请求和已用次数，按 ReviewScope 重核方式，需委派时经 RunAssignment 同轮补核。换版不扩大授权，若已启动的重试中断且无法接续，仍按第 5、6 步处理。
 
@@ -147,11 +159,17 @@ retry(事务, 验收目标, 基准版本, 结论引用, 重试授权及适用范
 
 1. State 按 RecordContracts 以事务、目标和轮次登记唯一正式结论、版本和连续失败依据。同轮其他失败仅补证，过期结果只留证。重试首次启动分配复验轮次，接续沿用。复用通过项须经 AssessImpact 确认。初验不占额度，越权改动交 ProtectAsset 阻塞，不占重试。
 2. 登记正式结论时同步结清对应的重试请求，保留已用次数。通过后结束本轮。归档后只核实并结清，不再阻塞、接续或新开重试。正式失败且没有未结重试时，若缺少有效重试授权或已启动次数达到上限，按 Transition 硬阻塞，Ego 报告原因、已尝试的修正及待决事项。仍有额度且授权有效时，暂缺材料、评审者或环境仅暂停依赖步骤，交 RecoverAffair 或 CloseAffair。其他阻塞独立判断。
-3. State 按 RecordContracts 核对当前失败结论、轮次、授权及剩余限制，按 AllocateResource 将适用上限作为容量、已启动次数作为消耗进行预留与核销。同一目标同轮最多一次未结重试，并发请求只返回已有进度。最后一次已预留或正在使用时等待结果，不提前阻塞。
+3. State 按 RecordContracts 核对当前失败结论、轮次、授权及剩余限制，按 AllocateResource 办理预留与核销，容量为适用上限，消耗为已启动次数。同一目标同轮最多一次未结重试，并发请求只返回已有进度。最后一次已预留或正在使用时等待结果，不提前阻塞。
 4. 实际开始修正或直接复验前重核限制。首次启动与关闭互斥，启动时将预留一次转为已用，修正和本次复验合计一次。已启动的不退回，恢复同次工作不重复扣减。
 
-   **启动前失效或中断。** 归档、授权撤销、到期、依据失效或中断时，State 先阻止原请求启动。确认未启动且不能再启动后，一次关闭请求、按 AllocateResource 释放未用预留并按第 2 步重判，迟到启动无效。仍可重试时须按第 3 步另行申请。启动情况不明时保留占用，交 RecoverAffair 核实，不另派、不提前判为耗尽。查明确已启动时按原请求核对计次并转第 5、6 步。
+**启动前关闭。** 归档、授权撤销、到期、依据失效或中断时，State 先阻止原请求启动，按下表处理。
+
+| 核实结果 | 处置 |
+|---|---|
+| 未启动且不能再启动 | 一次关闭请求并按 AllocateResource 释放未用预留，拒绝迟到启动。按第 2 步重判，仍可重试时按第 3 步另行申请 |
+| 启动与否不明 | 保留占用，交 RecoverAffair 核实，不另派、不提前判定耗尽 |
+| 已启动 | 按原请求核对计次，转第 5、6 步 |
 
 5. 已启动后发生中断、授权撤销、到期或归档时，State 停止受限工作，涉及委派时按 RunAssignment 隔离旧执行。按原请求核对 RecoverAffair 的结论，停止情况、实际效果或进度未核清时保持未结，不得另启。事务未归档、原请求仍获授权且可沿用进度时，暂缺人选、材料或环境按第 2 步等待，条件满足后接续原请求，接替须经 RunAssignment。
 6. 已确认执行停止且影响与进度已核清时，若事务已归档、原请求因撤权或到期失效，或进度无法沿用而必须重来，State 按当前版本一次关闭原请求并记录原因，保留已用次数和可复用成果。关闭与接续互斥，迟到结果仅留证。沿用原正式失败结论，不补造复验失败。按第 2 步重判，仍可重试时按第 3 步另行申请。新授权不恢复已关闭的请求。
-7. State 核实覆盖本目标且有可用额度的新增重试授权，作为禁止继续重试的原因已消除的依据。由 Transition 核验本轮人工处置和纠偏依据、解除该项阻塞并复查其他限制，允许恢复后按第 3、4 步办理。解除不清除失败记录，不授予成果使用权。User 也可终止事务。
+7. **新增授权。** State 核实覆盖本目标且有可用额度的新增重试授权，作为禁止继续重试的原因已消除的依据。由 Transition 核验本轮人工处置和纠偏依据、解除该项阻塞并复查其他限制，允许恢复后按第 3、4 步办理。解除不清除失败记录，不授予成果使用权。User 也可终止事务。
