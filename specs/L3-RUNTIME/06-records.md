@@ -1,5 +1,5 @@
 ---
-version: 1.20.0
+version: 1.21.0
 ---
 
 # L3 · 逻辑对象与授权凭据
@@ -28,7 +28,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 
 **无事务活动。** 分诊、设岗、偏好维护与监听沿用原信号、提案、维护依据或委托。State 依实际操作核验身份、权限、版本、冻结与资源限制，保留处置依据。冻结违规仍按 ProtectAsset 拒绝并告警。缺口或中断按原引用跟踪和恢复，不为此建事务。只对实际关联的事务按 Transition 重算，对其正式验收目标才适用 RetryLimit。
 
-**条件提交与查重。** 适用于 ObserveSignal 的期次、Triage 的目标、RunAssignment 的工作、DecideAuthority 的约束、效果与待决请求，以及 AllocateResource、RetryLimit 的预留。匹配范围和复用结果由各流程定义。
+**条件提交与查重。** 适用于 ExecuteAction 的动作请求、ObserveSignal 的期次与监听动作、Triage 的目标、RunAssignment 的工作、DecideAuthority 的约束、效果与待决请求，以及 AllocateResource、RetryLimit 的预留。匹配范围和复用结果由各流程定义。
 
 1. 需要判断时，State 按实际影响范围提供带版本的候选集合，空集也有版本，不按拟用编号缩小范围。Ego 提交判断及依据。相关记录变化与集合版本同步更新。
 2. State 在一次操作内核对当前权限、适用的集合和依赖版本、专有条件，查找并复用匹配记录或登记新记录。版本冲突不写入，退回重读，涉及语义的由 Ego 重判。多项预留须全部成立才登记。
@@ -38,7 +38,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 |---|---|---|
 | Affair 事务 | 标识、目标对象与范围、周期、来源与归属依据、依赖、意图、投入标准、授权等级、约束、完成标准、决定及否决理由、状态、待决条件、归档结果及未结义务，适用时含阶段、期限、投入上限、现实结果、专项验收、退出条件与授权 | Ego 或接管中的 User 决定，Triage 确认归属，State 仅经 Transition 写主状态 |
 | Stage 阶段 | 标识、事务、责任方、上层约定与决定引用、阶段目标与标准、冻结版本、证据清单及交接引用 | Ego 按 AssignWork 编排，Bot 可领衔，按 Handoff 交接 |
-| Watch 监听 | 来源、对象、条件、期限、起算依据与时限版本、处置用时、无响应及告警条件、覆盖与依赖、渠道与字段、来源与发现时间、报告凭据、时效、中断、最近核实时间、缺口及补查依据，适用时含事务或信号、长期委托、User 决定、启停、例外、新旧期次对应关系、各期结果及告警引用 | Ego 定范围，Daemon 按 ObserveSignal、WatchTiming 提交，State 登记 |
+| Watch 监听 | 来源、对象、条件、期限、起算依据与时限版本、处置用时、无响应及告警条件、覆盖与依赖、渠道与字段、来源与发现时间、报告凭据、时效、中断、最近核实时间、缺口及补查依据，适用时含主动查询约定、授权依据与触发引用、事务或信号、长期委托、User 决定、启停、例外、新旧期次对应关系、各期结果及告警引用 | Ego 定范围，Daemon 按 ObserveSignal、WatchTiming 提交，State 登记 |
 | RoleRegistration 具名角色登记 | 身份、职责、档案、版本、有效期间、提案及裁决、变更依据、候任关系、交替与替代撤出依据、接收确认及迁移集合版本 | State 按 PromoteRole 唯一登记 |
 | Job 工单 | 标识、信号或事务与可选阶段或维护依据、工作归属与集合版本、职责、轮次、重试或接替依据、身份、能力及独立性、委派版本、允许与实际位置、用途、权限、视角、隔离、执行绑定、启停、进度、成果及反馈 | State 按 RunAssignment 登记 |
 | Entity 实体 | 统一标识、类型、原生权威、版本与内容哈希、冻结依据、生命周期，适用时含容量来源、单位、时段、承诺、预留、占用、消耗与释放凭据 | State 登记，按 ProtectAsset、AllocateResource 核验。哈希相同不足以认定同一实体 |
@@ -51,7 +51,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | EgoGlobalTruth 全局偏好 | 用户画像偏好、元治理原则、版本及审计依据 | 仅 Ego 按 PreferenceWrite 写入 |
 | BotPlaybook 领域档案 | Bot、领域、手艺偏好、外部惯例及制度来源、版本与审计依据 | 仅对应 Bot 按 PreferenceWrite 写入 |
 | UserEffortRecord 用户投入 | 期间、范围、请求与决定、重复分类、用时证据、可比基准、打扰凭据、缺口及结果 | Ego 提交判断，State 按 UserEffort 核算 |
-| ReviewPlan 验收安排 | 事务、目标、轮次、分项范围、成果与标准版本、用途、风险及判断依据、最低要求、方式及理由、逐项检查版本与动作结果或评审依据、待核缺口及汇总结论 | Ego 按 ReviewScope 安排，State 按 ReviewGate 核验 |
+| ReviewPlan 验收安排 | 事务、目标、轮次、分项范围、成果与标准版本、用途、风险及判断依据、最低要求、方式及理由、逐项检查版本与动作结果或评审依据、待核缺口及汇总结论 | Ego 按 ReviewScope 安排，State 按 ReviewGate 汇总并核验放行条件 |
 | RetryAttempt 重试 | 事务、目标、轮次、失败依据、授权范围与周期、上限、请求、预留、启动、释放、中断、接续、结清及复验依据 | State 按 RetryLimit 登记与结算 |
 | Bundle 证据包 | 标识、事务或阶段、要求版本、逐项证据、适用性、必需与独立要求、冲突、放行依赖、期限、补证责任、核验依据和齐备结论 | Ego 确认清单，State 按 MaintainBundle 核验 |
 | HandoffPacket 交接封包 | 阶段及锁定版本、成果、验收凭据、适用前提与已排除做法、禁传范围 | Ego 按 Handoff 组织，State 核验并按 ProjectView 裁剪 |
@@ -88,7 +88,7 @@ allocate(资源与版本、目标、时段、数量、用途、请求引用、�
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.DISPATCH
+> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.DISPATCH
 
 **Rationale**: 把一次获准的动作限定到实际对象和用途，使授权范围可以复核。
 
@@ -97,8 +97,8 @@ check(令牌引用, 动作引用, 实际发起者, 对象与版本, 参数范围
   → 匹配的有效授权 | 拒绝(缺失、范围不符、失效、撤销或复用)
 ```
 
-- State 按 DecideAuthority 的统一结论绑定授权主体与依据、身份、原始依据（事务、信号、维护工单或基础告警所据的 Watch）、动作、对象版本、用途、参数、接收者、位置、有效与禁止条件。签发和每次使用时核对约束集合版本、逐项依据及撤销状态。适用依据变化时停用旧结论，按 DecideAuthority 重判。预留与消费按 ExecuteAction 登记。
+- State 按 DecideAuthority 的统一结论绑定授权主体与依据、身份、原始依据（事务、信号、维护工单或监听动作所据的 Watch）、动作、对象版本、用途、参数、接收者、位置、有效与禁止条件。签发和每次使用时核对约束集合版本、逐项依据及撤销状态。适用依据变化时停用旧结论，按 DecideAuthority 重判。预留与消费按 ExecuteAction 登记。
 - check 仅供内部核验。执行身份与位置来自可信宿主，有工单时须与 RunAssignment 的当前绑定一致。Tool 从实际调用身份及 State 中本次动作与许可的记录取得核验依据，对照实际参数、接收者及处理位置逐项核实，不信任发起者自行声称已获批。核验只读取必要字段，不能展开事务背景。外部只接收 ExecuteAction 允许的动作参数。
 - 对 ExecuteAction 允许简化记账的纯本地读取或计算，可用可撤销的受控上下文引用表示令牌。逐次核验当前常设授权与实际参数，仅复用授权依据。该许可不能用于写入、共享或外发。
-- 基础告警外发绑定 Daemon 身份、Watch 及其预授权版本和 ObserveSignal 的告警引用，无须创建事务、信号或工单。State 仅在 WatchTiming 的预授权仍有效、实际触发与范围匹配时签发本次告警的单次令牌。Tool 按 ExecuteAction 重核，渠道或收件人变化不得沿用原授权。
-- 核验失败、请求重复、许可消费和在途状态按 ExecuteAction 处理。许可变化不清除未决效果。主记录只保留授权引用，不向其他执行者散发可复用的令牌。
+- Watch 可独立支持 ObserveSignal 的主动查询和 WatchTiming 的基础告警。State 核验 Daemon 身份、Watch 及预授权版本、实际触发和对应效果引用，仅对匹配约定的本次动作签发单次令牌。查询与告警不能互用许可，渠道或接收者变化须另核授权。缺证停发并留证。
+- 核验失败、许可消费和在途状态按 ExecuteAction 处理。许可变化不清除未决效果。主记录只保留授权引用，不向其他执行者散发可复用的令牌。

@@ -1,10 +1,10 @@
 ---
-version: 1.20.2
+version: 1.21.0
 ---
 
 # L2 · Ego 逻辑架构
 
-依据为 L0 v1.15.0 与 L1 v1.23.1。末尾责任索引逐项对应 L1。
+依据为 L0 v1.15.0 与 L1 v1.24.0。末尾责任索引逐项对应 L1。
 
 User 保留最终决定权，本地 Ego 统一指挥。系统无需预设具名 Bot。角色、执行位置、资料权限和偏好维护权分别核定。
 
@@ -66,7 +66,7 @@ User 保留最终决定权，本地 Ego 统一指挥。系统无需预设具名 
 - **Type**: System
 - **Input**: 来源变化、Watch、冻结基准、报告凭据、委派及处理进度。
 - **Output**: 来源引用、时效与完整性结论、缺口及补查结果、告警和实例回执。
-- **边界**: 不判断事务价值、批准变更或代判用户意愿。基础告警外发经 Tool 核权。
+- **边界**: 不判断事务价值、批准变更或代判用户意愿。主动查询与基础告警外发均经 Tool 核权。
 
 #### Tool
 
@@ -120,7 +120,7 @@ User 保留最终决定权，本地 Ego 统一指挥。系统无需预设具名 
 
 Ego 提交业务判断，State 受保护地登记。Daemon 据有效委派管理实例，State 按 Takeover 统一裁定接管输入与启动、资料提供及提交生效的先后，动作发起时与 Tool 共同执行同一规则。中断后 Daemon 补查，Ego 核实实际影响，State 重算剩余限制。
 
-Ego 判断组合披露风险、证据证明力和验收需求。State 按 ProjectView 强制隔离，按 MaintainBundle 核验证据齐备性，按 ReviewGate 区分检查访问与业务放行。Tool 执行确定性检查，独立 Worker 提交专业结论。Ego 按 ReviewScope 汇总达标、未达标和待核依据，State 按 RetryLimit 登记正式结论并控制重试。
+Ego 判断组合披露风险、证据证明力和验收需求。State 按 ProjectView 强制隔离，按 MaintainBundle 核验证据齐备性，按 ReviewGate 区分检查访问与业务放行。Tool 执行确定性检查，独立 Worker 提交专业结论。Ego 按 ReviewScope 核齐分项依据，State 按 ReviewGate 汇总裁定，按 RetryLimit 登记正式结论并控制重试。
 
 ## L1 契约责任索引
 
@@ -144,7 +144,7 @@ Ego 判断组合披露风险、证据证明力和验收需求。State 按 Projec
 | AUTHORITY | RISK, LIMITS, ESCALATE, RESERVED | User、Ego | State |
 | CONFIDENTIAL_ADMIN | ACCESS, REDACTION, RESTORATION | Bot、Worker | State、Tool |
 | CONFIDENTIAL_ADMIN | REMIT | Ego | State |
-| CONTINUITY | MONITOR | Ego | Daemon |
+| CONTINUITY | MONITOR | Ego | Daemon、State、Tool |
 | CONTINUITY | EXIT_CRITERIA, GOAL, STATUS, COMMAND, DIVISION, CONTEXT, CLOSURE, UNBLOCK, SHAPE, BUNDLE | Ego | State |
 | CONTINUITY | RESOURCE | Ego、Bot、Worker | State、Daemon、Tool |
 | CONTINUITY | WAKE | Ego | State、Daemon |
