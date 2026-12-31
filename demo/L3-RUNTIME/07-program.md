@@ -1,0 +1,52 @@
+---
+version: 1.1.0
+---
+
+# L3 · 科研项目与成果管理
+
+申报、阶段检查、正式验收与成果汇报可独立委托。Ego 按 Triage 区分目标和周期，通过 SharedRecord 关联同一项目和成果。只准备材料时不启动提交。
+
+## [workflow] ApplyProgram · 申报与受理
+
+Implements: [Role: ROLES.Demo.Ego]
+
+> Covers L1: CONTRACTS.PROGRAM.APPLICATION, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.RECEIPT, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.CONDITIONS
+
+**Rationale**: 申报材料、提交记录、受理和立项决定分别回答不同问题。
+
+**Steps**
+
+1. 核对主管方原始要求、适用版本、资格、受众、截止时间和预期结果。按 WatchTiming 倒推准备、确认和补件所需时间。按 MaintainBundle 列明必需材料、责任方、依据、缺口和完成标准。长期跟踪申报窗口时按 ObserveSignal 区分批次，下一批次不继承本次提交批准。资格、任职或规则变化时按 AssessImpact 核对实际适用期间、证明材料和提交条件。
+2. 由获准执行者组织目标、技术路线、进度、依赖、资源与预期成果。可复用 ReportOutputs 的核实结论，计划不得作为既有成果。机要文书按 AssignSecretary 处理。按 ReviewScope 核对材料，缺必需项或承诺未决时停止提交。
+3. User 审批具体目标、版本、附件、承诺和披露范围。变更重核并重新请批。按 ExecuteAction 提交，结果未知交 RecoverAffair。若约定跟踪立项结果，按 Transition 登记现实等待并核实对应决定。未立项如实说明，不能把仅受理记为立项成功。
+4. 截止时核实延期、已提交凭据与受理范围，按 DecideAuthority 撤出失效选项。尚未办结的申请按约定分别以提交凭据、正式决定或获批立项为达标依据。未获立项可满足取得决定的目标，不能满足获批目标。仍有补正机会时查明条件，无可行路径时按 CloseAffair 核对退出权限。下批申报另经 Triage 判断。
+
+## [workflow] TrackMilestone · 进度、检查与验收
+
+Implements: [Role: ROLES.Demo.Ego]
+
+> Covers L1: CONTRACTS.PROGRAM.MILESTONE, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY
+
+**Rationale**: 工程交付与项目验收可能有不同的判据和确认方。
+
+**Steps**
+
+1. 引用获批任务书和适用变更，逐项关联指标定义、单位、统计窗口、责任方、依赖、期限、达标条件及所需确认方。按 WatchTiming 跟踪变化。原始基准保持可查，正式变更经 RequestChange。
+2. 对照计划收集实际成果和缺口。仅有安排列为计划，未复核观测注明局限，交付须有版本和回执，独立验收须有适用标准与通过依据。这些是证据结论，事务主状态仍由 Transition 裁定。依赖延期时复核关联事项，按 Prioritize 说明影响与选择。按 AllocateResource 核对采购、实验与差旅的经费承诺和设备时段。指标、依赖或预算变化交 AssessImpact，须改动冻结基准时先经 RequestChange。
+3. 按 MaintainBundle 汇齐验收材料，交独立 Worker 核实需要判断的关键指标。需外部验收时登记现实等待，内部验收不能替代正式结论。退补保留原意见与各版核验记录，受影响项重新检查。按 Handoff 和 CloseAffair 核对阶段及整体目标。
+4. 按持续委托经 ObserveSignal 分期跟踪检查与验收。某次延期、跳过或已交付不免除后续检查及已承诺的外部义务。
+
+## [workflow] ReportOutputs · 成果统计与受众版本
+
+Implements: [Role: ROLES.Demo.Ego]
+
+> Covers L1: CONTRACTS.PROGRAM.OUTPUT, CONTRACTS.PROGRAM.MILESTONE, CONTRACTS.RESEARCH.INVENTION, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.REPORT, CONTRACTS.CROSS_SCENE.IMPACT
+
+**Rationale**: 同一成果的多次引用不能增加成果数量，内部证据也不自动获准公开。
+
+**Steps**
+
+1. 明确受众、要支持的决定、统计口径、截止时点及披露范围。通过 SharedRecord 按原生标识、成果版本和贡献依据核实身份。同一成果的多份材料共用引用，在同一统计口径下只计一次。身份或归属不清时单列待核，不猜测合并。
+2. 委派工程责任方核实运行环境、日期、指标及实效，研究责任方核实主张、局限与贡献。材料编制者只引用核实结果，保留证据位置、未测项、依赖风险和下一步。来源矛盾交 ReconcileFact，缺证时缩小表述。对每个指标保留原始依据、统计口径及实际引用它的版本。
+3. 内外版本分别关联依据。按 PrepareInvention 核对适用限制，检查正文、图表、附件、属性及引用的接收权限。必要时由秘书脱敏。按 ReviewScope 核对实际版本后交 User 审阅。仅编制材料到此交付，对外发布另按 OfficeCycle 请批与核实结果。
+4. 数据更正时按 AssessImpact 逐项追查论文、专利材料、验收件、汇报和产品说明。未发版本暂停使用受影响结论，重算并按原标准复验。已提交或已归档版本独立记录影响、接收者和处置依据，由 User 决定是否对外更正，获批前不得撤回或重发。更新后的正文、图表与附件经 ProjectView 组合复核，仍可反推受限信息时禁止交付。

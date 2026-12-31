@@ -1,26 +1,27 @@
 ---
-version: 1.3.0
+version: 1.5.0
 ---
 
-# L3 · 项目开发
+# L3 · 产品研发与运行维护
 
-依据业务 L1 的 DEVELOPMENT 契约。采用完整分阶段形态，规格、实现、独立验收和合并分别保留证据。
+依据业务 L1 的 DEVELOPMENT 契约。新开发采用完整分阶段形态，规格、实现、独立验收和合并分别保留证据。
 
 ## [workflow] DevelopProject · 从意图到可合并成果
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.BASELINE, CONTRACTS.DEVELOPMENT.DECISIONS, CONTRACTS.DEVELOPMENT.IMPLEMENT, CONTRACTS.DEVELOPMENT.INDEPENDENCE, CONTRACTS.DEVELOPMENT.MERGE, CONTRACTS.DEVELOPMENT.PORTFOLIO, CONTRACTS.CROSS_SCENE.REVIEW
+> Covers L1: CONTRACTS.DEVELOPMENT.BASELINE, CONTRACTS.DEVELOPMENT.DECISIONS, CONTRACTS.DEVELOPMENT.IMPLEMENT, CONTRACTS.DEVELOPMENT.INDEPENDENCE, CONTRACTS.DEVELOPMENT.MERGE, CONTRACTS.DEVELOPMENT.PORTFOLIO, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.CONDITIONS
 
 **Rationale**: 架构、约定变更和合并有各自的批准依据，项目之间的进度和许可不能混用。
 
 **Steps**
 
-1. 从项目记录取得需求、有效约束和已有决定。按 ReviewScope 记录各阶段验收安排，实现成果必须独立验收。单独委派规格整理，明确接口的输入、输出、字段约束和异常，逐项关联预期行为、核心验收用例及断言。适用的性能、并发和安全指标须给出检查条件与达标判据。判据未定的部分不进入实现。
+1. 从项目记录取得需求、有效约束和已有决定。立项时明确交付止于合并、部署还是实际恢复，列明期限和投入边界。共享构建环境、设备和算力按 AllocateResource 核对时段及容量，冲突交 Prioritize。按 ReviewScope 记录各阶段验收安排，实现成果必须独立验收。单独委派规格整理，明确接口的输入、输出、字段约束和异常，逐项关联预期行为、核心验收用例及断言。适用的性能、并发和安全指标须给出检查条件与达标判据。判据未定的部分不进入实现。
 2. 将架构路线、接口契约、规格和核心验收测试交 User 确认。按 ProtectAsset 立即冻结已确认版本，记录哈希与确认者，Daemon 持续复核。越权改动立即拒绝、告警并向 Transition 提交相关活动事务的硬阻塞依据。恢复原文件不能自行解除阻塞，须按 Transition 核实人工处置与复核结果。
-3. 规格阶段通过 Handoff 后，委派编码 Worker 按冻结版本实现与自测。User 可接管发起修订，执行者遇到矛盾须暂停并提交 RequestChange。架构、规格或核心验收约定的变更均由 User 批准。变更生效后重核受影响的实现与证据。
+3. 规格阶段通过 Handoff 后，委派编码 Worker 按冻结版本实现与自测。User 可接管发起修订，执行者遇到矛盾须暂停并提交 RequestChange。涉及产品意图或条款冲突时，Ego 先另派独立 Worker 按 ReviewSpecification 出具意见，不能把工程材料转作审查依据。架构、规格或核心验收约定的变更均由 User 批准。变更生效后按 AssessImpact 追查受影响的实现、测试、部署计划及引用指标的报告，重验前不沿用旧放行结论。
 4. 在实现阶段内另派独立 Worker 执行 ReviewImplementation。候选成果仅供验收，不能提前作为已验收成果交给合并阶段。未通过时留在本阶段，按 RetryLimit 处理。通过后按 Handoff 锁定并交接验收版本与证据。
 5. 将项目、合并目标、候选版本及验收结论交 User 单独决定。目标或候选版本变化后重核受影响的验收项，并重新请批。批准与实际动作匹配时才可通过 ExecuteAction 合并。核对目标中的实际版本，结果不明时先查证，不重复合并或宣告完成。
+6. 核实合并版本后，按约定判断是否仍需 VerifyOperation。目标不可达或投入用尽时停止超额投入，保留已经验收的成果。由 Ego 按 CloseAffair 核对替代路径和退出依据，增加投入或变更核心约定交 User。未达标不得按完成归档。
 
 ## [workflow] CodeAgainstBaseline · 受约束的实现与自测
 
@@ -52,11 +53,68 @@ Implements: [Role: ROLES.Demo.Worker]
 
 Implements: [Role: ROLES.Demo.User]
 
-> Covers L1: CONTRACTS.DEVELOPMENT.PORTFOLIO, CONTRACTS.DEVELOPMENT.DECISIONS
+> Covers L1: CONTRACTS.DEVELOPMENT.PORTFOLIO, CONTRACTS.DEVELOPMENT.DECISIONS, CONTRACTS.CROSS_SCENE.REPORT
 
 **Rationale**: 项目间独立保留断点，减少上下文切换成本。
 
 **Steps**
 
-1. 同时查看各项目当前阶段、自然断点、最近已验收成果、约定版本、阻碍与待决事项。默认仅高亮 BLOCKED 和 AWAITING_USER，可按项目核对交接凭据。
+1. 同时查看各项目当前阶段、自然断点、最近已验收成果、约定版本、阻碍与待决事项。默认仅高亮 BLOCKED 和 AWAITING_USER，可按项目核对交接凭据。委派编制项目组合汇报时，按 ProjectView 核对各项目来源和合并后的接收范围，未获准披露的项目不得通过合计数、排序或引用暴露。
 2. 在架构、接口或疑难排错断点按 Takeover 一键接管。只替代指定范围的冲突决定，交回后按 Resume 沿用仍有效的成果。其他项目独立推进，不继承本项目的变更或合并许可。
+
+## [workflow] ReviewSpecification · 独立核对产品约定
+
+Implements: [Role: ROLES.Demo.Worker]
+
+> Covers L1: CONTRACTS.DEVELOPMENT.SPEC_REVIEW, CONTRACTS.DEVELOPMENT.DECISIONS
+
+**Rationale**: 独立审查应能识别下层约定偏离上位目标的情况。
+
+**Steps**
+
+1. 由 Ego 指定项目、同一基线、相关条款原文和调整意向。评审者须独立于实现者和申请人。视角中出现代码、补丁、测试结果、日志、工程讨论或无关历史时停止，退回重新整理，已接触禁传材料者不继续本次审查。
+2. 按愿景、契约、职责和运行约束逐层核对，检查关联项目约定和事实来源。依据不足只请求缺少的同版条款。意向仅限定问题，不作为判据。
+3. 保留引用、判断及理由。上位要求已明确时拒绝降标，工程方据此复核实现。下层约定矛盾时提出最小修订范围，目标冲突或扩权交 User。基线变化后重审。意见不修改或批准条款，新版本按 RequestChange、ProtectAsset 生效前沿用旧版。
+
+## [workflow] DiagnoseService · 排障与性能比较
+
+Implements: [Role: ROLES.Demo.Bot]
+Implements: [Role: ROLES.Demo.Worker]
+
+> Covers L1: CONTRACTS.DEVELOPMENT.DIAGNOSIS, CONTRACTS.DEVELOPMENT.SPEC_REVIEW
+
+**Rationale**: 先定位可复核的偏差，才能判断该修复哪项工作。
+
+**Steps**
+
+1. 受派者核对生效基线和目标环境，留存首次失败时间、输入、预期、实际结果和版本。沿依赖核对各项目受影响路径，区分已证实事实、可能原因和未复现项。风险扩大时报告 Ego 并按 RecoverAffair 控制影响。
+2. 性能比较核对工作负载、数据规模、资源、并发、采样窗口及指标口径。条件不一致时分列结果和差异，不能据此断言改善。定时任务分别核对触发、执行和产出，检查依赖故障时仍应成立的要求。
+3. 实现偏离时优先修实现，约定有疑义时经 Ego 交 ReviewSpecification。经 SharedRecord 交付诊断、修复建议、影响和未测项。
+
+## [workflow] VerifyOperation · 运行变更与恢复
+
+Implements: [Role: ROLES.Demo.Ego]
+
+> Covers L1: CONTRACTS.DEVELOPMENT.ROLLOUT, CONTRACTS.DEVELOPMENT.DIAGNOSIS, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.CONDITIONS
+
+**Rationale**: 运行恢复需要目标环境的实际证据。
+
+**Steps**
+
+1. 先核对 DiagnoseService 的依据或计划变更目标。明确受影响依赖、资源竞争、检查条件、回退触发条件、可用版本和不可恢复部分。修复涉及开发时沿用 DevelopProject 的适用门禁。分别核对合并、部署及回退授权。
+2. 按 ReviewScope 安排独立检查，经 ExecuteAction 执行获准变更。失败或状态未知时按 RecoverAffair 核实。满足回退条件且具备许可才可回退，随后核实实际版本和剩余影响。
+3. 分别提交实现、自测、独立验收、部署和实际运行的证据。在目标环境复验原问题及关联路径，按约定观察期跟踪。仅发布成功或临时缓解时列出剩余工作。达到约定目标才按 CloseAffair 办结。另有持续运行监测委托时按 ObserveSignal 跟踪，单次故障修复不取消后续监测。
+
+## [workflow] VerifyCapability · 团队能力维护
+
+Implements: [Role: ROLES.Demo.Ego]
+
+> Covers L1: CONTRACTS.DEVELOPMENT.CAPABILITY, CONTRACTS.CROSS_SCENE.REVIEW
+
+**Rationale**: 岗位获批后仍需知道实际可用范围。
+
+**Steps**
+
+1. 明确职责、所需能力和代表性任务。新增岗位按 PromoteRole 处理。委派维护只开放获准的角色与技能定义，使用虚构或明确获准的验证样例，不得通过他人、日志或备份探查私人记录。
+2. 分别核对提议、User 批准、实际接入和验证证据。按约定核实完成正常任务、拒绝越权请求及交付可核对结果的能力，记录版本、适用范围和未测项。模拟结果只证明模拟覆盖的条件。
+3. 条件变化时复查受影响部分。能力不足时暂停依赖步骤或改派符合场景约束的人选，不扩大权限。向 User 报告缺口和可用范围。改派仅限允许替代的职责。按 RecoverAffair 核实原执行者的在途结果和剩余任务，复验通过后按 AssignWork 核对有效职责、环境和权限。机要秘书的专属工作按 AssignSecretary 保留。

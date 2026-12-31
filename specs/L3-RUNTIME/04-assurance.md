@@ -1,5 +1,5 @@
 ---
-version: 1.8.0
+version: 1.9.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -10,7 +10,7 @@ version: 1.8.0
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.LOCK, CONTRACTS.ASSURANCE.CHANGE
+> Covers L1: CONTRACTS.ASSURANCE.LOCK, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.CONTINUITY.IMPACT
 
 **Rationale**: 改动验收依据会让既有结论失去可核实的基础。
 
@@ -21,7 +21,7 @@ protect(目标及版本, 当前冻结基准, 请求者, 拟议操作, 批准依�
 
 1. 事务约定与验收标准在确认时立即冻结，成果在通过验收时立即冻结。State 保存确认者、范围、版本、内容哈希和算法，Daemon 持续按同一基准复核。Bot、Worker 只读，提交变更请求本身不改变冻结状态。
 2. 拦截未经批准的覆盖、删除或弱化。拒绝直接修改，保留原基准，记录尝试并立即交 Transition 阻塞相关活动事务，已归档对象维持只读终态，通知 Ego 和 User。Daemon 报告外部完整性异常时同样停止使用异常版本，不能将异常内容作为新基准。
-3. 仅当 RequestChange 的批准对象、原版本和变更范围匹配时，接受有权决定者确认的新版本。保留旧版本及依据，标记受影响的旧验收结论须复核。阻塞的解除还须满足 Transition。
+3. 仅当 RequestChange 的批准对象、原版本和变更范围匹配时，接受有权决定者确认的新版本。保留旧版本及依据，标记受影响的旧验收结论须复核。阻塞的解除还须满足 Transition。检测到越权改动或接受新版本时均交 AssessImpact，保留原有告警和阻塞。
 
 ## [workflow] RequestChange · 显式变更
 
@@ -38,19 +38,21 @@ Implements: [Role: ROLES.Action.Ego]
 3. Ego 核对冻结版本的确认者与变更影响。仅当局部约定由 Ego 在授权内制定，且本次修订仍在授权内、不影响上层约束、不涉及 User 保留的决定事项时，Ego 才能批准。其余均须 User 明确批准，包括修订 User 确认的核心约定或验收标准、间接影响它们的局部变更以及权属不明的申请。
 4. State 分别核对提案和批准依据。User 在同一次接管中明确批准本次具体差异时可直接核验，无须重复请批。仅有提案或接管身份不能视作批准。仍待 User 决定的申请按 Transition 进入 AWAITING_USER，已有硬阻塞时保留待批事项。
 5. 驳回时保留原约定和驳回理由。仍不可行则保留阻碍并上报，不得自行降标。获批后，State 核对批准人、目标、基准、差异和影响范围，任一不符均不应用。基准变化后退回重新评估。
-6. 经 ProtectAsset 接受新版本后，按 ProjectView 重发受影响的只读资料，重新核验受影响的成果。无关的已确认成果继续有效。
+6. 经 ProtectAsset 接受新版本后，依据 AssessImpact 的范围按 ProjectView 重发受影响的只读资料，重新核验受影响的成果。无关的已确认成果继续有效。
 
 ## [decision] ReviewScope · 独立验收适用判断
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.ASSURANCE.VERIFY
+> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.IMPACT
 
 **Rationale**: 简化组织方式后，成果仍需满足相同的放行标准。
 
 1. Ego 按验收目标逐项记录已确认约定是否要求独立验收、成果是否涉及重大风险、关键标准是否需要认知判断。任一成立或不能排除时安排独立验收。操作可撤回不排除重大风险，格式校验不能代替对专业结论的判断。
 2. 仅当三项均明确不成立且确定性检查逐项覆盖全部标准时，Ego 可记录覆盖关系和免除理由。其余情形按 ProjectView 另派合格的独立 Worker 执行 VerifyResult。缺少合格评审者时停止依赖该成果的放行，报告缺口。
 3. State 在依赖成果的业务动作发起、阶段交接和整体办结前核对验收安排、当前成果和标准版本、有效证据及必要的独立通过结论。免除独立验收仍须全部确定性检查通过。缺项、失败或版本不符不得放行。风险、约定或成果变化时 Ego 重判适用性，复核受影响证据。无阶段事务和长期清单同样适用，验收失败均按 RetryLimit 处理。
+
+依据版本变化时重新核对 AssessImpact 的结论，受影响部分未经复核不得沿用旧放行依据。
 
 ## [decision] VerifyResult · 独立验收判断
 
@@ -76,7 +78,7 @@ Implements: [Role: ROLES.Action.Worker]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.REDACTION, CONTRACTS.CONFIDENTIAL_ADMIN.RESTORATION, CONTRACTS.ASSURANCE.REVIEW_REQUIRED
+> Covers L1: CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.REDACTION, CONTRACTS.CONFIDENTIAL_ADMIN.RESTORATION, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.IMPACT
 
 **Rationale**: 下一阶段只能消费通过验收并符合其可见范围的成果。
 
@@ -87,6 +89,8 @@ Implements: [Role: ROLES.Action.Ego]
 3. State 核对通过结论与交接内容。涉及机要成果时，核对 RedactMaterials 或 RestoreFields 的适用检查、交付版本及接收范围。脱敏件和还原件分别验收和授权，不得沿用另一版本的放行结论。任一类缺失、引用失效或保护未生效时不允许启动下一阶段。User 可在此核对证据或接管。
 4. 通过门禁后，Ego 才能将已验收里程碑与相关决定写入事务记录。交接封包是上游向下游交付成果的唯一通道。State 按 ProjectView 裁剪下游资料，执行者不得另行传递管理上下文或其片段。
 5. 下游发现上游事实冲突时先按 ReconcileFact 核实。涉及冻结内容变更时按 RequestChange 回到受影响的约定。最后阶段转入 CloseAffair。无分阶段的简单事务直接核验整体完成标准。
+
+交接及后续使用时由 State 核对封包所依赖的版本和 AssessImpact 复核结果。受影响部分暂停交付与使用，按原门禁重验后更新引用。
 
 ## [algorithm] RetryLimit · 连续失败的计数与解除
 

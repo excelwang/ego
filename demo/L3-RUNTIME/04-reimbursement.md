@@ -1,5 +1,5 @@
 ---
-version: 1.5.0
+version: 1.7.0
 ---
 
 # L3 · 发票报销
@@ -10,17 +10,19 @@ version: 1.5.0
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.REIMBURSEMENT.COLLECT, CONTRACTS.REIMBURSEMENT.CHECK, CONTRACTS.REIMBURSEMENT.MATERIALS, CONTRACTS.REIMBURSEMENT.BUDGET, CONTRACTS.CROSS_SCENE.REVIEW
+> Covers L1: CONTRACTS.REIMBURSEMENT.COLLECT, CONTRACTS.REIMBURSEMENT.CHECK, CONTRACTS.REIMBURSEMENT.MATERIALS, CONTRACTS.REIMBURSEMENT.BUDGET, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.PERIODS
 
 **Rationale**: 收集多份文件并不代表持有多张可用发票。
 
 **Steps**
 
 1. 按差旅、会议、采购或测试等事由建立长期清单，列明必需项、适用条件、补件责任和月度、年度关账时间。Ego 按 WatchTiming 从关账时间倒推补件、填单、独立验收、审批和实际交单所需时间。预计不足时立即报告影响与可行补救。Daemon 按适用期限倒计时预警，列出尚未办结的申请及缺口。临近关账不等于已经超期。
-2. Daemon 监听获准来源的变化，Tool 在授权内自动采集电子发票（PDF、OFD）和行程单。User 可在接管时提交纸票、定额票、登机牌、水单与会议通知。Tool 提取字段并保留原件引用。Ego 经 AssignSecretary 委派已获批的本地机要秘书按 PrepareClaimForm 先归集票据并准备草稿，预算科目待第 5 步确认后填写。
+2. Daemon 监听获准来源的变化，Tool 在授权内自动采集电子发票（PDF、OFD）和行程单。持续归集按 ObserveSignal 关联账期。核实本期无票时记录覆盖范围，来源中断时保留缺口，二者均不取消下期归集。User 可在接管时提交纸票、定额票、登机牌、水单与会议通知。Tool 提取字段并保留原件引用。Ego 经 AssignSecretary 委派已获批的本地机要秘书按 PrepareClaimForm 先归集票据并准备草稿，预算科目待第 5 步确认后填写。
 3. 归集及交单前自动核验抬头、税号、日期、金额和票号，按 InvoiceIdentity 跨事务查重。号码不清、字段冲突或缺少依据时标为待核，不猜测补齐。确认重报或超期已不符合办理条件时，将违规申请的硬阻塞依据交 Transition 并上报，不影响原合法申请。User 可在异常处接管，解除须按 Transition 核实人工处置和原因消除的证据。
 4. 按 MaintainBundle 用实体引用自动组装并更新证据包。缺件或无效时主动提示所缺项目、原因与补件责任。补件或材料变化后重新核验受影响的项目。
 5. 组织提出课题与预算科目建议，关联全局原则、当前适用的报销口径及项目可用额度。Ego 优先复用具备相应经验和授权的财务专业 Bot，无合适角色时委派获授权的 Worker。需要持续积累财务专业经验时按 PromoteRole 提请 User 批准设岗，不复制秘书的办理偏好。额度不足或归属有冲突时交 User 决定。建议不产生审批或扣款效果。Ego 按 ReviewScope 核对预算建议及最终材料的验收要求。关键科目归属需要认知判断时另派独立 Worker 核实依据。科目确定后由秘书补齐草稿，Ego 复核并确认本轮交单材料版本。
+
+**复核范围。** 任职期间、单位制度或项目预算改变时，Ego 通过 AssessImpact 按事由日期和适用版本核对抬头、资格、科目及在途申请。已交单材料保留原貌，须更正时另核退补路径和批准。
 
 ## [workflow] PrepareClaimForm · 票据整理与报销单填制
 
@@ -62,16 +64,19 @@ claim(发票号及核实状态, 其他原生识别依据, 文件引用, 申请�
 ## [workflow] ClaimSettlement · 交单至实际到账
 
 Implements: [Role: ROLES.Demo.Ego]
+Implements: [Role: ROLES.Demo.Bot]
 
-> Covers L1: CONTRACTS.REIMBURSEMENT.SUBMIT, CONTRACTS.REIMBURSEMENT.CHECK, CONTRACTS.REIMBURSEMENT.MATERIALS, CONTRACTS.REIMBURSEMENT.SETTLEMENT, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.SCOPE
+> Covers L1: CONTRACTS.REIMBURSEMENT.SUBMIT, CONTRACTS.REIMBURSEMENT.CHECK, CONTRACTS.REIMBURSEMENT.MATERIALS, CONTRACTS.REIMBURSEMENT.SETTLEMENT, CONTRACTS.CROSS_SCENE.CONDITIONS, CONTRACTS.CROSS_SCENE.SCOPE, CONTRACTS.CROSS_SCENE.CAPACITY
 
 **Rationale**: 业务进度与事务等待原因分别记录。
 
 **Steps**
 
-1. **材料核验。** 有必需项待核、失效或缺失时，按 ClaimMaterials 补齐。报销单与本轮材料一致、证据包通过检查、科目已确定、ReviewScope 要求的检查通过且待决冲突已解决，才向 User 申请批准本轮交单。按 DecideAuthority 汇齐本轮要求，将待批项交 Transition。
-2. **待贴票或交单。** 获批后复核材料版本、验收依据、合规结果及全局预留和占用。材料改变时回到第 1 步，确认重报时按 ClaimMaterials 阻塞。按 InvoiceIdentity 核对交单方式与占用条件。线下登记成功后，列明待办动作及所需凭据，登记现实等待。仅在获准线上交单时按 ExecuteAction 提交。
-3. **财务审核中。** 无论线上还是线下交单，均须核实与本轮相符的交单或签收记录。登记待核的财务审核结论。交单回执不能作为到账依据。
+**经费与票据。** 提出建议时只查询额度。确定方案后，Ego 按 AllocateResource 核对同一项目和期间内采购、差旅及实验承诺。仅在获准安排资金时预留，交单前重核。已由采购或差旅占用的同笔支出沿用原引用。冲突交 Prioritize 和 User，额度无法核实时暂停依赖该额度的交单。票据仍按 InvoiceIdentity 单独占用。退补、终止和归档不自动返还经费，取消、退款或更正须核实实际金额与归属。
+
+1. **材料核验。** 关账或受理条件变化时撤出失效请求，核实能否跨期办理。新轮次重新请批，无可行路径时按 CloseAffair 核对退出权限并跟踪未结款项。确认超期且不符合办理条件时按 ClaimMaterials 提交硬阻塞依据，跨期处理不得绕过人工解除要求。 有必需项待核、失效或缺失时，按 ClaimMaterials 补齐。报销单与本轮材料一致、证据包通过检查、科目已确定、ReviewScope 要求的检查通过且待决冲突已解决，才向 User 申请批准本轮交单。按 DecideAuthority 汇齐本轮要求，将待批项交 Transition。
+2. **待贴票或交单。** 秘书负责跟进交单、审核、退补和到账，按轮次提交实际凭据。Ego 负责审批核对、异常裁决与办结。获批后复核材料版本、验收依据、合规结果及全局预留和占用。材料改变时回到第 1 步，确认重报时按 ClaimMaterials 阻塞。按 InvoiceIdentity 核对交单方式与占用条件。线下登记成功后，列明待办动作及所需凭据，登记现实等待。仅在获准线上交单时按 ExecuteAction 提交。
+3. **财务审核中。** 无论线上还是线下交单，均须核实与本轮相符的交单或签收记录。登记待核的财务审核结论。交单回执不能作为到账依据。依据实际财务凭据更新预算占用，不把交单、到账和经费支出重复计入。
 4. **退回待补件。** 将退件理由关联到原申请和本轮材料，标出受影响的核验项。按 Transition 核对剩余限制。允许继续时，按第 1 步补正并重新请批。保留历次交单与退件依据，不以原批准代替本轮许可。
 5. **待打款。** 审核通过后，按有效交单记录登记预期收款对象、金额和批次，作为到账候选条件。凭据冲突时保留缺口并核实，需 User 裁决时按 Transition 处理。
 6. **已到账核销。** 核对收款对象、批次与应收金额。同人同额同批存在多份候选时，须依据财务申请号、付款明细或其他权威凭据唯一定位有效交单记录。合并付款按权威明细逐笔对应申请，核对明细合计与流水总额。同一款项不得重复分配。合并付款缺明细、归属不唯一或未足额时保留待核部分，不核销相应申请。确认唯一归属且足额后交 InvoiceIdentity 核销。满足全部完成标准后，由 CloseAffair 提交完成依据，经 Transition 归档。

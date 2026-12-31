@@ -1,5 +1,5 @@
 ---
-version: 1.9.0
+version: 1.10.0
 ---
 
 # L3 · 逻辑对象与授权凭据
@@ -10,7 +10,7 @@ version: 1.9.0
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.CONTINUITY.PROMOTION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.PREFERENCE_AUTHORITY.TRANSFER, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.FACT_OWNER, CONTRACTS.CONTINUITY.FACT_REFERENCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.ATTENTION.USER_EFFORT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.ASSURANCE.FAILURE_LIMIT
+> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.CONTINUITY.PROMOTION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.PREFERENCE_AUTHORITY.TRANSFER, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.FACT_OWNER, CONTRACTS.CONTINUITY.FACT_REFERENCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.ATTENTION.USER_EFFORT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.REPORT, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.AUTHORITY.EXPIRY
 
 **Rationale**: 在不指定数据库和传输协议的前提下，为身份、版本、依据和写入方提供一致的核验条件。
 
@@ -22,16 +22,16 @@ commit(有权提交者, 目标引用, 原版本或新建标记, 内容, 操作�
 
 | 对象 | 必备逻辑信息 | 写入边界 |
 |---|---|---|
-| Affair 事务 | affair_id、目标对象与范围、周期、来源事件、依赖事务、归属判断与版本、tier、delegation_level、status、context_spine、stage_refs[]、当前待决条件、归档时的结果与理由 | Ego 或接管中的 User 决定，State 仅按 Transition 写入主状态。管理记录含意图、约束、整体完成标准、关键决定和否决理由 |
+| Affair 事务 | affair_id、目标对象与范围、周期、来源事件、依赖事务、归属判断与版本、tier、delegation_level、status、context_spine、stage_refs[]、当前待决条件、期限与投入上限、退出条件与授权依据、归档时的结果与理由、未结义务引用 | Ego 或接管中的 User 决定，State 仅按 Transition 写入主状态。管理记录含意图、约束、整体完成标准、关键决定和否决理由 |
 | Stage 阶段 | stage_id、affair_id、owner_role、继承的事务意图与约束及相关决策引用、阶段目标、stage_dod、locked_spec_refs[]、bundle_checklist[]、handoff_packet | Ego 编排，Bot 可领衔。按引用继承事务依据，不另存可写副本。清单引用 Bundle，交接前封包可为空，跨阶段放行前不得为空 |
-| Watch 监听 | 获准来源与对象、条件、期限、关联事务或新信号、发现与上报时限、中断容忍时长、起算依据和版本、处置所需时间、来源与首次发现时间、报告凭据、中断区间、时效结论、最近核实时间、覆盖缺口与补查依据 | Ego 指定范围，Daemon 提交监听结果，State 记录连续性和去重依据 |
-| RoleRegistration 具名角色登记 | bot_id、长期职责范围、档案引用、登记版本、设岗提案及 User 批准事件引用、有效期间、候任关系及范围、交替依据、接收确认和迁移集合版本 | Ego 核对语义边界，State 经 RecordEvent 留存提案、范围、理由及裁决，待批或驳回不生成新身份或档案。核实批准后按 PromoteRole 保证每项职责只有一个现任身份和档案，候任关系不产生现任权限，名称与处理位置不作为另立依据 |
-| Job 工单 | job_id、原信号引用或 affair_id、stage_id、executor_type、获派身份、专业职责、允许与实际处理位置、资料用途与授权引用、view_projection、isolation_mask、output_artifact_refs[]、feedback | 仅分诊工单可先只关联原信号，归属确定后按目标追加关联，保留原意见。业务工单必须关联事务，省略阶段时 stage_id 为空。仅保留授权与交付依据，临时执行态结束即销毁 |
-| Entity 实体 | entity_id、entity_type、source_of_truth、content_hash、is_locked、lifecycle_status、版本 | State 统一登记，外部事实保留原生权威。哈希标识内容版本，不能单凭哈希判断两个引用指向同一实体。冻结时必须有可复核哈希与确认者 |
+| Watch 监听 | 获准来源与对象、条件、期限、关联事务或新信号、发现与上报时限、中断容忍时长、起算依据和版本、处置所需时间、来源与首次发现时间、报告凭据、中断区间、时效结论、最近核实时间、覆盖缺口与补查依据、适用时的长期委托与 User 决定引用、触发与例外、启停范围、各期目标及结果引用 | Ego 指定范围，Daemon 提交监听结果，State 记录连续性和去重依据 |
+| RoleRegistration 具名角色登记 | bot_id、长期职责范围、档案引用、登记版本、职责增减及生效依据、设岗提案及 User 批准事件引用、有效期间、候任关系及范围、交替依据、接收确认和迁移集合版本 | Ego 核对语义边界，State 经 RecordEvent 留存提案、范围、理由及裁决，待批或驳回不生成新身份或档案。核实批准后按 PromoteRole 保证每项职责只有一个现任身份和档案，候任关系不产生现任权限，名称与处理位置不作为另立依据 |
+| Job 工单 | job_id、原信号引用或 affair_id、stage_id、executor_type、获派身份、专业职责及适用版本、能力与独立性核验依据、允许与实际处理位置、资料用途与授权引用、view_projection、isolation_mask、output_artifact_refs[]、feedback | 仅分诊工单可先只关联原信号，归属确定后按目标追加关联，保留原意见。业务工单必须关联事务，省略阶段时 stage_id 为空。仅保留授权与交付依据，临时执行态结束即销毁 |
+| Entity 实体 | entity_id、entity_type、source_of_truth、content_hash、is_locked、lifecycle_status、版本、适用时的容量及来源、计量单位、时段、承诺、预留、占用、消耗与释放依据 | State 统一登记，外部事实保留原生权威。哈希标识内容版本，不能单凭哈希判断两个引用指向同一实体。冻结时必须有可复核哈希与确认者 |
 | Fact 事实 | 对象与属性、来源、唯一内部维护者、适用期间、版本、核实依据、未决差异、受影响引用 | 仅指定维护者提交核实结果。个人事实只接受 Ego 写入。按适用时点解析，来源冲突交 ReconcileFact |
 | ConfidentialMaterial 机要资料 | 任务、获派身份、处理位置、原件及版本、脱敏件、受限对应关系、专业成果、还原件、各版本的核验依据及接收范围 | 获准的本地 Bot 或 Worker 提交受限原件、脱敏件或还原件的引用。专业成果按实际执行身份和版本关联。State 按各自权限独立解析，原文和对应关系不随脱敏件传播 |
 | ActionRecord 动作记录 | 动作引用、关联事务或信号、目标和预期效果、对象版本、适用约束版本及逐项决定引用、授权结论、许可引用、预留归属、限制变更与越界先后依据、消费与释放依据、关联实体占用与业务轮次引用（如适用）、发起状态、结果、外部凭据与未决部分 | State 区分预留、确认未发起、已发起与发起待核，追加实际结果与核实依据。由 User 线下办理时标明实际办理人，记录待核及现实凭据，不生成 Tool 执行记录或消费其令牌。重复或未决效果交 RecoverAffair |
-| EventLog 原始事件 | event_id、timestamp、origin、target_ref、payload | State 按 RecordEvent 追加，保留真实来源，原始内容可用受限引用表示 |
+| EventLog 原始事件 | event_id、timestamp、origin、target_ref、payload、适用时的提交身份、原报告与回执引用 | State 按 RecordEvent 追加，保留真实来源，原始内容可用受限引用表示 |
 | ChangeRequest 变更 | cr_id、真实发起者、target_entity_ref、基准版本、proposed_diff、rationale、impact_scope、status、确认权属、裁决者与裁决依据 | 待审、批准、驳回可追溯。发起与审批分别留证，批准后只允许按核定范围更新 |
 | PreferenceProposal 偏好提案 | 条目、操作、维护者、依据、范围、基准及前后差异、迁移双方、归属审查结论与比对版本、逐条决定引用与生效状态 | 维护者提出，User 逐条裁决。State 按 PreferenceWrite 核验，提案不直接参与裁决 |
 | EgoGlobalTruth 全局偏好 | user_profile_prefs、meta_governance_principles、version、audit_trail[] | 仅 Ego 依据 User 接管输入反省，经逐条批准后写入 |
@@ -48,7 +48,26 @@ commit(有权提交者, 目标引用, 原版本或新建标记, 内容, 操作�
 - User_Takeover 事件关联同一次接管及其范围（全局、事务、阶段或工单），保留真实发起者 User 与指挥身份 Ego。全局接管可先关联新信号，无需事务引用。事实、决定及归因结论分别引用对应的原始输入，不修改原始事件，不作为已生效的偏好。
 - 同一偏好有稳定引用、唯一归属、适用范围和有效版本。审计记录保留来源事件、反省依据、写入者、变更前后版本、用户决定及生效状态。迁移时旧引用仍可查历史，当前使用按新归属授权。
 - State 核实读取身份和处理位置。对本地 Ego，直接读取及后续引用均按常设权限开放全部用户信息，无需关联工单或逐项审批。候任者仅凭交替关系核对获准的接收依据，State 核对身份、有效关系、交替范围和逐项资料许可，关系结束即停止该访问。Bot 和 Worker 执行业务时通过 ProjectView 读取，包括对 Ego 提供的引用再次解析时。只读权限不改变冻结保护和写入边界。
-- 同一事件重复送达不重复生效。实体的一次性状态变更跨事务互斥。版本冲突保留原记录并要求重核，不以最新提交覆盖有效约定。
+- 同一事件重复送达不重复生效。实体的一次性状态变更跨事务互斥。版本冲突保留原记录并要求重核，不以最新提交覆盖有效约定。待决请求保留对象、范围、版本、适用条件、期限及撤出依据。实际依赖保留来源与使用方版本、适用时点、影响范围及复核依据。
+
+## [algorithm] AllocateResource · 有限资源分配与核销
+
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.RECOVERY
+
+**Rationale**: 动作完成后，预约可能仍占用时段，已花费的额度也不会自行恢复。
+
+```text
+allocate(资源与版本、目标、时段、数量、用途、请求引用、核对或预留)
+  → 可用量与依据 | 预留凭据 | 拒绝及缺口
+```
+
+1. 根据 Entity、目标、所需时段、数量、用途和请求引用核对容量版本、计量单位与外部凭据。独占资源的容量按 1 计算。无法确定必要容量或占用时返回缺口，不推定可用。
+2. 对每个重叠时段或适用额度周期，从总容量扣除尚有效的承诺、预留、占用和累计消耗。同一份承诺在不同阶段或内外来源只扣一次。以权威剩余额度为基准时仅扣尚未反映的部分。
+3. 只核对时不占用资源。同一预留请求且参数一致时返回原记录及当前状态，参数冲突则拒绝。State 对所需资源一次核对版本并预留，任一不足均不新增占用，返回冲突交 Prioritize。与动作相关时并入 ExecuteAction。内部预留不能证明外部预订成功。
+4. 据实际凭据将预留转为占用或消耗。确认未发起且无法再发起、实际结束或取消后仅释放相应未用部分。已消耗额度仅据核实的退款或更正调整。未决部分保留，交 RecoverAffair。重复凭据不重复核销。
+5. 外部变动导致容量不足时保留真实承诺，停止新增冲突分配，交 Ego 复核影响并按 Prioritize 重新安排。取消或调整已有承诺须另核授权。
 
 ## [interface] ActionGrant · 授权令牌与动作凭据
 

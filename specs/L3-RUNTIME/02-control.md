@@ -1,5 +1,5 @@
 ---
-version: 1.9.0
+version: 1.10.0
 ---
 
 # L3 · 接管、授权与例外
@@ -39,7 +39,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.User]
 
-> Covers L1: CONTRACTS.CONTROL.CHANNELS, CONTRACTS.CONTROL.INTAKE, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.REFLECTION.CONTROL, CONTRACTS.REFLECTION.ATTRIBUTION, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.CONTINUITY.PROMOTION
+> Covers L1: CONTRACTS.CONTROL.CHANNELS, CONTRACTS.CONTROL.INTAKE, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.REFLECTION.CONTROL, CONTRACTS.REFLECTION.ATTRIBUTION, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.CONTINUITY.PROMOTION, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.ROLE_SCOPE
 
 **Rationale**: 同一范围内只能有一个有效指挥者。
 
@@ -51,6 +51,8 @@ Implements: [Role: ROLES.Action.User]
 4. State 记录明确决定、生效顺序及被替代的指令，受影响的预留和在途动作按 ExecuteAction 区分处置。Ego 停止发出冲突指令，Bot 与 Worker 遵从范围内的新决定，停止尚未执行的冲突动作。无冲突的工作按原约定继续。已发生的外部效果按真实结果保留。提出变更不解冻原约定，新的授权仍须单独核实。
 5. 每次接管均由 Ego 按 AttributeInput 逐项归因。仅补充事实、未作新决定或直接终止事务也须记录结论，无需等待事务归档。归因不直接改写长期偏好。
 6. User 交回后保留有效成果和最新决定。已终止的事务保持归档，受影响的活动事务交 Resume 核对恢复条件。尚未立项的信号按 Triage 处理。
+
+Ego 分清本次办理、长期委托和职责变更的对象及生效范围，分别交 ObserveSignal 或 PromoteRole 更新。范围不明时先澄清，仅执行已明确获准的部分。
 
 ## [workflow] Resume · 恢复推进
 
@@ -70,7 +72,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.AUTHORITY.STOP, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.AUTHORITY.DISPATCH
+> Covers L1: CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.AUTHORITY.STOP, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.RESOURCE
 
 **Rationale**: 没有收到回执时，外部动作可能已经生效。
 
@@ -82,11 +84,13 @@ Implements: [Role: ROLES.Action.Ego]
 4. 未知部分保持未决，Ego、Bot 和 Worker 均不得换人、换请求或另开事务重复执行，也不得宣告成功。按 Transition 保留约定的现实等待和其他限制，需本人裁决时按 DecideAuthority 上报。内部待核查本身不构成现实等待。
 5. 恢复前逐项核对最新决定、成果版本、授权、阻塞和现实依赖。State 依 Transition 重算限制，硬阻塞还须核实人工处置和原因消除。更新受影响工单的 ProjectView，仅恢复符合条件的工作。归档后到达的结果独立留证，不重新打开原事务。
 
+**执行条件中断。** Ego 先核实受影响的能力、工单与最后可靠进度，停止相关派工和执行，保留必要监听，按风险及期限安排接续。通过 ExecuteAction 的记录核实已发起效果，未明部分不得重做或释放占用。仅在允许替代时按 AssignWork 重新核验接任者并重发受限视角。无合格替代时说明缺口、影响和可选安排，需 User 决定时交 DecideAuthority。原执行者恢复后须重新验证，不能与接任者重复执行。
+
 ## [decision] DecideAuthority · 按后果决定可用权限
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.AUTHORITY.COMPOSITION
+> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.CONTINUITY.EXIT_CRITERIA
 
 **Rationale**: 同一事务中的不同动作可能产生不同后果，授权需逐项核对。
 
@@ -108,11 +112,17 @@ Implements: [Role: ROLES.Action.Ego]
 - Ego 本地读取与分析已有常设授权，不因资料敏感而进入 AWAITING_USER。不可逆操作、对外承诺、向执行者提供敏感资料或将其用于外部服务都须具备对应授权。本地机要处理、专业执行、脱敏件交付、原文还原和还原件外发分别核对授权。已明确覆盖的用途无需重复请批，资料不足时仅报告缺口，不扩大许可。准备、选择、对外执行是不同的授权范围。保留决策在明确批准前提交 Transition 登记待决条件。
 - 重大风险、高度不确定、触及红线或需本人取舍时，暂停受影响的动作，向 User 说明缘由、影响、选项和关键权衡。阻塞与待决条件一并交 Transition。沉默不能代替批准。
 
+**待决事项复核**
+
+1. Ego 在约定到期、对象或依据变化、接收裁决和恢复执行前核对请求的当前版本与适用条件。独立的设岗、职责和偏好申请同样适用。未约定期限时不自行设置超时裁决。
+2. State 按版本撤出失效选项并留存原因，拒绝将迟到答复套用到新版本。保留仍适用的选项和限制。若动作仍有必要且缺少批准，继续停止并按新依据请批。失效不产生批准、否决或终止记录。
+3. Ego 复核目标与可行路径，必要时按 CloseAffair 判断是否退出。State 对所有关联事务一并更新待决条件，再分别按 Transition 重算，期间不得短暂放行。
+
 ## [interface] ExecuteAction · 受限动作
 
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.ASSURANCE.REVIEW_REQUIRED
+> Covers L1: CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.FITNESS
 
 **Rationale**: 在实际产生外部效果的位置核验授权，避免上游误判直接造成承诺。
 
@@ -124,7 +134,7 @@ execute(必需的确定性参数〔含动作引用〕, 授权令牌)
 1. Ego、Bot 或 Worker 只提交该动作必需的确定性参数和授权令牌。参数中的动作引用仅用于内部定位和查重，不授予读取管理记录的权限。夹带事务意图、决策理由、推理过程、偏好档案或其片段时拒绝执行。
 2. 对已有预留、已关闭、发起待核、已发起或已有结果的同一请求，只向有权查阅者返回既有状态，不再次消耗许可或产生外部效果。新请求一律按 ActionGrant 核验，包括 Ego 直接调度的动作。Tool 在内部核对实际发起者、对象及版本、动作、实际接收者、用途、处理位置、参数范围、禁止条件和令牌状态。远程模型按外部服务核验。发送正文、附件及可解析引用须符合该接收者的授权，脱敏检查通过不能代替外发许可。接管改向或目标变化后不得沿用原许可，已消费的一次性授权不可复用。
 3. 缺少授权、超出许可或命中禁止条件时，在外部操作发生前拦截，返回原因，不泄露资料。令牌缺失、失效或范围不符时登记待决事项，与阻塞条件一并交 Transition。按 DecideAuthority 复核，不能将禁止执行的动作视为只差批准。涉及锁定资产越权时按 ProtectAsset 处理。
-4. State 不可分割地核对当前授权、全部前置条件版本及 ReviewScope 要求的放行证据，按预期效果查重并预留必要的实体和许可。相同效果已预留、在途、未知或一次性变更已完成时拦截重复请求。任一条件失败均不新增占用、不消费许可、不释放已有占用。预留仅供本请求使用，仍可停止。
-5. 发起以动作首次脱离本地单方停止能力为界。Tool 在此边界与 State 按同一顺序裁定发起和限制变更，复核实际参数、预留归属、最新决定、许可及前置条件，不允许在最后核验与越界之间插入已生效而未处理的撤权、禁止或冲突指令。无法保障时不得发起。依据变化先停止并交 DecideAuthority 复判。确认未越界且原请求不能再发起后，State 关闭请求，只释放其预留，不消费许可，不恢复失效授权。
-6. 越界时登记发起并消费对应许可，保留效果占用。Tool 仅向外部传递获准的必要参数，内部动作引用、授权令牌和核验记录均不外发。Tool 不保留跨动作私有状态，返回实际结果与凭据。State 记录实际结果，确认效果已决后结清对应占用并保留一次性变更依据。
+4. State 不可分割地核对当前授权、全部前置条件版本及 ReviewScope 要求的放行证据，核实执行资格及 AssessImpact 复核结论，按预期效果查重，在同一次操作中按 AllocateResource 预留必要的实体、容量和许可。相同效果已预留、在途、未知或一次性变更已完成时拦截重复请求。任一条件失败均不新增占用、不消费许可、不释放已有占用。预留仅供本请求使用，仍可停止。
+5. 发起以动作首次脱离本地单方停止能力为界。Tool 在此边界与 State 按同一顺序裁定发起和限制变更，复核实际参数、预留归属、容量、执行资格、依赖版本、最新决定、许可及前置条件，不允许在最后核验与越界之间插入已生效而未处理的撤权、禁止或冲突指令。无法保障时不得发起。依据变化先停止并交 DecideAuthority 复判。确认未越界且原请求不能再发起后，State 关闭请求，只释放其预留，不消费许可，不恢复失效授权。
+6. 越界时登记发起并消费对应许可，保留效果占用。Tool 仅向外部传递获准的必要参数，内部动作引用、授权令牌和核验记录均不外发。Tool 不保留跨动作私有状态，返回实际结果与凭据。State 记录实际结果，确认效果已决后结清动作预留并保留一次性变更依据。持续占用和实际消耗按 AllocateResource 单独核实。
 7. 中断导致越界与否或先后关系不明时，保留占用、冻结本次许可使用状态，禁止复用和再次发起。已越界后改向、失败或结果不明均交 RecoverAffair。核实已越界时补记发起及消费，同一请求只记一次。无法核实时保持未决，不推定取消、成功或未执行。
