@@ -1,5 +1,5 @@
 ---
-version: 1.9.0
+version: 1.10.0
 ---
 
 # L3 · 发票报销
@@ -10,13 +10,13 @@ version: 1.9.0
 
 Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.REIMBURSEMENT.COLLECT, CONTRACTS.REIMBURSEMENT.CHECK, CONTRACTS.REIMBURSEMENT.MATERIALS, CONTRACTS.REIMBURSEMENT.BUDGET, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.PERIODS
+> Covers L1: CONTRACTS.REIMBURSEMENT.COLLECT, CONTRACTS.REIMBURSEMENT.CHECK, CONTRACTS.REIMBURSEMENT.MATERIALS, CONTRACTS.REIMBURSEMENT.BUDGET, CONTRACTS.CROSS_SCENE.REVIEW, CONTRACTS.CROSS_SCENE.IMPACT, CONTRACTS.CROSS_SCENE.CAPACITY, CONTRACTS.CROSS_SCENE.PERIODS, CONTRACTS.CROSS_SCENE.CONDITIONS
 
 **Rationale**: 收集多份文件并不代表持有多张可用发票。
 
 **Steps**
 
-1. 按差旅、会议、采购或测试等事由列明材料、条件、补件责任和月度、年度关账时间。Ego 估算补件、填单、验收、审批与交单耗时，按 WatchTiming 约定预警点。时间不足时报告未结申请、缺口及补救。临近关账不等于超期。
+1. 按差旅、会议、采购或测试等事由列明材料、条件、补件责任和月度、年度关账时间。Ego 估算补件、填单、验收、审批与交单耗时，按 [WatchTiming](../../specs/L3-RUNTIME/01-affairs.md) 约定预警点并说明告警依赖。Ego 无响应时，基础告警不得附票据、金额或申请明细。若宿主停机跨过预警点，恢复后核对漏报区间和剩余交单时间，补报影响。时间不足时报告未结申请、缺口及补救。临近关账不等于超期。
 2. 按 ObserveSignal 监听获准来源，Ego 可直接安排获准的自动采集，取得电子发票（PDF、OFD）和行程单。持续归集按 ObserveSignal 关联账期。核实本期无票时记录覆盖范围，来源中断时保留缺口，二者均不取消下期归集。User 可在接管时提交纸票、定额票、登机牌、水单与会议通知。按原件关联提取字段。Ego 经 AssignSecretary 委派已获批的本地机要秘书按 PrepareClaimForm 先归集票据并准备草稿，预算科目待第 5 步确认后填写。
 3. 归集及交单前核对抬头、税号、日期、金额和票号。按 InvoiceIdentity 跨事务查重。疑似重报时暂停相关交单，确认重报时拒绝违规申请中的重复交单并上报，不影响原合法申请。仅在已确认约定明确要求人工解除时，向 Transition 提交相应硬阻塞依据。
 4. 按 MaintainBundle 用实体引用自动组装并更新证据包。缺件或无效时主动提示所缺项目、原因与补件责任。补件或材料变化后重新核验受影响的项目。

@@ -1,10 +1,10 @@
 ---
-version: 1.13.0
+version: 1.15.0
 ---
 
 # L2 · Ego 逻辑架构
 
-依据为 L0 v1.15.0 与 L1 v1.15.0。下文规定决策、执行、维护和核验分别由谁承担。末尾的责任索引逐项对应 L1。
+依据为 L0 v1.15.0 与 L1 v1.17.0。下文规定决策、执行、维护和核验分别由谁承担。末尾的责任索引逐项对应 L1。
 
 User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执行。系统可以在没有预设具名 Bot 的情况下独立运行。Daemon 持续监听，State 管理共享记录和访问边界，Tool 执行获准的原子动作。Ego 使用本地模型。角色身份、资料权限和长期偏好维护权分别确定，共用模型不会合并这些权利。
 
@@ -68,10 +68,10 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 #### Daemon
 
-**Component**: 7×24 监听已启用的来源、等待条件和期限，按确定性规则过滤、校验锁定资产哈希，发现中断后标明覆盖缺口并在恢复后补查。按事件唤醒 Ego，按有效委派启动或停止执行实例，重启后对账。
+**Component**: 7×24 监听已启用的来源、等待条件和期限，统一计算监听时差并判定超时，按确定性规则过滤、校验锁定资产哈希，发现中断后标明覆盖缺口并在恢复后补查。按事件唤醒 Ego，按有效委派启动或停止执行实例，重启后对账。
 
 - **Type**: System
-- **Input**: 外部原生资料与变化、已设定的监听与告警条件、获准通知范围、期限及发现与中断时限、锁定资产及其已确认的校验依据。另读 State 的处理进度、委派及实例有效性。
+- **Input**: 外部原生资料与变化、已设定的监听与告警条件、获准通知范围、期限及发现与中断时限、锁定资产及其已确认的校验依据。另读 State 的报告时间凭据、处理进度、委派及实例有效性。
 - **Output**: 带来源的只读引用、可核实的来源时间与发现时间、中断区间、到期事件、校验结果、异常告警及补查后仍未覆盖的范围。发现越权变动时提供阻塞依据。记录唤醒、启动、中断和结束回执。Ego 无法响应时按 WatchTiming 触发已获准的基础告警，外发由 Tool 核权。
 - **边界**: 不判断事务价值、不批准变更，不把外部事件标记成 User 的意愿。
 
@@ -81,12 +81,12 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 - **Type**: System
 - **Input**: 执行输入仅含单次动作必需的确定性参数和授权令牌。Tool 在内部按动作引用核验实际身份、对象及版本、接收者、用途、范围、许可使用状态和禁止条件，核验信息与执行参数分开。
-- **Output**: 可核实的结果、外部凭据、结果待核实的依据或拦截原因。缺少相应授权时，Tool 拦截对外承诺、不可逆操作和敏感资料的共享或外发。
+- **Output**: 可核实的结果、确定性检查的逐项凭据、外部凭据、结果待核实的依据或拦截原因。缺少相应授权时，Tool 拦截对外承诺、不可逆操作和敏感资料的共享或外发。
 - **边界**: 拒绝夹带任何管理或推理上下文的请求。对外只发送获准的必要参数，不转发内部授权令牌和核验记录。不能自行解释为已获授权，不能扩大许可或把动作成功认定为整个事务完成。
 
 #### State
 
-**Component**: 分别保存事实、事务、授权和偏好记录，按身份和用途提供只读资料，强制执行唯一写入权、冻结保护和交接限制。统一执行事务转换、工单有效性、资源与重试上限、审批及最低验收要求。
+**Component**: 分别保存事实、事务、授权和偏好记录，按身份和用途提供只读资料，强制执行唯一写入权、冻结保护和交接限制。统一核验事务转换、执行绑定、资源与重试上限、审批及最低验收要求。按 Ego 确认的工作和决定查重，统一核算用户投入。
 
 - **Type**: System
 - **Input**: 带来源的输入与反馈、事务决定、授权依据、事实维护者提交的核实结果、偏好提案与逐条审批、成果引用、验收证据和动作结果。
@@ -111,22 +111,6 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 | 单域偏好 | 对应具名 Bot 依据 Ego 的反馈反省，经 User 逐条批准后写入 | Ego 可审阅和纠偏，其他角色无写权。对抗方不得共享档案 |
 | 原始事件 | State 按真实来源追加记录 | 可依权限追溯，不得改写历史或把历史记录直接当作生效偏好 |
 
-**事实核实。** Ego 核对来源、对象和适用期间。Bot 与 Worker 发现冲突时经 State 提交原始依据，暂停依赖未决事实的步骤，无关工作仍可继续。Ego 保留待核差异，确需本人判断时交 User 决定。核实后仅由指定维护者更新，State 保留历史并标明受影响的引用，Ego 安排复核相关成果。既有冻结凭证保持原貌。
-
-**模板与事实引用。** 可复用模板仅保留字段和版式。执行者按事项所需时点引用核实后的个人事实和适用制度，按已批准的领域偏好组织材料。历史表单不反向更新现行事实，事实和制度变化也不自动修订偏好。
-
-### 长期偏好与当次决定
-
-**偏好归属。** 去掉具体领域后仍然成立的原则归 Ego。只在特定领域成立的经验归相应 Bot。Bot 可以细化适用条件和做法，不能复制全局规则、放宽授权或改变其他领域的偏好。User 的否决约束维护者，长期修订仍归原维护者负责。
-
-**逐条审批。** 维护者说明变更依据与具体差异，User 通过接管逐条裁决。Ego 按生效顺序复核语义冲突，不代替维护者写入。State 区分提案、决定与生效版本，按 PreferenceWrite 核对来源、归属和所批差异。交替按 TransferPreference 核验提交资格。
-
-**生效与否决。** State 向 User 展示待批、现行和历史版本及各次决定实际引用的依据。待批或驳回的提案不影响仍有效的旧规则。User 否决现行偏好后，State 立即将其排除，替代建议仍须获批。历史检索、迁移、画像推断和模板均不得恢复已否决内容。User 的批准不转移写入权，Worker 无长期写入权。
-
-**当次裁决。** 在各自获准查看的范围内，User 当次接管指令优先，其后依次为事务已确认的约定、全局显式原则、领域偏好和基于生效偏好的画像推断。Ego 结合已核实的现实处境和仍有效的决定作出取舍，保留实际采用的依据，避免要求 User 重复说明。裁决不转移写入权，不自动改写长期偏好，也不绕开授权和冻结保护。
-
-**归属迁移。** Ego 判断适用范围，相关维护者按 TransferPreference 提交依据，User 逐条批准新旧归属。State 核验版本、来源及否决记录，同时切换归属、有效版本和引用，保留历史。
-
 ## 事务与交接
 
 事务按以下五层职责组织。简单事务可省略阶段或工单。
@@ -136,159 +120,68 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 | 信号 Signal | User 接管，Daemon 捕获外部事件 | 保留原始来源的输入，供 Ego 判断 |
 | 事务 Affair | Ego 统筹，User 可接管 | 唯一管理记录，包含意图、投入标准、授权、约束、整体完成标准、进展与决策 |
 | 阶段与门禁 Stage / Gate | Ego 确定边界并把关，Bot 可领衔专业阶段 | 阶段目标、已冻结约定、验收证据与交接内容 |
-| 工单 Job | 一个 Worker 或获委派的 Bot | 一次任务的只读视角、成果引用与反馈。归属未定的分诊工单可直接关联信号 |
+| 工单 Job | 一个 Worker 或获委派的 Bot | 一次任务的只读视角、成果引用与反馈。分诊可关联信号，独立维护关联获准依据 |
 | 动作与事件 Action / Event | Tool 执行动作，Daemon 监听和校验 | 受限参数对应的结果、凭据或异常 |
 
-### 主动托管与用户介入
+### 跨职责协作
 
-**信号与持续跟踪。** Ego 指定获准关注的范围和跟踪条件。Daemon 的监听独立于 User 在线状态和工单存续时间。State 按真实来源留存信号，对重复通知去重。Ego 将相关变化归入已有事务，对独立信号先判断价值，放弃后不再派工、执行或请批。监听中断时，Daemon 标明受影响对象和期间，恢复后补查。State 保留未核实的缺口，Ego 据此判断风险，不把缺失结果当作正常。
-
-**分诊归属。** 归属未定且需要协助时，Ego 可向 Worker 分派仅关联原信号的分诊工单。State 按该信号的用途和授权提供最少必要资料，保留工单、意见与原始事件的关联。分诊不授予业务执行权。Ego 作出归属判断后，State 按确认的目标引用唯一登记活动事务并关联分诊依据，放弃时保留处理依据。无需为派工预建业务事务。待决请求可直接关联信号，归属确定时沿用同一请求。
-
-**跟踪时效。** Ego 为每项监听确定发现时限、适用的上报时限和可容忍的中断时长，明确各自起算依据。时限考虑风险、来源能力和截止前所需的处置时间。Daemon 提供来源、发现和中断的时间证据，State 保存当时适用的时限、实际报告时间和覆盖缺口。Daemon 在 Ego 中断时按预设条件告警。Ego 负责报告影响和补救选项，中断后及时补报。无法核实的时段标为未知，补查不改写原有延误记录。
-
-**长期责任。** Ego 依据 User 的持续委托设定 Watch，区分长期范围与每期目标。Daemon 观察约定触发点，State 关联委托版本、周期和办理结果，防止补查重复立项。Ego 复核遗漏和后续安排，单次办理不改写委托或偏好。
-
-**失效与退出。** Ego 在立项时确定可验证的目标、投入边界及退出依据。期限或对象变化时撤出失效审批，逐项复核目标和剩余选择。State 分别核对终止授权、条件及实际证据，只有 Transition 可以归档。User 可查未达目标、失效决定和仍由 Ego 跟踪的义务。
-
-**用户负担。** Ego 按 UserEffort 定期比较时间投入、主动打扰与成果质量。State 仅从获准记录提供去重和核算依据。
-
-**统一排序。** 多件事务争用资源时，Ego 结合长期目标、收益、风险、期限与推迟其他事务的代价统一排序，State 记录取舍和影响。Ego 在授权内调整安排，涉及保留决定或已确认承诺时，向 User 一并说明关联选项及后果，获批前保持原约定。
-
-**资源分配。** 对存在竞争或容量限制的资源，Ego 核对权威可用量和承诺，按时间与数量安排。State 用共享实体记录预留、实际占用、消费和释放依据，拒绝超额分配。Tool 发起前重核必要条件。Bot 和 Worker 报告真实用量、停止情况及变动。Daemon 在获准范围内监听外部变化，外部确认仍以原生凭据为准。
-
-**接管。** State 记录真实发起者 User、指挥身份 Ego 和接管范围。Ego 分别识别资料、想法、现实反馈与明确决定。全局接管无需预先指定事务。仅与范围内新指令冲突的工作因接管暂停，提交资料本身不授予执行权。State 对已识别的冲突限制执行，交回后按复核结果恢复。State 保留在途动作和未决条件。交回后 Ego 核对新决定、有效成果和剩余限制，避免重走已否决路线。
-
-### 分工与执行
-
-**分工。** 先核对职责和执行条件，复用符合要求的具名 Bot。需要长期积累领域经验且无合适角色时，依照角色晋升规则处理。其余一次性认知执行默认交给单个 Worker。仅当目标、独立判断或权限边界难以兼顾时增加分工，不设纯协调型中间管理层。参数已确定的原子动作可由 Ego 在授权内直接调度 Tool，无需通过 Worker 或 Bot 中转。
-
-**阶段。** 只有成果可独立验收且关键背景能完整交代时才拆分阶段。Ego 先从事务管理记录继承意图、有效约束和相关决策，再为阶段设定局部目标及完成标准。State 保留对事务记录的引用，不另设可独立修改的决策台账。阶段继承不扩大执行者可见范围。
-
-**角色晋升。** Ego 优先复用合格的 Bot。职责尚无归属且确需长期积累时，Ego 说明拟设角色、职责范围和理由，由 User 在接管时决定。State 对照本次提案核实明确批准后，才登记唯一身份并建立空档案。预设岗位及交替中新设具名身份同样须事先获批。晋升批准仅覆盖设岗。
-
-**职责与适任性。** Ego 区分职责获批、实际接入和能力验证。State 记录具名 Bot 的职责版本和批准边界，按当前职责限制派工及资料。扩展前核实 User 对具体差异的批准，缩减或撤销时立即按生效范围停止新派工并复核在途工作。Ego 核对实际能力、环境、独立性和许可，部分能力失效只暂停相关工作。允许重新委派时复核人选，专属职责无人可办时保留待办并组织恢复，未受影响的跟踪继续。
-
-**任务承接。** 原 Worker 在原授权内完成当前工单后退出。Ego 在后续适用任务中优先选用合格的新 Bot，重新核对授权和独立性。State 按工单提供必要的已核实成果引用。Ego 可据此给出验收或纠偏反馈。原 Worker 的私有记忆、权限和验收资格不移交。
-
-**维护身份交替。** Ego 按 PromoteRole 区分业务资格、维护资格和受限交替访问。State 即时落实撤权，保留唯一归属和历史档案。User 的替代撤出仅适用 SUCCESSION 规定的例外。候任确认与全部逐条决定按 TransferPreference 核验，State 一次切换职责、维护权与引用。
-
-**组织形态。** 复杂事务按可独立验收的成果划分阶段并派工。长期清单由 Ego 按约定跟踪各项进展，Daemon 监听变化，Tool 承担获准的确定性采集与校验，只有需要认知判断时才派工。Ego 按风险和复杂程度选用相应形态，在授权内安排检查，避免 User 重复确认。简化组织不减免授权、隔离、验收或现实凭据要求。
-
-### 信息访问与机要交付
-
-**本地访问。** State 对本地 Ego 开放全部用户信息。该权限仅供 Ego 本地读取与分析，不改变写入权、反省资格、动作授权或外部来源的接入权限。即使同机运行，Bot 和 Worker 仍按工单取得最少必要资料。调用远程模型属于对外发送信息。
-
-**授权。** Ego 区分静默自决、事后汇总、事前审批和仅提供选项。Ego 核对 User 保留的决定权与当前授权，按更严格的限制执行。职责分派不得扩大 User 给出的授权。State 记录授权依据、范围与有效状态，Tool 在动作发生前核验。State 限定资料可见范围，Tool 限定动作可执行范围。后果或影响范围改变时，Ego 重新判断授权。
-
-**动作发起与撤销。** Ego 识别跨渠道的同一业务效果并关联动作。State 按已确认的效果引用互斥，Tool 按请求防重。State 记录限制变化和动作进度，Tool 按 ExecuteAction 在发起边界核验最新许可与限制。已发起或先后不明时由 Ego 按 RecoverAffair 核实，禁止重复发起。
-
-**上下文传递。** 管理记录由 Ego 统一维护。各 Bot 和 Worker 经 State 提交成果与反馈，只能从 State 按职责生成的只读视角取得管理上下文。执行者之间不得点对点传递管理记录或其片段、摘要和引用。
-
-**汇报与交付。** Bot、Worker 在原职责内主动提交必要信息。Ego 区分知会、请教、正式结果与新信号，按原委托核对实际交付人、接收对象及版本。State 按真实来源关联回执和原工作。跨事务汇总由 Ego 指定目的和范围并判断组合披露风险，State 逐来源裁剪并核对结论与交付版本，汇总身份不带入各单的全部权限。
-
-**披露边界。** State 按实际接收者、任务、用途和隔离要求限制原件、摘要、附件及每次后续引用。资料使用和交付只限 User 已授权范围，敏感资料须具备对应用途的授权。执行者缺少必要权限时报告缺口。更换接收者、用途或处理位置须重新核验。Tool 对外发送前独立检查动作许可，获准内部整理或脱敏不代表获准外发。
-
-| 工作 | 负责方 | 可交付内容与限制 |
+| 边界 | 角色判断 | 系统保障 |
 |---|---|---|
-| 原件整理 | 获准的本地 Bot 或 Worker | 在本地核对事实引用和材料版本，向 State 提交原件的受限引用、缺口和办理成果 |
-| 脱敏 | 获准的本地 Bot 或 Worker | 检查正文、附件、文档属性和可追溯引用。对应关系仅留在获准的本地范围，隔离不足时暂停交付并报告 |
-| 专业处理 | 受派的专业 Bot 或 Worker | 专业判断须读限本地原件时，State 仅向具备相应用途和原文权限的合格本地执行者提供必要原文。仅获脱敏授权者只能取得获准的脱敏成果和必要约定，无法沿引用取得原文或对应关系 |
-| 隐私还原 | 获准的本地 Bot 或 Worker | 核实原件、成果版本与字段的唯一对应关系。歧义或版本冲突时保留原件与成果，暂停受影响的还原。只还原指定字段，保持专业结论不变 |
-| 还原件交付 | Ego 把关，State 与 Tool 分别核验 | 单独核对还原件的用途、接收范围和动作授权。脱敏件接收者不自动取得还原件。需要独立验收时另派符合隔离条件的 Worker |
-
-以上工作按需组合。身份和职责相容时，可由同一获准的本地执行者直接完成，无需为本地处理增加中间岗位。跨阶段交付仍须经过验收和交接，脱敏与还原均不能绕过接收方授权。
-
-### 验收与交接
-
-**适用条件。** 事务或阶段依赖多项证据时，Ego 维护证据包。等待约定所需的现实结果时，State 登记等待条件。两项要求分别判断，可以同时适用。
-
-**验收分工。** Ego 按 ReviewScope 提供判断依据，State 按 ReviewGate 确定最低要求，Ego 可加严并核齐全部标准。低风险内部成果符合条件时由执行者自检、Ego 复核。独立验收另派合格 Worker，按 ProjectView 隔离资料。State 核对成果、用途、标准版本和相应放行依据。
-
-**证据包（Bundle）。** Ego 确定证据要求、责任人和验收依据。State 按事务或阶段保存清单、实体引用、核验状态和缺口，支持 User 随时查阅。Bot 与 Worker 只提交获准的证据和核验结果。证据包可在证据未齐时建立，交接封包只有通过门禁后才能交付。证据变化时须复核相关结论，已冻结的历史凭据保持不变。
-
-**依赖变化。** State 保留决定、证据、成果版本与实际使用方的关联，在变化时标出待复核引用，阻止受影响的结论继续放行。Ego 判断直接和间接影响，组织复核与纠正。已对外交付或已归档的事项保留历史，后续处置单独留证。
-
-**交接。** 交接封包是相邻阶段间交付成果的唯一通道，包含已冻结的成果引用、验收凭据、适用前提与已排除做法、禁止传递的信息范围。最后一项由 State 用于裁剪接收方视角。未通过的尝试保留在原阶段，不能作为已验收成果或里程碑。
-
-**变更。** User 可在接管时主动发起变更，Ego 可在授权内主动提出局部修订，Bot 或 Worker 发现矛盾或不可行时须暂停相关工作并申请变更。所有申请均说明修改内容、理由和影响。State 分别记录发起者、冻结时的确认者与范围、实际批准者和获批差异。申请本身不改变冻结约定。
-
-**批准。** User 确认的核心约定、验收标准及影响它们的局部变更均由 User 批准。Ego 只能批准自己在现有授权内制定且不影响上层约束的局部变更。权属不明或属于 User 保留的决定事项时，交 User 裁决。申请待决或被驳回期间，原有约定继续有效。
-
-### 阻塞、恢复与办结
-
-**冻结保护。** 确认后的约定和标准、通过验收的成果由 State 冻结。越权改动被拒绝并告警，相关活动事务立即阻塞，归档记录保持只读。Daemon 复核完整性。
-
-**重试额度。** State 按 RetryLimit 统一预留和核销重试额度，防止并发超额和重复计次。Ego 核实启动情况，达到阻塞条件时停止自动重试并上报。
-
-**异常恢复。** Ego 按 RecoverAffair 从 State 的原始记录核实遗漏、决定和实际效果。Ego 中断期间 Daemon 持续监听，State 继续留证，Tool 继续执行既有边界检查。各组件不得代行 Ego 的判断。
-
-**限制与解除。** Ego 标明受限工作及依赖，State 依据 STATUS 和 Transition 统一裁定主状态及解除条件。Tool 按 ExecuteAction 拦截受限动作。
-
-**现实等待与结束。** Ego 确定等待对象和预期结果，判断证据含义及匹配关系。State 按已登记条件核对来源、版本和匹配依据。只有经核实且匹配本次等待的 User 接管反馈或外部权威事实才能解除相应条件。外部事实仅作事务证据。提交回执不能证明约定的后续结果已经发生。Ego 逐项核实整体完成标准，全部满足才认定完成。State 区分完成、筛选放弃和终止，保留依据、实际进展与已发生的效果。放弃和终止均须说明原因。
+| 监听与接续 | Ego 约定监听时限、告警覆盖与补办范围 | Daemon 计时、告警和补查，State 保留处理进度与各期依据 |
+| 立项与执行 | Ego 识别目标、工作、决定及预期效果，选择最少必要的执行者 | State 分别查重并绑定委派，Daemon 管理实例，Tool 核对实际动作 |
+| 用户接管 | User 指定范围，Ego 判读冲突 | State 与 Tool 统一裁定输入受理和动作发起的先后 |
+| 用户投入 | Ego 判断重复原因、基准可比性及质量变化 | State 按 UserEffort 计次、合并时段并计算用时及差值 |
+| 资料交付 | Ego 判断组合披露风险，本地 Bot 或 Worker 核验机要成果 | State 按 ProjectView 隔离版本及引用，Tool 核验外发范围 |
+| 成果放行 | Ego 判断风险、用途和检查覆盖，独立 Worker 作专业验收 | Tool 执行获准的确定性检查，State 按 ReviewGate 核验凭据并控制交接 |
+| 失败与恢复 | Ego 核实实际效果及原工作能否接续 | State 按 RetryLimit 结算次数，按 Transition 裁定剩余限制，Tool 拦截重复动作 |
+| 维护与交替 | Ego 审查归属，User 批准职责和偏好变更，Bot 按维护资格办理 | State 分开核验业务、维护及候任资格，按 TransferPreference 切换归属 |
 
 ## L1 契约责任索引
 
-每行的契约组与条目名共同组成 L1 的完整标识。行动实体列说明哪些角色参与，基础设施职责列说明组件承担的契约义务。
+各组对应 L1 的同名 CONTRACTS 分组。表中只列主要责任方，具体分工见上文，运行判据按 L3 各节的 Covers L1 反查。
 
-| 契约组 | 条目 | 行动实体 | 基础设施职责 |
+| 契约组 | 条目 | 角色 | 组件 |
 |---|---|---|---|
-| CONTRACTS.AUTHORITY | EXPIRY | Ego | State 记录失效依据并按剩余限制重算状态 |
-| CONTRACTS.CONTINUITY | EXIT_CRITERIA | Ego | State 关联期限、投入边界、终止权限与核实依据 |
-| CONTRACTS.CONTINUITY | RECURRING | Ego、User | State 按委托和周期去重，Daemon 跟踪触发条件 |
-| CONTRACTS.CONTINUITY | RESOURCE | Ego、State | Ego 取舍，State 强制执行容量与额度限制，执行者报告用量，Daemon 监听变化 |
-| CONTRACTS.CONTINUITY | IMPACT | Ego | State 标记受影响引用并保留历史，Tool 重核发起条件 |
-| CONTRACTS.CONTINUITY | REPORT | Bot、Worker、Ego | State 核实来源、关联原事项并去重 |
-| CONTRACTS.CONTINUITY | ROLE_SCOPE | Ego、User | State 校验职责版本、批准范围与有效期间 |
-| CONTRACTS.CONTINUITY | WAKE | Daemon | State 保存处理进度，Ego 接续未决事项 |
-| CONTRACTS.CONTINUITY | JOB_EXECUTION | State、Daemon | Ego 决定委派，Tool 核对有效实例 |
-| CONTRACTS.CONTINUITY | FITNESS | Ego | State 限制不合格派工，Tool 核验动作保障能力 |
-| CONTRACTS.CONTINUITY | GOAL | Ego | State 按确认的目标引用防止重复登记，保留来源与关联 |
-| CONTRACTS.CONTINUITY | STATUS | Ego | State 依据 Transition 统一裁定主状态 |
-| CONTRACTS.AUTHORITY | DISPATCH | Ego、Bot、Worker | State 按效果引用互斥，Tool 防止重复发起并执行撤权与禁止要求 |
-| CONTRACTS.AUTHORITY | COMPOSITION | Ego | State 记录适用限制，Tool 校验当前许可 |
-| CONTRACTS.PREFERENCE_AUTHORITY | REVIEW_SCOPE | Ego | State 核验归属审查依据和版本 |
-| CONTRACTS.ATTENTION | ONE_IDENTITY, FILTER, QUALITY, QUIET_PROGRESS | Ego | Daemon 提供信号，State 保存决定和进展 |
-| CONTRACTS.ATTENTION | USER_EFFORT | Ego | State 提供去重的介入记录和用时依据 |
-| CONTRACTS.ATTENTION | PRIORITIES, DISCOVERY | Ego | Daemon 监听获准来源，State 记录信号归属、排序及推迟影响 |
-| CONTRACTS.AUTHORITY | RISK, LIMITS, ESCALATE, RESERVED | Ego | State 提供授权依据和待决事项 |
-| CONTRACTS.AUTHORITY | PRIVACY | Ego | State 保障本地读取与分析，Tool 将本地读取许可限定于原用途 |
-| CONTRACTS.AUTHORITY | STOP, ACTION_INPUT | Ego、Bot、Worker | State 限制接收者视角，Tool 核验用途、参数和动作许可 |
-| CONTRACTS.AUTHORITY | DISCLOSURE | Ego、Bot、Worker | State 逐项及组合核验披露范围，Tool 核验交付许可 |
-| CONTRACTS.CONTROL | CHANNELS, INTAKE, RESUME | Ego | State 区分输入来源并保留决策记录 |
-| CONTRACTS.CONTROL | PROGRESS, TAKEOVER | User | State 保留进展和接管范围 |
-| CONTRACTS.CONTROL | EVIDENCE | User、Ego | State 提供原始记录与证据引用 |
-| CONTRACTS.CONFIDENTIAL_ADMIN | REMIT | Ego | State 记录获派身份、执行位置与交付范围，隔离独立验收 |
-| CONTRACTS.CONFIDENTIAL_ADMIN | ACCESS | Bot、Worker | State 限定本地任务视角，Tool 拦截未授权动作 |
-| CONTRACTS.CONFIDENTIAL_ADMIN | REDACTION, RESTORATION | Bot、Worker | State 隔离原件、对应关系及各版本成果，Tool 核验外发许可 |
-| CONTRACTS.REFLECTION | APPLICATION, ORIGIN, ATTRIBUTION, SCOPE | Ego | State 保留真实来源、归属、适用事实和决定依据 |
-| CONTRACTS.REFLECTION | DOMAIN_SOURCE | Bot | State 区分 Ego 的领域反馈和普通执行反馈 |
-| CONTRACTS.REFLECTION | PRECEDENCE | Ego、Bot、Worker | State 提供各自有权查看的有效约定 |
-| CONTRACTS.REFLECTION | CONTROL | User | State 提供变更依据和否决记录 |
-| CONTRACTS.PREFERENCE_AUTHORITY | APPROVAL | Ego、Bot 提案，User 逐条批准 | State 校验维护者、基准、批准差异和生效条件 |
-| CONTRACTS.PREFERENCE_AUTHORITY | PENDING | Ego、Bot、Worker | State 排除待批、驳回、失效和否决项 |
-| CONTRACTS.PREFERENCE_AUTHORITY | DOMAIN_SCOPE | Ego、Bot | State 按职责核对偏好唯一归属，隔离跨领域写入 |
-| CONTRACTS.PREFERENCE_AUTHORITY | GLOBAL_WRITER | Ego | State 限制全局写入来源 |
-| CONTRACTS.PREFERENCE_AUTHORITY | DOMAIN_WRITER, SPECIALIZATION | Bot | State 按具名 Bot 隔离领域档案 |
-| CONTRACTS.PREFERENCE_AUTHORITY | NO_DUPLICATION, TRANSFER | Ego、Bot，迁移由 User 批准 | State 校验迁移依据并保持引用唯一 |
-| CONTRACTS.PREFERENCE_AUTHORITY | WORKER_READ_ONLY | Worker | State 只提供任务范围内的只读偏好 |
-| CONTRACTS.PREFERENCE_AUTHORITY | EVIDENCE_ONLY | Ego、Bot、Worker | State 分开保存原始事件与生效偏好 |
-| CONTRACTS.CONTINUITY | COMMAND, DIVISION, CONTEXT, CLOSURE | Ego | State 保存事务记录与完成依据 |
-| CONTRACTS.CONTINUITY | CONTEXT_FLOW | Ego、Bot、Worker | State 依权限接收交付并投影只读资料 |
-| CONTRACTS.CONTINUITY | UNBLOCK | Ego | State 核对人工处置依据、阻塞原因与剩余限制 |
-| CONTRACTS.CONTINUITY | PROMOTION | Ego、User | State 核对设岗批准，按职责唯一登记角色和档案 |
-| CONTRACTS.CONTINUITY | SUCCESSION | User、Ego、Bot | State 限制候任权限，核对交替依据并同步切换维护权 |
-| CONTRACTS.CONTINUITY | SHAPE, BUNDLE | Ego | State 保存事务及证据清单的版本与引用 |
-| CONTRACTS.CONTINUITY | TIMELINESS | Ego | Daemon 提供时间证据并按约定告警，State 保留时限、延误与报告记录 |
-| CONTRACTS.CONTINUITY | MONITOR | Ego | Daemon 持续监听并报告覆盖缺口 |
-| CONTRACTS.CONTINUITY | FACTS | Ego、Bot、Worker | Daemon 反映外部变化，State 维护实体引用 |
-| CONTRACTS.CONTINUITY | FACT_OWNER, FACT_REFERENCE | Ego、Bot、Worker | State 校验唯一维护者，按适用时点提供引用 |
-| CONTRACTS.CONTINUITY | FACT_CONFLICT | Ego、Bot、Worker | State 保留冲突依据与受影响引用，Daemon 提供原生变化 |
-| CONTRACTS.CONTINUITY | RECOVERY | Ego、Bot、Worker | State 保留动作结果与剩余限制，Tool 拦截重复执行 |
-| CONTRACTS.ASSURANCE | SIMPLICITY | State、Daemon、Tool | Ego、Bot、Worker 提供语义判断，系统执行固定规则 |
-| CONTRACTS.ASSURANCE | LOCK, CHANGE | Bot、Worker | State 执行锁定并记录变更，Daemon 复核完整性 |
-| CONTRACTS.ASSURANCE | PROPOSE_CHANGE | User、Ego | State 区分变更申请、审批决定与实际生效版本 |
-| CONTRACTS.ASSURANCE | APPROVER, FAILURE_LIMIT | Ego | State 核对确认者、基准与连续失败记录 |
-| CONTRACTS.ASSURANCE | REVIEW_REQUIRED | State、Ego | State 执行最低要求，Ego 可加严并组织验收 |
-| CONTRACTS.ASSURANCE | HANDOFF | Ego | State 限制阶段流转与信息传递 |
-| CONTRACTS.ASSURANCE | BLIND_REVIEW, VERIFY | Worker | State 隔离评审资料并保留验收依据 |
+| ASSURANCE | HANDOFF | Ego、Bot、Worker | State |
+| ASSURANCE | SIMPLICITY | Ego、Bot、Worker | State、Daemon、Tool |
+| ASSURANCE | REVIEW_REQUIRED | Ego、Worker | State、Tool |
+| ASSURANCE | PROPOSE_CHANGE, APPROVER, FAILURE_LIMIT | User、Ego | State |
+| ASSURANCE | LOCK, CHANGE | User、Ego、Bot、Worker | State、Daemon |
+| ASSURANCE | BLIND_REVIEW, VERIFY | Worker | State |
+| ATTENTION | PRIORITIES, DISCOVERY | Ego | State、Daemon |
+| ATTENTION | USER_EFFORT | User、Ego | State |
+| ATTENTION | ONE_IDENTITY, FILTER, QUALITY, QUIET_PROGRESS | User、Ego | State、Daemon |
+| AUTHORITY | EXPIRY | Ego | State |
+| AUTHORITY | COMPOSITION, PRIVACY | Ego | State、Tool |
+| AUTHORITY | DISPATCH, STOP, ACTION_INPUT, DISCLOSURE | Ego、Bot、Worker | State、Tool |
+| AUTHORITY | RISK, LIMITS, ESCALATE, RESERVED | User、Ego | State |
+| CONFIDENTIAL_ADMIN | ACCESS, REDACTION, RESTORATION | Bot、Worker | State、Tool |
+| CONFIDENTIAL_ADMIN | REMIT | Ego | State |
+| CONTINUITY | MONITOR | Ego | Daemon |
+| CONTINUITY | EXIT_CRITERIA, GOAL, STATUS, COMMAND, DIVISION, CONTEXT, CLOSURE, UNBLOCK, SHAPE, BUNDLE | Ego | State |
+| CONTINUITY | RESOURCE | Ego、Bot、Worker | State、Daemon、Tool |
+| CONTINUITY | WAKE | Ego | State、Daemon |
+| CONTINUITY | IMPACT, FITNESS | Ego | State、Tool |
+| CONTINUITY | REPORT, CONTEXT_FLOW, FACT_OWNER, FACT_REFERENCE | Ego、Bot、Worker | State |
+| CONTINUITY | FACTS, FACT_CONFLICT | Ego、Bot、Worker | State、Daemon |
+| CONTINUITY | JOB_EXECUTION | Ego、Bot、Worker | State、Daemon、Tool |
+| CONTINUITY | RECOVERY | Ego、Bot、Worker | State、Tool |
+| CONTINUITY | PROMOTION | User、Ego | State |
+| CONTINUITY | RECURRING | User、Ego | State、Daemon |
+| CONTINUITY | TIMELINESS | User、Ego | State、Daemon、Tool |
+| CONTINUITY | ROLE_SCOPE | User、Ego | State、Tool |
+| CONTINUITY | SUCCESSION | User、Ego、Bot | State |
+| CONTROL | CHANNELS, INTAKE, RESUME | Ego | State |
+| CONTROL | PROGRESS | User | State |
+| CONTROL | TAKEOVER | User、Ego | State、Tool |
+| CONTROL | EVIDENCE | User、Ego | State |
+| PREFERENCE_AUTHORITY | DOMAIN_WRITER, SPECIALIZATION | Bot | State |
+| PREFERENCE_AUTHORITY | REVIEW_SCOPE, GLOBAL_WRITER | Ego | State |
+| PREFERENCE_AUTHORITY | DOMAIN_SCOPE | Ego、Bot | State |
+| PREFERENCE_AUTHORITY | PENDING, EVIDENCE_ONLY | Ego、Bot、Worker | State |
+| PREFERENCE_AUTHORITY | APPROVAL, NO_DUPLICATION, TRANSFER | User、Ego、Bot | State |
+| PREFERENCE_AUTHORITY | WORKER_READ_ONLY | Worker | State |
+| REFLECTION | APPLICATION, ORIGIN, ATTRIBUTION, SCOPE | Ego | State |
+| REFLECTION | DOMAIN_SOURCE | Ego、Bot | State |
+| REFLECTION | PRECEDENCE | Ego、Bot、Worker | State |
+| REFLECTION | CONTROL | User | State |

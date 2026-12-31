@@ -1,5 +1,5 @@
 ---
-version: 1.7.0
+version: 1.8.0
 ---
 
 # L3 · 产品研发与运行维护
@@ -22,7 +22,7 @@ Implements: [Role: ROLES.Demo.Ego]
    - **正式项目**。分阶段委派规格整理、实现与交付，按第 2–6 步办理。
 2. 两类实现均须明确接口输入输出、字段约束、异常行为、用例和断言，列明适用的性能、并发和安全指标、验证条件及判据。判据未定的部分不进入实现。将架构路线、接口契约、规格和核心验收测试交 User 确认，按 ProtectAsset 冻结。
 3. 确认基准且适用的阶段交接通过后，委派编码 Worker 按冻结版本实现与自测。User 可接管发起修订，执行者遇到矛盾须暂停并提交 RequestChange。涉及产品意图或条款冲突时，Ego 先另派独立 Worker 按 ReviewSpecification 出具意见，不能把工程材料转作审查依据。架构、规格或核心验收约定的变更均由 User 批准。变更生效后按 AssessImpact 追查受影响的实现、测试、部署计划及引用指标的报告，重验前不沿用旧放行结论。
-4. 交付实现一律另派独立 Worker 执行 ReviewImplementation。Ego 安排获准的本地执行者按 RedactMaterials 清除编码者身份、调试过程、主观辩护和可反查引用，核对证据与候选版本的对应关系。按 ProjectView 隔离执行者档案。未通过时按 RetryLimit 处理，通过后锁定验收版本，跨阶段按 Handoff 交接。
+4. 交付实现一律另派独立 Worker 执行 ReviewImplementation。Ego 安排获准的本地执行者按 RedactMaterials 清除编码者身份、调试过程、主观辩护和可反查引用，核对证据与候选版本的对应关系。按 ProjectView 隔离执行者档案。正式验收不通过时按 [RetryLimit](../../specs/L3-RUNTIME/04-assurance.md) 处理。修正或复验中断时，Ego 按 RecoverAffair 核对原请求、最后可用版本、已完成的修改和剩余检查。能接续时按 RunAssignment 续办原次，接替编码者仍不得验收本次成果。进度未明时保持待核，确认必须重新开始时提交依据，由 RetryLimit 结算。通过后锁定验收版本，跨阶段按 Handoff 交接。
 5. 需要合并时，将项目、合并目标、候选版本及验收结论交 User 单独决定。目标或候选版本变化后重核受影响的验收项，并重新请批。批准与实际动作匹配时才可通过 ExecuteAction 合并。核对目标中的实际版本，结果不明时先查证，不重复合并或宣告完成。
 6. 按委托核对交付版本、合并结果或 VerifyOperation 要求的实际运行效果，按 CloseAffair 核实目标与退出依据。
 
@@ -38,7 +38,7 @@ Implements: [Role: ROLES.Demo.Worker]
 
 1. 取得冻结约定及必要的前置成果，只读使用核心验收用例。依据确认的架构实现并自测，关联实际改动、对应要求和可复核结果。
 2. 遇到矛盾或不可行的约定时暂停受影响部分，按 RequestChange 提出具体差异、理由及影响。候选约定不得作为已通过的证据。
-3. 经 SharedRecord 提交候选版本、自测证据和未决风险，供 Ego 安排匿名验收。首次提交前自检受投入上限约束，正式验收失败后的修正按 RetryLimit 处理。
+3. 经 SharedRecord 提交候选版本、自测证据和未决风险，供 Ego 安排匿名验收。首次提交前自检受投入上限约束。退回修正时关联原失败项，随进度保存版本、修改位置及未验证项。
 
 ## [decision] ReviewImplementation · 独立反降标验收
 

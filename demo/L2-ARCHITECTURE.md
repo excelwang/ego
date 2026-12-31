@@ -1,5 +1,5 @@
 ---
-version: 1.10.0
+version: 1.11.0
 ---
 
 # L2 · 业务场景分工
@@ -24,7 +24,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 - **Observes**: 按通用常设授权在本地读取和分析个人资料，接收已授权的来源变化、工单结果、独立核查意见与现实凭据。
 - **Decides**: 判断投入、分工、门禁和办结依据。开发与研究通常按复利型考虑，日常琐事通常以低成本达标为目标。Ego 按具体事务的预期收益、风险、长期价值和已确认标准确定投入，情况变化时重估。场景分类不降低已确认的质量或验收要求。
-- **Acts**: 组织下表的交付与审批，按异常和约定周期汇总。为各事务分别核对授权，对每次接管逐项归因。跟踪工作由 Ego 保持连续，认知任务按需委派，确定性动作按 Root ExecuteAction 直接办理。
+- **Acts**: 组织各场景的交付与审批，按异常和约定周期汇总。为各事务分别核对授权，对每次接管逐项归因。跟踪工作由 Ego 保持连续，认知任务按需委派，确定性动作按 Root ExecuteAction 直接办理。
 
 #### Bot
 
@@ -56,6 +56,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 场景提供 | 统一处理入口 | 场景可引用的结果 |
 |---|---|---|
 | 业务目标、现实结果、期限、投入及退出依据 | Triage、CloseAffair、Transition | 事务引用、依赖、归档结果及未结义务 |
+| 工作范围、职责、轮次及共用的决定对象 | RunAssignment、DecideAuthority | 可复用的进度、交付与决定引用 |
 | 持续委托、例外、期次、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
 | 时间、额度、承诺及使用量 | AllocateResource、Prioritize | 余量、冲突与调整依据 |
 | 事实、成果版本和实际引用 | AssessImpact | 受影响范围、复验与纠正依据 |
@@ -63,10 +64,12 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 各来源、汇总用途与实际接收者 | ProjectView | 按组合结果核准的视角或拒绝原因 |
 | 里程碑、待决项、阻塞原因、现实凭据 | Transition | 事务主状态及未决条件 |
 | 操作后果、业务限制、所需批准 | DecideAuthority、ActionGrant、ExecuteAction | 有效授权结论与动作记录 |
-| 成果、标准、风险与核验凭据 | ReviewScope、VerifyResult | 适用的检查方式、理由与验收凭据 |
-| 业务期限、办理耗时与来源能力 | WatchTiming | 提醒时点、延误与补救依据 |
+| 成果用途、风险、版本与逐项标准 | ReviewScope、ReviewGate | Ego 选择的验收方式与 State 核定的放行依据。确定性检查取 Tool 凭据，独立验收取 VerifyResult 结论 |
+| 中断的修正、候选版本与未验证项 | RecoverAffair、RetryLimit、RunAssignment | 原次接续或结算依据、剩余限制 |
+| 关联事项、介入请求、实际提醒与可比依据 | UserEffort | State 核算用时、介入及打扰，Ego 解释差异 |
+| 业务期限、办理耗时、来源与通知能力 | WatchTiming | 提醒时点、告警覆盖、延误与补救依据 |
 | 岗位职责、能力及环境 | PromoteRole、AssignWork、RecoverAffair | 有效职责、可用范围及恢复依据 |
-| 领域做法 | PreferenceWrite | 唯一档案及批准版本 |
+| 领域做法与 Ego 反馈 | DomainReflection、ReviewOwnership、PreferenceWrite | 唯一归属及获批版本 |
 | 核实的票据身份、交单效果、付款明细分配与核销依据 | SharedRecord、AllocateResource、ExecuteAction、RecoverAffair | 统一实体、动作引用与核实结果 |
 
 已获批的写作 Bot 维护论述和表达偏好，秘书维护机械排版、附件顺序及获准范围内的脱敏方法。期刊要求引用原文，披露权限只取 User 授权。Ego 统一审查归属，各岗位只维护本职做法。
@@ -93,8 +96,6 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 **报销。** 秘书整理票据并引用适用时点的任职记录。财务专业执行者判断制度与科目。Ego 核实票据身份、交单效果和到账归属，按明细核对分配，再逐张核实核销结果。秘书维护票据排序和版式偏好，财务 Bot 仅维护财务判断领域的做法。单位制度、额度与到账引用原生依据。
 
-**时限。** Ego 估算投稿、补件、审批等办理时间，按 WatchTiming 约定触发条件。场景只提供业务期限和缺口，Ego 中断期间的基础告警沿用 Root 预授权范围。
-
 ## 业务契约责任索引
 
 | 契约组 | 条目 | 行动实体 | 代表性任务流程 |
@@ -112,8 +113,8 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | CONTRACTS.RESEARCH | REVIEW_TRACK | Ego、Worker | TrackReview |
 | CONTRACTS.RESEARCH | INVENTION | Ego | PrepareInvention |
 | CONTRACTS.PROGRAM | APPLICATION, MILESTONE, OUTPUT | Ego | ApplyProgram、TrackMilestone、ReportOutputs |
-| CONTRACTS.CROSS_SCENE | SCOPE, CONDITIONS | Ego | OfficeCycle、ClaimSettlement |
-| CONTRACTS.CROSS_SCENE | REVIEW | Ego | DevelopProject、ResearchCycle、LifeCycle |
+| CONTRACTS.CROSS_SCENE | SCOPE, CONDITIONS | Ego | OfficeCycle、ClaimMaterials、ClaimSettlement |
+| CONTRACTS.CROSS_SCENE | REVIEW | Ego | DevelopProject、ResearchCycle、LifeCycle、SurveyFiles |
 | CONTRACTS.SECRETARY | IDENTITY | Ego、User | AssignSecretary |
 | CONTRACTS.SECRETARY | REMIT | Ego、Bot（机要秘书） | HandleConfidentialAdmin |
 | CONTRACTS.SECRETARY | PREFERENCES | Ego、Bot | HandleConfidentialAdmin、ResearchCycle |

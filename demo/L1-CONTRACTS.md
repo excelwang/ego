@@ -1,5 +1,5 @@
 ---
-version: 1.10.0
+version: 1.11.0
 ---
 
 # L1 · 业务场景契约
@@ -8,15 +8,15 @@ version: 1.10.0
 
 ## CONTRACTS.CROSS_SCENE · 跨场景协作
 
-- **SCOPE**: Ego MUST 依据实际用途列全跨场景要求，将同一目标的多源信息交统一分诊，将同一动作的全部限制交由通用授权流程核对。
+- **SCOPE**: Ego MUST 依据实际用途列全跨场景要求，按 Root GOAL 标明多源事项共用的目标、工作及待决事项，区分独立交付和验收职责。同一动作的全部限制交由通用授权流程核对。
   > Covers L0: VISION.DEMO_COORDINATION
   > Responsibility: 跨场景归属与动作审批
-  > Verification: 会议只跟进一次。因会议出行办理预订时，改期批准不能代替预订批准。对外发送证件时只批准发送文案也不能放行。
+  > Verification: 邮件和日历并发通知同一会议，即使工单编号不同，同一版材料只整理一次，同一改期决定只请批一次。因会议出行办理预订时，改期批准不能代替预订批准。对外发送证件时只批准发送文案也不能放行。
 
-- **CONDITIONS**: Ego MUST 提交业务里程碑、待决条件及证据，按通用机制取得事务状态。各场景只引用裁定结果。Ego MUST 在立项时区分本次约定的办理成果和所需现实结果，核对期限、投入边界及退出权限。选项失效时撤出相应请求，按剩余目标判断能否继续。
+- **CONDITIONS**: Ego MUST 提交业务里程碑、待决条件及证据，按通用机制取得事务状态。各场景只引用裁定结果。Ego MUST 在立项时区分本次约定的办理成果和所需现实结果，核对期限、投入边界及退出权限。选项失效时撤出相应请求，按剩余目标判断能否继续。涉及业务期限时，Ego MUST 按 Root TIMELINESS 说明预警覆盖和缺口。
   > Covers L0: VISION.DEMO_COORDINATION, VISION.DEMO_CONTINUITY
   > Responsibility: 业务进度与限制
-  > Verification: 已按确认约定因违规重报硬阻塞时，审核通知不能解除该阻塞。目标为录用时拒稿不算完成。过期报价不得继续请批，投入耗尽不自动终止。
+  > Verification: 已按确认约定因违规重报硬阻塞时，审核通知不能解除该阻塞。目标为录用时拒稿不算完成。过期报价不得继续请批，投入耗尽不自动终止。关账预警依赖的宿主停机时，可核对事前说明的限制和恢复后的补报。
 
 - **PERIODS**: Ego MUST 区分长期委托与单期目标，按 User 的调整、暂停、恢复和终止决定安排后续各期，逐期核实遗漏和已办结果。
   > Covers L0: VISION.DEMO_CONTINUITY, VISION.DEMO_LIFE, VISION.DEMO_RESEARCH
@@ -33,10 +33,10 @@ version: 1.10.0
   > Responsibility: 跨场景复核与补救
   > Verification: 数据纠错时能定位引用该数据的论文和验收材料，无关成果照常使用。已提交版本可追溯，未经批准不对外重发。
 
-- **REVIEW**: Ego MUST 按[通用独立验收规则 ReviewScope](../specs/L3-RUNTIME/04-assurance.md)记录场景成果的验收安排及依据。依赖成果的动作、交接和办结须通过相应检查。业务审批不能替代必要的独立验收。日常内部成果按用途和风险选择检查方式，改作对外交付时重新判断。
+- **REVIEW**: Ego MUST 按 [ReviewScope 与 ReviewGate](../specs/L3-RUNTIME/04-assurance.md) 核对场景用途、标准、版本和放行凭据，用途改变时重判。业务审批不能替代必要的独立验收。正式验收失败后的修正与复验按 RetryLimit 办理。
   > Covers L0: VISION.DEMO_DEVELOPMENT, VISION.DEMO_RESEARCH, VISION.DEMO_OFFICE, VISION.DEMO_REIMBURSEMENT, VISION.DEMO_LIFE, VISION.DEMO_SECRETARY, VISION.DEMO_PROGRAM, VISION.DEMO_EXPERIMENT, VISION.DEMO_OPERATIONS, VISION.DEMO_DISCLOSURE
   > Responsibility: 各场景成果放行
-  > Verification: 关键预算归属需认知判断时，仅有财务建议和交单批准仍不能提交。纯确定性整理满足通用豁免条件时，能核对全部标准的检查依据。低风险、易纠正的内部比选稿可由秘书自检、Ego 复核，不能凭此直接预订。
+  > Verification: 关键预算归属需认知判断时，仅有财务建议和交单批准仍不能提交。文件清单采用完整校验时，旧版或漏项的检查凭据不能放行。低风险、易纠正的内部比选稿可由秘书自检、Ego 复核，不能凭此直接预订。
 
 - **RECEIPT**: Ego MUST 核对实际发起者、受派者、原任务、交付版本和授权范围，选择与审批分别记录。私人答复只沿原任务交付获准的用户。
   > Covers L0: VISION.DEMO_HANDOFF, VISION.DEMO_PRIVATE
@@ -96,10 +96,10 @@ version: 1.10.0
   > Responsibility: 保留项目决定权
   > Verification: 可撤销的架构改动也要请批。批准改规格不能代替合并批准。
 
-- **IMPLEMENT**: Worker MUST 在交付实现时按冻结版本实现并自测，探索转交付时先补齐基准。发现矛盾或不可行时暂停受影响的工作并提出变更，不得修改冻结依据。
+- **IMPLEMENT**: Worker MUST 在交付实现时按冻结版本实现并自测，探索转交付时先补齐基准。修正期间须随进度保留候选版本、已完成修改及未验证项，供 Ego 核实接续条件。发现矛盾或不可行时暂停受影响的工作并提出变更，不得修改冻结依据。
   > Covers L0: VISION.DEMO_DEVELOPMENT
   > Responsibility: 交付实现和自测证据
-  > Verification: 变更申请未决或被驳回时仍按原断言判断，不得用提议中的新标准验收当前实现。
+  > Verification: 变更申请未决或被驳回时仍按原断言判断，不得用提议中的新标准验收当前实现。最后一次修正中断后，核实可接续的进度不重复扣次，确认只能从头重做且额度耗尽时阻塞并上报。
 
 - **INDEPENDENCE**: Worker MUST 独立于编码者，按冻结标准逐项核实匿名实现的实际结果，检查硬编码或模拟结果冒充真实交付、弱化或跳过断言、遗漏异常和边界处理、偏离架构等降标行为。
   > Covers L0: VISION.DEMO_DEVELOPMENT
@@ -211,10 +211,10 @@ version: 1.10.0
 
 日常琐事共用同一承办人与办理规则。以下 OFFICE、REIMBURSEMENT、LIFE 按办理内容组合适用，任何来源的事项都须同时核对适用的沟通、日程、资金、隐私与交单限制。
 
-- **DIGEST**: 机要秘书 MUST 在信息整理委托的当期事务内初筛获准的邮件、日程、消息与文档动态，按日或周汇总，发现新事项时提交候选信号。Ego MUST 按 Triage 决定归属与优先级，只对例外事项主动打扰。整理权限不延伸到候选事项的办理。
+- **DIGEST**: 机要秘书 MUST 在信息整理委托的当期事务内初筛获准的邮件、日程、消息与文档动态，按日或周汇总，发现新事项时提交候选信号。Ego MUST 按 Triage 决定归属与优先级，只对例外事项主动打扰。按约定评估打扰和用户投入时，Ego MUST 引用 Root USER_EFFORT 的核算结果。整理权限不延伸到候选事项的办理。
   > Covers L0: VISION.DEMO_OFFICE
   > Responsibility: 降噪与跟进
-  > Verification: 同一行动项跨渠道出现时可追溯各来源，普通通知不逐条打断，临近到期的异常可见。已放弃的低价值邮件不再触发调研、拟稿或请批。首封会议通知可在当期整理工单中初筛，不预建会议事务。无有效整理委托时不启动例行初筛，单次查信按 MAIL 核验本人委托。
+  > Verification: 同一行动项跨渠道出现时可追溯各来源，普通通知不逐条打断，临近到期的异常可见。同一改期请求关联两件事务只计一次介入请求，两次实际催办分别计入打扰。已放弃的低价值邮件不再触发调研、拟稿或请批。首封会议通知可在当期整理工单中初筛，不预建会议事务。无有效整理委托时不启动例行初筛，单次查信按 MAIL 核验本人委托。
 
 - **MEETING**: 机要秘书 MUST 准备会前议程和背景材料，会后沉淀纪要、决议及行动项并跟进责任人和期限。
   > Covers L0: VISION.DEMO_OFFICE

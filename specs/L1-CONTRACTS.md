@@ -1,5 +1,5 @@
 ---
-version: 1.15.0
+version: 1.17.0
 ---
 
 # L1 · Ego 行为契约
@@ -40,22 +40,22 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 注意力保护
   > Verification: 六种状态同时存在时，只有上述两类高亮。仅有分诊请批时可见该请求，关联事务后同一请求只显示一次。等待现实反馈的事务可查，普通进展不逐项打断用户。
 
-- **USER_EFFORT**: Ego MUST 按统计期间和事务范围提供可追溯的 User 时间投入、被要求介入的次数及其中重复确认、重复纠正的次数。仅在有可比依据时估算节省的时间，说明基准、覆盖缺口和增加的负担。不得为统计扩大监听或省略必要审批。Ego 按约定汇总周期比较用时、主动打扰与成果质量的变化，分项说明得失。
+- **USER_EFFORT**: State MUST 按已确认口径统一去重、计次、合并重叠时段并核算用时及差值。Ego MUST 判断重复原因和可比性，按统计期间和事务范围提供可追溯的 User 时间投入、被要求介入的次数及其中重复确认、重复纠正的次数。仅在有可比依据时估算节省的时间，说明基准、覆盖缺口和增加的负担。不得为统计扩大监听或省略必要审批。Ego 按约定汇总周期比较用时、主动打扰与成果质量的变化，分项说明得失。
   > Covers L0: VISION.ATTENTION, VISION.VISIBILITY
   > Responsibility: 核算用户负担
   > Verification: 同等范围和成果下，基准用时 20 分钟、实际投入 25 分钟时显示多用 5 分钟。缺少基准时保留可核实的介入次数，节省时间标为未知。耗时下降但主动打扰增加时分别报告。
 
 ## CONTRACTS.AUTHORITY · 授权与例外
 
-- **COMPOSITION**: Ego MUST 按动作实际后果合并全部适用约束。任一禁止项生效或要求无法兼容时不得执行。每项必要批准均须有明确依据。
+- **COMPOSITION**: Ego MUST 按动作实际后果识别全部适用约束。系统 MUST 按这些约束统一核验禁止项、相容性及逐项批准依据。任一禁止项生效或要求无法兼容时不得执行。每项必要批准均须有明确依据。
   > Covers L0: VISION.SINGLE_AUTHORITY
   > Responsibility: 跨范围授权
   > Verification: 一项操作同时涉及资料披露和外部承诺时，单批其中一项不能执行。明确涵盖两项的一次决定可同时满足两项要求。发起前新增禁止项时原许可不能放行。
 
-- **DISPATCH**: Ego、Bot 和 Worker MUST 以动作首次脱离本地单方停止能力的时点为发起边界。此前生效的撤权、禁止或冲突指令必须阻止发起，内部登记不构成发起。已越界或无法判明时先核实效果，不得假定已取消或重复发起。Ego MUST 跨入口核对等效的在途和已完成操作。State 与 Tool MUST 依据已关联的业务效果和请求记录拦截重复执行。
+- **DISPATCH**: Ego、Bot 和 Worker MUST 以动作首次脱离本地单方停止能力的时点为发起边界。系统 MUST 将接管输入受理与发起统一排序，按 TAKEOVER 核对先到的输入。此前生效的撤权、禁止或冲突指令必须阻止发起，内部登记不构成发起。已越界或无法判明时先核实效果，不得假定已取消或重复发起。Ego MUST 跨入口核对等效的在途和已完成操作。State 与 Tool MUST 依据已关联的业务效果和请求记录拦截重复执行。
   > Covers L0: VISION.TAKEOVER, VISION.NO_UNAUTHORIZED_ACTION, VISION.RECOVERY
   > Responsibility: 裁定撤销与发起的先后
-  > Verification: 已登记但仍可在本地停止的付款遇撤权时不得发出。已交付外部且未收到回执时保留待核状态，不自动重付或冲正。换用其他渠道支付同一账单也须先核实原付款。
+  > Verification: 动作预留后先受理了可能冲突的接管输入，判读完成前不得越界。确认撤权后关闭未发起请求。先越界或先后不明时保留待核状态，换渠道也不能重复执行或擅自撤销。
 
 - **RISK**: Ego MUST 按后果的可逆性和影响范围判断适用的授权，行动后果变化时重新判断。
   > Covers L0: VISION.DELEGATION
@@ -92,10 +92,10 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 按接收者和用途限制信息
   > Verification: 本地执行者获准整理敏感资料后，不能将原件用于外部查询。未获准的执行者通过引用也无法读取原件。更换接收者或用途后重新核验，未获授权时不交付。两项资料分别可读但合并后能推知禁传内容时，不能交付该汇总。
 
-- **ACTION_INPUT**: Ego、Bot 和 Worker MUST 将原子动作的执行输入限定为该动作必需的确定性参数与授权令牌。事务意图、决策理由、推理过程和偏好档案不得随动作传递。纯本地只读或计算无业务写入、外发、计费及一次性许可消耗时，可由受控上下文提供等效令牌，每次仍须核验当前身份、动作和范围。仅用于内部核验的信息不得发往外部。
+- **ACTION_INPUT**: Ego、Bot 和 Worker MUST 将原子动作的执行输入限定为该动作必需的确定性参数与授权令牌。事务意图、内部决策理由、推理过程和偏好档案不得随动作传递。远程认知调用须同时获准执行和披露，仅可发送从任务视角选出的必要任务目标、材料及执行约束，不得透传任务视角或内部记录。纯本地只读或计算无业务写入、外发、计费及一次性许可消耗时，可由受控上下文提供等效令牌，每次仍须核验当前身份、动作和范围。仅用于内部核验的信息不得发往外部。
   > Covers L0: VISION.INFORMATION_CONTROL, VISION.NO_UNAUTHORIZED_ACTION
   > Responsibility: 限制动作输入
-  > Verification: 保持动作及获准参数不变，改变上游分析或决策记录，外部请求内容保持不变。夹带一段背景摘要也会被拦截。纯本地读取可复用已核实的调用上下文。改为远程处理时必须重核披露和执行许可。
+  > Verification: 保持动作及获准参数不变，改变上游分析或决策记录，外部请求内容保持不变。夹带一段背景摘要也会被拦截。纯本地读取可复用已核实的调用上下文。远程执行者可收到获准的格式要求，不能收到形成该要求的偏好档案片段。仅有内部阅读许可时不得远传。
 
 - **RESERVED**: Ego MUST 在分派和执行前核对当前事务中须由 User 决定的事项。只要有一项要求本人拍板，即使操作可撤回也不得自行决定。仅供选择的授权不允许执行。
   > Covers L0: VISION.DELEGATION, VISION.NO_UNAUTHORIZED_ACTION, VISION.PROCESS_CONTROL
@@ -124,7 +124,7 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 事实核对
   > Verification: 当摘要与原始结果冲突时，双方都能直接查到原始结果和对应过程。
 
-- **TAKEOVER**: User MUST 能一键以 Ego 的身份接管全局，或在事务、阶段、工单的任一断点接管相应范围。范围内 User 的最新指令优先，因接管而暂停的仅限与该指令冲突的工作。
+- **TAKEOVER**: User MUST 能一键以 Ego 的身份接管全局，或在事务、阶段、工单的任一断点接管相应范围。范围内 User 的最新指令优先，明确指定的撤销自受理时生效。仅暂停已确认冲突的工作。输入尚待判读时，系统 MUST 暂缓范围内无法排除冲突的动作发起，不影响已确认无关的工作。
   > Covers L0: VISION.TAKEOVER
   > Responsibility: 指挥权移交
   > Verification: 尚无事务时可接管全局。阶段、工单或交接时可直接接管相应范围，仅补充资料不暂停无冲突的工作，也不批准待批操作。否决原方案后，相关执行者遵从新决定。
@@ -178,12 +178,12 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 偏好归属
   > Verification: 一次接管同时涉及全局原则和单域做法时，Ego 对前者作全局反省，将后者反馈给对应 Bot。两处不重复维护同一规则。
 
-- **DOMAIN_SOURCE**: Bot MUST 只依据 Ego 给本领域的验收或纠偏反馈反省，仅可对自身领域偏好提出修订并在 User 逐条批准后应用。
+- **DOMAIN_SOURCE**: Bot MUST 只依据 Ego 给本领域的验收或纠偏反馈反省。
   > Covers L0: VISION.DOMAIN_REFLECTION
   > Responsibility: 领域反省资格
   > Verification: 执行者建议或外部反馈不能直接改写领域偏好。Ego 的反馈可产生待批建议，获批后仅对应领域的指定偏好改变。
 
-- **PRECEDENCE**: Ego、Bot 和 Worker MUST 在各自获准使用的信息范围内优先遵从 User 的当次接管指令，其后依次是事务已确认的约定、全局显式原则、Bot 的领域偏好和基于已生效偏好的画像推断。待批或被否决的内容不得通过推断参与裁决。裁决只在当次适用范围内生效，不转移偏好的维护权，也不改写原规则。
+- **PRECEDENCE**: Ego、Bot 和 Worker MUST 在各自获准的信息范围内按 PENDING 筛选有效偏好，优先遵从 User 的当次接管指令，其后依次是事务已确认的约定、全局显式原则、Bot 的领域偏好和基于已生效偏好的画像推断。裁决只在当次适用范围内生效，不转移偏好的维护权，也不改写原规则。
   > Covers L0: VISION.TAKEOVER, VISION.PREFERENCE_CONTROL, VISION.DOMAIN_REFLECTION
   > Responsibility: 冲突裁决
   > Verification: 逐对制造相邻层级冲突，均以较高优先级为准。临时裁决不改写原规则，也不扩大操作授权。
@@ -205,22 +205,22 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 逐条事前审批
   > Verification: 同批全局和领域建议只批准一项时，仅该项可生效。批准修改不允许删除或迁移。User 接管时已明确批准同一具体变更的，无需重复审批。
 
-- **PENDING**: Ego、Bot 和 Worker MUST 排除待批、驳回、失效和已否决的长期规则。待批期间沿用仍有效的旧规则。沉默、一次临时取舍、任务验收或执行授权均不能代替偏好批准。
+- **PENDING**: 系统 MUST 在提供规则及采纳决定时排除待批、驳回、失效和已否决的长期规则。Ego、Bot 和 Worker MUST 记录实际引用，不得通过推断或历史记录恢复被排除的规则。待批期间沿用仍有效的旧规则。沉默、一次临时取舍、任务验收或执行授权均不能代替偏好批准。
   > Covers L0: VISION.PREFERENCE_CONTROL, VISION.UNDERSTANDING
   > Responsibility: 待批与否决效力
   > Verification: 待批删除不使原规则提前失效。驳回替代建议不等于否决原规则。原规则被明确否决后，即使替代建议仍待批或被驳回，也不能恢复旧规则。
 
-- **GLOBAL_WRITER**: Ego MUST 独自维护全局偏好，内容限于跨领域的用户画像与元治理原则。只有 Ego 可依据 User 接管输入反省，经 User 逐条批准后写入，其他行动实体不得直接改写。
+- **GLOBAL_WRITER**: Ego MUST 独自维护全局偏好，内容限于跨领域的用户画像与元治理原则。来源与批准分别遵循 ORIGIN 和 APPROVAL。
   > Covers L0: VISION.PREFERENCE_AUTHORITY, VISION.GLOBAL_REFLECTION
   > Responsibility: 全局偏好的唯一写入权
   > Verification: 长期目标、价值排序、风险偏好和跨事务授权红线由 Ego 维护。Bot 尝试提高自身任务的全局优先级时，全局规则保持不变。
 
-- **DOMAIN_WRITER**: Bot MUST 独自维护归属于自己的领域偏好档案，内容限于该领域的手艺、风格和适用外部惯例的具体做法。只有该 Bot 可依据 Ego 反馈反省，经 User 逐条批准后写入。
+- **DOMAIN_WRITER**: Bot MUST 独自维护归属于自己的领域偏好档案，内容限于该领域的手艺、风格和适用外部惯例的具体做法。来源与批准分别遵循 DOMAIN_SOURCE 和 APPROVAL。
   > Covers L0: VISION.PREFERENCE_AUTHORITY, VISION.DOMAIN_REFLECTION
   > Responsibility: 领域偏好的唯一写入权
   > Verification: 具名 Bot 可依据 Ego 反馈提出修正，批准前原有惯例保持有效，已被否决的除外。Ego 可以审阅该档案并提出纠偏意见，Ego 和其他 Bot 均不能直接改写它。
 
-- **DOMAIN_SCOPE**: Ego 和 Bot MUST 按长期职责确定偏好归属。接触某领域的资料、承担一次任务或变更执行环境均不转移该领域的偏好维护权。跨领域工作只引用其他维护者负责的规则，不得另建同义偏好。
+- **DOMAIN_SCOPE**: 对 REFLECTION.SCOPE 判为单域的偏好，Ego 和 Bot MUST 按长期职责确定唯一维护者。接触某领域的资料、承担一次任务或变更执行环境均不转移该领域的偏好维护权。
   > Covers L0: VISION.PREFERENCE_AUTHORITY, VISION.DOMAIN_REFLECTION
   > Responsibility: 跨领域协作中的偏好归属
   > Verification: 甲领域的工作临时交由本地乙 Bot 执行时，乙只能引用获准的甲领域规则，不能另存或改写。返回甲领域办理时仍引用同一有效版本，未产生第二个维护者。
@@ -230,7 +230,7 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 防止重复维护
   > Verification: 两个 Bot 共用一条全局风险偏好时，两个领域档案都没有该规则的副本或同义改写。全局修订生效后，无需逐个修改档案。
 
-- **SPECIALIZATION**: Bot MUST 将对全局原则的细化限定为本领域特有的适用条件或做法，不得借细化改变全局取舍、放宽授权或影响其他领域。
+- **SPECIALIZATION**: Bot MUST 按 NO_DUPLICATION 引用全局原则，仅维护本领域特有的适用条件或做法，不得借细化改变全局取舍、放宽授权或影响其他领域。
   > Covers L0: VISION.PREFERENCE_AUTHORITY, VISION.DOMAIN_REFLECTION, VISION.NO_UNAUTHORIZED_ACTION
   > Responsibility: 领域特化的边界
   > Verification: 在对外承诺须先获批的原则下，Bot 可以细化识别承诺的条件，不能自行设定免批例外。
@@ -257,15 +257,15 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 持续运行与恢复发现
   > Verification: User 离线且 Ego 空闲时，到期事件仍可触发办理。事件落盘后、处理前重启，仍可接续。已发起但结果未明的动作只交核实。
 
-- **JOB_EXECUTION**: 系统 MUST 仅按有效委派启动执行者，同一工单至多一个有效执行实例。每次执行绑定工单、身份、位置、任务视角与权限。中止、结束或撤权后，旧实例不得继续读取资料、发起动作或提交有效决定。
+- **JOB_EXECUTION**: 系统 MUST 仅按有效委派启动执行者，同一工单至多一个有效执行实例。每次执行绑定工单、身份、位置、任务视角与权限。Bot 在业务工单外开展领域反省、提交获批变更或确认交替时，系统 MUST 按维护或候任资格单独绑定依据和范围，沿用相同的实例隔离、撤权和恢复要求，不授予业务权限。中止、结束或撤权后，旧实例不得继续读取资料、发起动作或提交有效决定。
   > Covers L0: VISION.INFORMATION_CONTROL, VISION.PROCESS_CONTROL, VISION.RECOVERY, VISION.INDEPENDENT_REVIEW
   > Responsibility: 工单运行与隔离
-  > Verification: 同一工单重复触发仅启动一次。同一 Bot 并行办理两件事不能交叉读取。接替后旧实例的迟到结果只能留证，不能覆盖新结果。
+  > Verification: 同一工单重复触发仅启动一次。业务资格撤销但维护资格仍有效时，Bot 可依据原反馈处理获批提案，不能重用旧工单。撤销维护资格后旧实例提交无效。同一 Bot 并行办理两件事不能交叉读取。接替后旧实例的迟到结果只能留证，不能覆盖新结果。
 
-- **GOAL**: Ego MUST 按目标、对象、范围、周期和完成标准核对跨来源归属。Ego 发现误合并或重复立项时须先停止冲突工作并纠正归属。State MUST 对 Ego 已确认的同一目标引用只允许一份活动事务记录。独立交付的关联目标分别管理。
+- **GOAL**: Ego MUST 按目标、对象、范围、周期和完成标准核对跨来源归属。Ego 发现误合并或重复立项时须先停止冲突工作并纠正归属。Ego MUST 标明同一目标下可复用的工作和决定。State MUST 对已确认的同一目标只登记一份活动事务，对同一职责和轮次的同一工作只派发一次，对同一决定复用有效请求。独立交付的关联目标分别管理。
   > Covers L0: VISION.SINGLE_AUTHORITY
   > Responsibility: 跨来源立项
-  > Verification: 两条并发信号归入同一目标时只立一个事务，同一工作只派发一次，同一决定只请批一次。共享对象但周期或完成目标独立时分别跟踪，授权不互通。
+  > Verification: 两条并发信号归入同一目标时只立一个事务，同一工作即使工单编号不同也只派发一次，同一决定只请批一次。执行和独立评审可分别派发。共享对象但周期或完成目标独立时分别跟踪，授权不互通。
 
 - **EXIT_CRITERIA**: Ego MUST 在立项时明确完成标准、必要的现实结果及适用的期限、投入边界与退出条件，区分停止投入和获准终止。可直接引用已有约定。
   > Covers L0: VISION.EXIT, VISION.OUTCOME, VISION.PROCESS_CONTROL
@@ -317,10 +317,10 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 事实、制度和偏好分离
   > Verification: 模板保留字段和版式，不固化个人事实。两次办理引用各自适用的事实和制度，采用已批准的整理偏好。制度变化不自动改写偏好，历史表单不能反向覆盖现行事实。
 
-- **IMPACT**: Ego MUST 在关键事实、约定、证据或成果变化时沿实际引用核对下游影响，暂停依赖未复核结论的使用与放行。保留历史版本，对已发生的影响按授权组织纠正。
-  > Covers L0: VISION.SHARED_FACTS, VISION.RECOVERY, VISION.OUTCOME
+- **IMPACT**: Ego MUST 在关键事实、约定、证据、成果或所用偏好有效性变化时沿实际引用核对下游影响，暂停依赖未复核结论的使用与放行。保留历史版本，对已发生的影响按授权组织纠正。
+  > Covers L0: VISION.SHARED_FACTS, VISION.RECOVERY, VISION.OUTCOME, VISION.PREFERENCE_CONTROL
   > Responsibility: 依赖复核与纠正
-  > Verification: 同一数据支持两份结论时只暂停受影响部分。已归档交付发现失误时独立留证，必要时关联纠正事务，不改写历史或擅自外发。
+  > Verification: 同一数据支持两份结论时只暂停受影响部分。否决偏好后，仍依赖它的待发动作须先复核，独立成立的已确认约定保持有效。已归档交付发现失误时独立留证，必要时关联纠正事务，不改写历史或擅自外发。
 
 - **CONTEXT**: Ego MUST 为每件事务保留一致的目标、约束、完成标准和关键决定。建立阶段时先继承事务意图、有效约束和相关决策记录，再确定阶段目标和完成标准。只向 Bot 和 Worker 提供各自职责所需的内容。
   > Covers L0: VISION.SHARED_FACTS, VISION.VISIBILITY
@@ -382,10 +382,10 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 持续监控
   > Verification: 执行者退出后仍能发现约定反馈到达或期限临近。中断期间未收到通知不能视为一切正常，补查到的重复事件不重复生效，未核实的时段仍可查。
 
-- **TIMELINESS**: Ego MUST 为每项监听按风险、期限、所需处置时间和来源能力明确发现时限、适用的上报时限及可容忍中断时长，记录起算依据。预计无法满足或已经超时须立即报告影响和可行补救。Ego 无法响应时，Daemon MUST 按预先获准的条件和渠道向 User 发送基础故障或超时告警。Ego 恢复后补报影响和补救，保留延误。
+- **TIMELINESS**: 系统 MUST 按约定起算依据统一计算时差、判定超时并留证。Ego MUST 为每项监听按风险、期限、所需处置时间和来源能力明确发现时限、适用的上报时限及可容忍中断时长，记录起算依据。预计无法满足或已经超时须立即报告影响和可行补救。Ego MUST 在启用前和保障条件变化时说明告警覆盖的故障、必要依赖及缺口。Ego 无法响应时，Daemon MUST 按预先获准的条件和渠道向 User 发送基础故障或超时告警。Ego 恢复后补报影响和补救，保留延误。
   > Covers L0: VISION.PROACTIVITY, VISION.PERSISTENCE, VISION.DELEGATION
   > Responsibility: 判断跟踪与上报是否及时
-  > Verification: 截止前须留出两小时处置时，提前一分钟才报告仍算超时。来源时间缺失且无法核实时，不得推定按时发现。Ego 中断且达到告警条件时，无需等待恢复即可收到基础告警，发出失败可查。
+  > Verification: 截止前须留出两小时处置时，提前一分钟才报告仍算超时。来源时间缺失且无法核实时，不得推定按时发现。Ego 中断且达到告警条件时，无需等待恢复即可收到基础告警，发出失败可查。宿主停机导致告警不可用时，事前可查该限制，恢复后可查遗漏及补报。
 
 - **RECOVERY**: Ego MUST 在错误或中断后识别受影响的工作，控制影响范围，保留有效成果、在途动作和真实记录。恢复前核实已发生的效果、最新决定、剩余授权、阻塞及现实依赖。Ego、Bot 和 Worker MUST 在结果不明时停止重发可能已生效的动作，不得据此宣告成功或擅自撤销外部效果。执行者不可用时，Ego MUST 保留受影响任务、期限、成果及未决事项，组织恢复或在允许时重新委派，恢复前复核遗漏与剩余条件。Ego 自身中断后须从记录核对未决事项和并发更新，纠正错误归属时保留历史且不得转授权限。
   > Covers L0: VISION.RECOVERY, VISION.OUTCOME, VISION.NO_UNAUTHORIZED_ACTION
@@ -404,12 +404,12 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 约定保护
   > Verification: 执行者尝试删除一项已确认的验收条件时，原条件保持有效，事务停止推进，用户能看到阻塞原因。
 
-- **CHANGE**: Bot 和 Worker MUST 在发现既定约定矛盾或不可行时暂停受影响的工作，向 Ego 提出修改内容、理由及影响，获得相应批准后才采用新约定。
+- **CHANGE**: Bot 和 Worker MUST 在发现既定约定矛盾或不可行时暂停受影响的工作，向 Ego 提交变更申请。所有入口的冻结约定变更申请均须说明修改内容、理由及影响，按 APPROVER 获批后才采用新约定。
   > Covers L0: VISION.INDEPENDENT_REVIEW, VISION.NO_UNAUTHORIZED_ACTION, VISION.PROCESS_CONTROL
   > Responsibility: 显式变更
   > Verification: 修改申请待批或被驳回时仍按原约定判断，不得以提出申请代替获批。
 
-- **PROPOSE_CHANGE**: User 和 Ego MUST 能主动发起冻结约定的变更申请。User 通过接管发起，Ego 仅可主动提议授权内的局部修订。申请均须说明修改内容、理由和影响，并按原有批准权审查。
+- **PROPOSE_CHANGE**: User 和 Ego MUST 能主动发起冻结约定的变更申请。User 通过接管发起，Ego 仅可主动提议授权内的局部修订。申请遵循 CHANGE。
   > Covers L0: VISION.TAKEOVER, VISION.NO_UNAUTHORIZED_ACTION
   > Responsibility: 主动发起变更
   > Verification: 无需等待执行者报告矛盾即可提出修订。仅有接管指令或提案不能改写冻结版本，明确批准必须对应本次差异。
@@ -419,10 +419,10 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 阶段交接
   > Verification: 验收未通过或任一类交接内容缺失时，下阶段均不能开始。简单事务无需人为增加阶段。
 
-- **REVIEW_REQUIRED**: Ego MUST 说明用途、风险、价值、专业判断和检查覆盖情况。State MUST 按已确认约定和这些判断确定最低验收要求，拒绝低于要求的安排。Ego 可加严并负责组织验收。已确认约定要求、重大风险、高价值成果、重要专业判断或关键对外交付均须独立验收。其余成果仅在确定性检查覆盖全部标准，或仅供内部使用、风险低且易纠正并经执行者自检和 Ego 复核时可免。条件不明须独立验收。用途改变须在使用前重判。
+- **REVIEW_REQUIRED**: Ego MUST 说明用途、风险、价值、专业判断和检查覆盖情况。State MUST 按已确认约定和这些判断确定最低验收要求，拒绝低于要求的安排。Ego 可加严并负责组织验收。已确认约定要求、重大风险、高价值成果、重要专业判断或关键对外交付均须独立验收。其余成果仅在确定性检查覆盖全部标准，或仅供内部使用、风险低且易纠正并经执行者自检和 Ego 复核时可免。采用完整校验时，系统 MUST 核对获准工具对当前成果及标准版本出具的逐项通过凭据。条件不明须独立验收。用途改变须在使用前重判。
   > Covers L0: VISION.INDEPENDENT_REVIEW, VISION.PROCESS_CONTROL, VISION.MINIMAL_TEAM
   > Responsibility: 确定独立验收的适用范围
-  > Verification: 高风险成果即使可撤回也须独立验收。Ego 已标明重大风险却只提交自检结果时，State 拒绝放行。仅核对格式不能免除对专业结论的独立判断。无额外约定且风险低的纯确定性转换可凭完整校验依据放行。普通内部草稿自检后须经 Ego 核对标准。改作关键对外交付时须先独立验收。
+  > Verification: 高风险成果即使可撤回也须独立验收。Ego 已标明重大风险却只提交自检结果时，State 拒绝放行。仅核对格式不能免除对专业结论的独立判断。无额外约定且风险低的纯确定性转换可凭完整校验依据放行。漏项、仅有执行者自述或沿用旧版本凭据均不得按完整校验放行。普通内部草稿自检后须经 Ego 核对标准。改作关键对外交付时须先独立验收。
 
 - **BLIND_REVIEW**: Worker MUST 遵守评审工单的隔离范围。凡配置隔离范围的评审，均不得接触上游执行过程和执行者偏好档案。匿名或对抗评审仅可取得匿名成果、已确认的标准和必要的匿名证据。
   > Covers L0: VISION.INDEPENDENT_REVIEW
@@ -439,7 +439,7 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
   > Responsibility: 变更批准权
   > Verification: 直接修订与通过局部约定间接降低核心标准均须 User 事前批准。执行者无权批准，批准仅适用于所审对象、版本和差异。
 
-- **FAILURE_LIMIT**: Ego MUST 按已确认的重试上限约束同一目标的连续正式验收失败。首次提交前的自检修改受投入上限约束，不占重试额度。达到上限或没有可用的重试授权时停止自动重试，阻塞并上报。
+- **FAILURE_LIMIT**: Ego MUST 按已确认的重试上限约束同一目标的连续正式验收失败。首次提交前的自检修改受投入上限约束，不占重试额度。正式验收失败后，仅在已用尽次数或缺少有效重试授权时因本条停止自动重试、阻塞并上报。系统 MUST 防止并发超额，不因尚未结清的预留提前判定耗尽。已启动的重试中断后，系统 MUST 保留已用次数，核实可接续时沿用原次，确认无法接续时结清该次并按剩余额度与授权裁定。
   > Covers L0: VISION.DELEGATION, VISION.INDEPENDENT_REVIEW, VISION.RECOVERY
   > Responsibility: 连续失败熔断
-  > Verification: 更换执行者不清零。初次提交前修订两次不扣额度，正式失败后更名为草稿再修正仍计重试。达到上限后重复派单被拒绝，纠偏和重新授权均已核实后才能恢复。
+  > Verification: 额度仍有效时，缺少评审者仅暂停依赖步骤。更换执行者不清零。最后一次重试中断时，接续原进度不再扣次，确认无法接续且仍未通过时阻塞并上报，情况未明时禁止另启。初次提交前修订两次不扣额度，正式失败后更名为草稿再修正仍计重试。达到上限后重复派单被拒绝，纠偏和重新授权均已核实后才能恢复。
