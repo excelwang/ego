@@ -1,5 +1,5 @@
 ---
-version: 1.14.0
+version: 1.15.0
 ---
 
 # L2 · 业务场景分工
@@ -66,12 +66,13 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 本次尝试、受理凭据、最终决定和其他未决条件 | Transition | 已结束的等待、剩余限制与事务主状态 |
 | 业务对象、资料版本、渠道、用途、候选限制的适用依据与补充要求 | DecideAuthority、ActionGrant、ExecuteAction | 统一授权结论、许可及发起凭据 |
 | 事由、适用材料、独立证明要求与依赖环节 | MaintainBundle | 当前齐备结论、缺口和补件责任 |
-| 成果用途、版本、风险、标准、验收目标与轮次、授权周期 | ReviewScope、ReviewGate、RetryLimit | 放行依据、正式结论与适用额度余额 |
-| 中断的修正、候选版本与未验证项 | RecoverAffair、RetryLimit、RunAssignment | 原次接续或结算依据、剩余限制 |
-| 关联事项、介入请求、实际提醒与可比依据 | UserEffort | State 核算用时、介入及打扰，Ego 解释差异 |
+| 成果用途、版本、风险、标准、验收目标与轮次、待核项及补证 | ReviewScope、RunAssignment、ReviewGate、RetryLimit | 同轮补核、正式结论、放行依据及授权周期内的额度余额 |
+| 原稿或候选实现、匿名副本、标准版本及逐项保真依据 | RedactMaterials、ProjectView、ReviewGate | 评审者可见材料与原件可采信的检查项 |
+| 中断的修正、候选版本与未验证项、纠偏与新增授权依据 | RecoverAffair、RetryLimit、Transition、RunAssignment | 原次接续、结算或解除失败阻塞的依据及剩余限制 |
+| 关联事项、请求、接管输入、原决定、提醒与可比依据 | UserEffort | State 分列用时、请求、主动接管、重复纠正及打扰，Ego 解释差异 |
 | 业务期限、办理耗时、来源、通知渠道与接管范围 | WatchTiming、Takeover、WakeAgents、RecoverAffair | 可用渠道、漏报区间、待核效果与补救依据 |
 | 岗位职责、能力、环境、交替及迁移依据 | PromoteRole、TransferPreference、AssignWork、RecoverAffair | 有效身份、维护权、可用范围及接续依据 |
-| 领域做法与 Ego 反馈 | DomainReflection、ReviewOwnership、PreferenceWrite | 唯一归属及获批版本 |
+| 领域做法、Ego 反馈及独立维护提案 | DomainReflection、ReviewOwnership、PreferenceWrite、RecoverAffair | 唯一归属、获批版本及无事务维护的恢复依据 |
 | 当次约定与领域偏好的适用范围、冲突及选择理由 | ResolveRules | 本次可采用的做法或退回原因，原档案不变 |
 | 核实的票据身份、报销资格占用、付款明细分配与核销依据 | SharedRecord、AllocateResource、ExecuteAction、RecoverAffair | 统一实体、动作引用与核实结果 |
 

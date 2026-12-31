@@ -1,5 +1,5 @@
 ---
-version: 1.16.0
+version: 1.17.0
 ---
 
 # L3 · 反省、偏好与当次裁决
@@ -68,7 +68,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **Rationale**: 审阅、指挥、引用与持久修订具有不同权限。
 
-PreferenceWrite 复用 RecordContracts 的版本与权限校验。以下专有条件随提交一并核对，通用写入不能跳过。User 的当次裁决和否决按 PreferenceReview 与 ResolveRules 即时适用，无需等待档案修订。
+State 在 RecordContracts 提交时一并核验以下偏好专有条件。User 的当次裁决和否决按 PreferenceReview 与 ResolveRules 即时适用，无需等待档案修订。
 
 ```text
 write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, 逐项审批依据)
@@ -79,7 +79,7 @@ write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, �
 2. 核对修订目标、现有归属和 ReviewOwnership 的结论。未审查时先交 Ego 核对。执行环境、工单归属或原文访问权都不能代替偏好维护权。已有归属的规则不能另建可写副本。归属不明、基准变化或与 User 的有效否决冲突时不写入，退回相应维护者重新判断。
 3. 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。缺少明确批准时仅保留待批建议，按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
 4. State 从真实 User_Takeover 记录核对第 3 步所列具体变更。按 APPROVAL 和 PENDING 区分明确批准与其他输入。同次接管已明确批准完全匹配的变更时无需重复请批。
-5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。生效变化涉及旧引用时同步按 AssessImpact 标记。无关变化不重新请批，所批基准、维护者、范围或差异改变须重新批准。普通变更由唯一维护者提交，Bot 还须具备当前有效的维护执行绑定，State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
+5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。生效变化涉及旧引用时同步按 AssessImpact 标记。无关变化不重新请批，所批基准、维护者、范围或差异改变须重新批准。普通变更由唯一维护者提交，Bot 的维护绑定按 RunAssignment 重核。State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
 
 ## [workflow] PreferenceReview · 审阅、纠正与否决
 
