@@ -1,5 +1,5 @@
 ---
-version: 1.11.0
+version: 1.12.0
 ---
 
 # L1 · 业务场景契约
@@ -8,12 +8,12 @@ version: 1.11.0
 
 ## CONTRACTS.CROSS_SCENE · 跨场景协作
 
-- **SCOPE**: Ego MUST 依据实际用途列全跨场景要求，按 Root GOAL 标明多源事项共用的目标、工作及待决事项，区分独立交付和验收职责。同一动作的全部限制交由通用授权流程核对。
+- **SCOPE**: Ego MUST 依据实际用途列全跨场景要求，按 Root GOAL 标明多源事项共用的目标、工作及待决事项，区分独立交付和验收职责。对改期、缴费、交单等跨入口操作，Ego MUST 按 Root DISPATCH 比对业务对象、期次、预期结果及已办凭据，提交效果归属依据。各入口复用确认的效果引用，分别核对实际渠道的限制。
   > Covers L0: VISION.DEMO_COORDINATION
   > Responsibility: 跨场景归属与动作审批
-  > Verification: 邮件和日历并发通知同一会议，即使工单编号不同，同一版材料只整理一次，同一改期决定只请批一次。因会议出行办理预订时，改期批准不能代替预订批准。对外发送证件时只批准发送文案也不能放行。
+  > Verification: 邮件和日历并发通知同一会议，即使工单编号不同，同一版材料只整理一次，同一改期决定只请批一次。因会议出行办理预订时，改期批准不能代替预订批准。对外发送证件时只批准发送文案也不能放行。账单邮件与续费提醒并发触发同一期缴费时，只能发起一次付款。
 
-- **CONDITIONS**: Ego MUST 提交业务里程碑、待决条件及证据，按通用机制取得事务状态。各场景只引用裁定结果。Ego MUST 在立项时区分本次约定的办理成果和所需现实结果，核对期限、投入边界及退出权限。选项失效时撤出相应请求，按剩余目标判断能否继续。涉及业务期限时，Ego MUST 按 Root TIMELINESS 说明预警覆盖和缺口。
+- **CONDITIONS**: Ego MUST 提交业务里程碑、待决条件及证据，按通用机制取得事务状态。各场景只引用裁定结果。Ego MUST 在立项时区分本次约定的办理成果和所需现实结果，核对期限、投入边界及退出权限。选项失效时撤出相应请求，按剩余目标判断能否继续。涉及业务期限时，Ego MUST 按 Root TIMELINESS 说明预警覆盖和缺口，故障恢复后按 RECOVERY 核对漏报、在途结果及剩余办理时间。
   > Covers L0: VISION.DEMO_COORDINATION, VISION.DEMO_CONTINUITY
   > Responsibility: 业务进度与限制
   > Verification: 已按确认约定因违规重报硬阻塞时，审核通知不能解除该阻塞。目标为录用时拒稿不算完成。过期报价不得继续请批，投入耗尽不自动终止。关账预警依赖的宿主停机时，可核对事前说明的限制和恢复后的补报。
@@ -33,10 +33,10 @@ version: 1.11.0
   > Responsibility: 跨场景复核与补救
   > Verification: 数据纠错时能定位引用该数据的论文和验收材料，无关成果照常使用。已提交版本可追溯，未经批准不对外重发。
 
-- **REVIEW**: Ego MUST 按 [ReviewScope 与 ReviewGate](../specs/L3-RUNTIME/04-assurance.md) 核对场景用途、标准、版本和放行凭据，用途改变时重判。业务审批不能替代必要的独立验收。正式验收失败后的修正与复验按 RetryLimit 办理。
+- **REVIEW**: Ego MUST 区分动作回执、待验收成果和约定的现实结果。成果按 [ReviewScope 与 ReviewGate](../specs/L3-RUNTIME/04-assurance.md) 核对用途、标准、版本及凭据，用途改变时重判，正式失败按 RetryLimit 办理。依赖多项证据时，Ego MUST 标明必需项及依赖它们的动作、交接和完成条件，引用 [MaintainBundle](../specs/L3-RUNTIME/03-execution.md) 的齐备结论。业务审批不能替代证据或必要验收。
   > Covers L0: VISION.DEMO_DEVELOPMENT, VISION.DEMO_RESEARCH, VISION.DEMO_OFFICE, VISION.DEMO_REIMBURSEMENT, VISION.DEMO_LIFE, VISION.DEMO_SECRETARY, VISION.DEMO_PROGRAM, VISION.DEMO_EXPERIMENT, VISION.DEMO_OPERATIONS, VISION.DEMO_DISCLOSURE
   > Responsibility: 各场景成果放行
-  > Verification: 关键预算归属需认知判断时，仅有财务建议和交单批准仍不能提交。文件清单采用完整校验时，旧版或漏项的检查凭据不能放行。低风险、易纠正的内部比选稿可由秘书自检、Ego 复核，不能凭此直接预订。
+  > Verification: 关键预算归属需认知判断时，仅有财务建议和交单批准仍不能提交。文件清单采用完整校验时，旧版或漏项的检查凭据不能放行。低风险、易纠正的内部比选稿可由秘书自检、Ego 复核，不能凭此直接预订。无阶段的项目仍缺必需的实测记录时，报告已通过验收也不能按完成归档。单纯读取目录快照无需另验回执，交付盘点清单仍须验收。
 
 - **RECEIPT**: Ego MUST 核对实际发起者、受派者、原任务、交付版本和授权范围，选择与审批分别记录。私人答复只沿原任务交付获准的用户。
   > Covers L0: VISION.DEMO_HANDOFF, VISION.DEMO_PRIVATE
@@ -62,10 +62,10 @@ version: 1.11.0
   > Responsibility: 文书办理与专业执行分工
   > Verification: 论文匿名材料可由秘书准备，论证由获准的专业执行者完成。若论证必须使用限本地的原件，Ego 选择获准的本地专业执行者，缺少合格人选时报告缺口，不把专业写作改派给秘书。
 
-- **PREFERENCES**: 机要秘书 MUST 只维护日常办理特有的做法，包括提醒、比选呈现、文件整理和隐私处理，仅依据 Ego 的反馈提出修订，经 User 逐条批准后生效。Ego 和其他 Bot MUST 引用相应规则，不得在另一档案重复维护。秘书不能把个人事实、外部制度、披露权限或专业领域规则固化为自己的偏好。
+- **PREFERENCES**: 机要秘书 MUST 只维护日常办理特有的做法，包括提醒、比选呈现、文件整理和隐私处理，仅依据 Ego 的反馈提出修订，经 User 逐条批准后生效。Ego 和其他 Bot MUST 引用相应规则，不得在另一档案重复维护。秘书不能把个人事实、外部制度、披露权限或专业领域规则固化为自己的偏好。当次办理涉及相互冲突的排序或版式要求时，秘书 MUST 按 Root PRECEDENCE 提交适用范围、冲突项与选择依据。
   > Covers L0: VISION.DEMO_SECRETARY
   > Responsibility: 事务性偏好的唯一维护
-  > Verification: 文件命名、表单版式和代称使用方法可由秘书提议。用户批准一种代称规则后，多个适用场景引用同一有效版本，原文接收权限保持不变。调整任职信息只更新 Ego 维护的事实。
+  > Verification: 文件命名、表单版式和代称使用方法可由秘书提议。用户批准一种代称规则后，多个适用场景引用同一有效版本，原文接收权限保持不变。调整任职信息只更新 Ego 维护的事实。本次约定按行程排序时，不得沿用与之冲突的按金额排序偏好。原偏好在其他适用事务中仍有效。
 
 - **MAIL**: 机要秘书 MUST 仅按已核实的本人委托只读查询指定邮件与附件，区分列出、取得、读取与核实。逐项列出来源和未查明部分。
   > Covers L0: VISION.DEMO_PRIVATE
@@ -255,17 +255,17 @@ version: 1.11.0
   > Responsibility: 合规和全局查重
   > Verification: 同一发票的截图与 PDF 指向同一票据，重复采集不触发重报阻塞。两个申请不能同时占用同一票据。一处核销后，其他事务立即可见且不能再次核销。错过月结但允许下月办理时重新安排，无需人工解阻。
 
-- **MATERIALS**: Ego MUST 按差旅、会议、采购或测试等事由自动维护证据包，以引用挂载材料，主动提示缺件，按月度、年度关账时间和剩余办理耗时确定 WatchTiming 预警条件。
+- **MATERIALS**: Ego MUST 按差旅、会议、采购或测试等事由自动维护交单证据包，以实体引用挂载材料，标明独立证明要求，主动提示缺件，按月度、年度关账时间和剩余办理耗时确定 WatchTiming 预警条件。
   > Covers L0: VISION.DEMO_REIMBURSEMENT
   > Responsibility: 材料与期限
-  > Verification: 缺少一项必需附件时显示缺口，补件后复核，已有材料不重复收集。
+  > Verification: 缺少一项必需附件时显示缺口，补件后复核，已有材料不重复收集。同一发票的扫描件和原始 PDF 不能充当两份独立凭证。获批后必需附件失效时，线上提交和线下交单安排均须暂停。
 
 - **BUDGET**: Ego MUST 安排受派者依据全局原则、适用的报销口径和项目额度提出课题与预算科目归属建议，标明依据和冲突。由获授权的财务专业 Bot 或 Worker 判断，不能仅为整理票据另设承担相同职责的 Bot。Ego MUST 分别核对票据占用和项目经费占用，不得用建议、交单或归档推定经费变化。
   > Covers L0: VISION.DEMO_REIMBURSEMENT
   > Responsibility: 科目建议
   > Verification: 额度不足或无法确认归属时提示待决，不代替审批或扣减额度。
 
-- **SUBMIT**: Ego MUST 在证据包和合规检查通过后，取得 User 对本次交单的批准。机要秘书 MUST 跟进交单、财务审核和退回补件。同一业务交单效果跨渠道查重，按轮次关联材料、批准、票据占用和实际凭据。补件后重新核验并取得新一轮交单批准。
+- **SUBMIT**: Ego MUST 在交单证据包齐备且合规检查通过后，取得 User 对本次交单的批准。机要秘书 MUST 跟进交单、财务审核和退回补件。同一业务交单效果跨渠道查重，按轮次关联材料、批准、票据占用和实际凭据。补件后重新核验并取得新一轮交单批准。
   > Covers L0: VISION.DEMO_REIMBURSEMENT, VISION.DEMO_RESERVED
   > Responsibility: 交单与退补
   > Verification: 同一轮请求重复到达不重复交单。线上提交结果未知时不能改线下重交或释放占用。预留前被拦截不新增占用。确认未发起且原路径已关闭时仅释放本次新增预留，保留原申请已有占用。退回补件时保留原申请关联，新一轮获批后可再次交单，其他申请不得抢占票据。

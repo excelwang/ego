@@ -1,5 +1,5 @@
 ---
-version: 1.8.0
+version: 1.9.0
 ---
 
 # L3 · 产品研发与运行维护
@@ -22,8 +22,8 @@ Implements: [Role: ROLES.Demo.Ego]
    - **正式项目**。分阶段委派规格整理、实现与交付，按第 2–6 步办理。
 2. 两类实现均须明确接口输入输出、字段约束、异常行为、用例和断言，列明适用的性能、并发和安全指标、验证条件及判据。判据未定的部分不进入实现。将架构路线、接口契约、规格和核心验收测试交 User 确认，按 ProtectAsset 冻结。
 3. 确认基准且适用的阶段交接通过后，委派编码 Worker 按冻结版本实现与自测。User 可接管发起修订，执行者遇到矛盾须暂停并提交 RequestChange。涉及产品意图或条款冲突时，Ego 先另派独立 Worker 按 ReviewSpecification 出具意见，不能把工程材料转作审查依据。架构、规格或核心验收约定的变更均由 User 批准。变更生效后按 AssessImpact 追查受影响的实现、测试、部署计划及引用指标的报告，重验前不沿用旧放行结论。
-4. 交付实现一律另派独立 Worker 执行 ReviewImplementation。Ego 安排获准的本地执行者按 RedactMaterials 清除编码者身份、调试过程、主观辩护和可反查引用，核对证据与候选版本的对应关系。按 ProjectView 隔离执行者档案。正式验收不通过时按 [RetryLimit](../../specs/L3-RUNTIME/04-assurance.md) 处理。修正或复验中断时，Ego 按 RecoverAffair 核对原请求、最后可用版本、已完成的修改和剩余检查。能接续时按 RunAssignment 续办原次，接替编码者仍不得验收本次成果。进度未明时保持待核，确认必须重新开始时提交依据，由 RetryLimit 结算。通过后锁定验收版本，跨阶段按 Handoff 交接。
-5. 需要合并时，将项目、合并目标、候选版本及验收结论交 User 单独决定。目标或候选版本变化后重核受影响的验收项，并重新请批。批准与实际动作匹配时才可通过 ExecuteAction 合并。核对目标中的实际版本，结果不明时先查证，不重复合并或宣告完成。
+4. 交付实现一律另派独立 Worker 执行 ReviewImplementation。Ego 安排获准的本地执行者按 RedactMaterials 清除编码者身份、调试过程、主观辩护和可反查引用，核对证据与候选版本的对应关系。按 ProjectView 隔离执行者档案。正式验收不通过时按 [RetryLimit](../../specs/L3-RUNTIME/04-assurance.md) 处理。中断时按 RecoverAffair 核对原请求、最后可用版本、已完成修改和剩余检查，按 RetryLimit 结算或经 RunAssignment 接续。接替编码者仍不得验收本次成果。通过后锁定验收版本，跨阶段按 Handoff 交接。
+5. 需要合并时，将项目、合并目标、候选版本及验收结论交 User 单独决定。按 MaintainBundle 关联本次合并所需的冻结基准、测试凭据与独立验收结论，小型实现可在原任务说明中引用。目标或候选版本变化后重核受影响的验收项，并重新请批。批准与实际动作匹配时才可通过 ExecuteAction 合并。核对目标中的实际版本，结果不明时先查证，不重复合并或宣告完成。
 6. 按委托核对交付版本、合并结果或 VerifyOperation 要求的实际运行效果，按 CloseAffair 核实目标与退出依据。
 
 ## [workflow] CodeAgainstBaseline · 受约束的实现与自测
@@ -106,7 +106,7 @@ Implements: [Role: ROLES.Demo.Ego]
 
 1. 先核对 DiagnoseService 的依据或计划变更目标。明确受影响依赖、资源竞争、检查条件、回退触发条件、可用版本和不可恢复部分。修复涉及开发时沿用 DevelopProject 的适用门禁。分别核对合并、部署及回退授权。
 2. 按 ReviewScope 安排独立检查，经 ExecuteAction 执行获准变更。失败或状态未知时按 RecoverAffair 核实。满足回退条件且具备许可才可回退，随后核实实际版本和剩余影响。
-3. 分别提交实现、自测、独立验收、部署和实际运行的证据。在目标环境复验原问题及关联路径，按约定观察期跟踪。仅发布成功或临时缓解时列出剩余工作。达到约定目标才按 CloseAffair 办结。另有持续运行监测委托时按 ObserveSignal 跟踪，单次故障修复不取消后续监测。
+3. 按 MaintainBundle 分列实现、自测、独立验收、部署和实际运行证据。部署回执仅证明部署结果。以恢复为目标时，在目标环境复验原问题及关联路径，按约定观察期跟踪。仅发布成功或临时缓解时列出剩余工作。达到约定目标才按 CloseAffair 办结。另有持续运行监测委托时按 ObserveSignal 跟踪，单次故障修复不取消后续监测。
 
 ## [workflow] VerifyCapability · 团队能力维护
 

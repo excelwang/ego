@@ -1,10 +1,10 @@
 ---
-version: 1.15.0
+version: 1.16.0
 ---
 
 # L3 · 信号与事务生命周期
 
-本组规格承接 L0 v1.15.0、L1 v1.17.0 和 L2 v1.15.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.15.0、L1 v1.18.0 和 L2 v1.16.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
@@ -45,6 +45,17 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 2. State 仅在处置决定或后续待办已持久保存后推进对应事件的处理进度。中断后按原引用查找已有处置，复用派工和动作记录。等待新证据时登记再次触发条件，避免反复唤醒。
 3. 启动时先恢复监听，按 ObserveSignal 补查缺口与过期未办事项。对照宿主核实存续实例，隔离身份或状态不明的执行。扫描未处理事件、未判读接管输入、未启动委派、中断工单（含维护工单）、待决事项和未结动作，按原引用合并并发到达的通知。
 4. 已核实且仍有效的未启动委派可继续启动。中断或效果不明的工作交 Ego 按 RecoverAffair 核实后决定接续。无法唤醒时保留待办，按 WatchTiming 告警。
+
+**组件失效时的边界**
+
+| 不可用的能力 | 故障期间 | 恢复后 |
+|---|---|---|
+| Ego 判断 | Daemon 按 WatchTiming 监听和基础告警，仅继续 RecoverAffair 允许的工作 | Ego 核对积压输入和未结效果 |
+| State 读写或核验 | 暂停依赖该能力的派工、提交和发起。仅在授权、隔离与留证仍可核实时继续观察或本地告警，不凭缓存许可外发，不推进未持久化的处理进度 | 从最后核实处补查、去重并核对未决占用 |
+| Daemon 或宿主 | 不能证实连续监听的时段按缺口处理，告警以实际可用的获准渠道为限 | 按本节重启步骤对账 |
+| Tool 或交付渠道 | 停止受影响的调用，发起不明时保留占用 | 按 RecoverAffair 核实，禁止盲目重发 |
+
+多项故障同时受所有限制。无法实时留证的时段在恢复后标明未知，补报不计入实时覆盖。
 
 ## [decision] WatchTiming · 监听时效判断
 
@@ -157,13 +168,13 @@ Ego 核实 User_Takeover 中的现实反馈或外部原生权威凭据，逐项�
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.EXIT_CRITERIA
+> Covers L1: CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.CONTINUITY.BUNDLE
 
 **Rationale**: 工单完成或动作成功只说明局部工作有了结果。
 
 **Steps**
 
-1. 按当前有效的整体完成标准逐项核对产物、验收结论、未决变更和必要的现实结果。State 按 ReviewGate 核对所依赖成果的放行依据，无阶段事务同样适用。若采用阶段，只有已过门禁的里程碑可作为完成依据。
+1. 按当前有效的整体完成标准逐项核对产物、验收结论、未决变更和必要的现实结果。State 在完成归档时按 MaintainBundle 重核适用证据包，按 ReviewGate 重核所依赖成果。无阶段事务同样适用。若采用阶段，只有已过门禁的里程碑可作为完成依据。
 2. 缺少证据时说明缺口，继续办理或依 Transition 等待。提交动作的回执不能代替其后应发生的现实结果。
 3. 全部满足时由 Ego 给出完成结论，State 经 Transition 保留依据并只读归档。终止与放弃按 Transition 分别归档。归档本身不触发偏好写入。伴随的 User 接管输入交 AttributeInput，Ego 对具名 Bot 的验收反馈交 DomainReflection，二者分别保留来源。
 

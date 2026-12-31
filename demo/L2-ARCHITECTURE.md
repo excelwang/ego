@@ -1,5 +1,5 @@
 ---
-version: 1.11.0
+version: 1.12.0
 ---
 
 # L2 · 业务场景分工
@@ -57,6 +57,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 |---|---|---|
 | 业务目标、现实结果、期限、投入及退出依据 | Triage、CloseAffair、Transition | 事务引用、依赖、归档结果及未结义务 |
 | 工作范围、职责、轮次及共用的决定对象 | RunAssignment、DecideAuthority | 可复用的进度、交付与决定引用 |
+| 改期、付款或交单的业务对象、期次、预期结果与线下凭据 | DecideAuthority、ExecuteAction | 经核对的效果引用、已有结果或须重判的归属 |
 | 持续委托、例外、期次、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
 | 时间、额度、承诺及使用量 | AllocateResource、Prioritize | 余量、冲突与调整依据 |
 | 事实、成果版本和实际引用 | AssessImpact | 受影响范围、复验与纠正依据 |
@@ -64,13 +65,15 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 各来源、汇总用途与实际接收者 | ProjectView | 按组合结果核准的视角或拒绝原因 |
 | 里程碑、待决项、阻塞原因、现实凭据 | Transition | 事务主状态及未决条件 |
 | 操作后果、业务限制、所需批准 | DecideAuthority、ActionGrant、ExecuteAction | 有效授权结论与动作记录 |
-| 成果用途、风险、版本与逐项标准 | ReviewScope、ReviewGate | Ego 选择的验收方式与 State 核定的放行依据。确定性检查取 Tool 凭据，独立验收取 VerifyResult 结论 |
+| 事由、适用材料、独立证明要求与依赖环节 | MaintainBundle | 当前齐备结论、缺口和补件责任 |
+| 待交付成果的用途、风险、版本与标准 | ReviewScope、ReviewGate | 成果放行依据。动作回执和现实结果分别按 ExecuteAction、CloseAffair 核实 |
 | 中断的修正、候选版本与未验证项 | RecoverAffair、RetryLimit、RunAssignment | 原次接续或结算依据、剩余限制 |
 | 关联事项、介入请求、实际提醒与可比依据 | UserEffort | State 核算用时、介入及打扰，Ego 解释差异 |
-| 业务期限、办理耗时、来源与通知能力 | WatchTiming | 提醒时点、告警覆盖、延误与补救依据 |
+| 业务期限、办理耗时、来源与通知能力 | WatchTiming、WakeAgents、RecoverAffair | 预警覆盖、漏报区间、待核效果与补救依据 |
 | 岗位职责、能力及环境 | PromoteRole、AssignWork、RecoverAffair | 有效职责、可用范围及恢复依据 |
 | 领域做法与 Ego 反馈 | DomainReflection、ReviewOwnership、PreferenceWrite | 唯一归属及获批版本 |
-| 核实的票据身份、交单效果、付款明细分配与核销依据 | SharedRecord、AllocateResource、ExecuteAction、RecoverAffair | 统一实体、动作引用与核实结果 |
+| 当次约定与领域偏好的适用范围、冲突及选择理由 | ResolveRules | 本次可采用的做法或退回原因，原档案不变 |
+| 核实的票据身份、报销资格占用、付款明细分配与核销依据 | SharedRecord、AllocateResource、ExecuteAction、RecoverAffair | 统一实体、动作引用与核实结果 |
 
 已获批的写作 Bot 维护论述和表达偏好，秘书维护机械排版、附件顺序及获准范围内的脱敏方法。期刊要求引用原文，披露权限只取 User 授权。Ego 统一审查归属，各岗位只维护本职做法。
 
@@ -113,11 +116,11 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | CONTRACTS.RESEARCH | REVIEW_TRACK | Ego、Worker | TrackReview |
 | CONTRACTS.RESEARCH | INVENTION | Ego | PrepareInvention |
 | CONTRACTS.PROGRAM | APPLICATION, MILESTONE, OUTPUT | Ego | ApplyProgram、TrackMilestone、ReportOutputs |
-| CONTRACTS.CROSS_SCENE | SCOPE, CONDITIONS | Ego | OfficeCycle、ClaimMaterials、ClaimSettlement |
-| CONTRACTS.CROSS_SCENE | REVIEW | Ego | DevelopProject、ResearchCycle、LifeCycle、SurveyFiles |
+| CONTRACTS.CROSS_SCENE | SCOPE, CONDITIONS | Ego | OfficeCycle、LifeCycle、InvoiceIdentity、ClaimMaterials、ClaimSettlement |
+| CONTRACTS.CROSS_SCENE | REVIEW | Ego | DevelopProject、ResearchCycle、LifeCycle、SurveyFiles、ClaimSettlement、TrackMilestone |
 | CONTRACTS.SECRETARY | IDENTITY | Ego、User | AssignSecretary |
 | CONTRACTS.SECRETARY | REMIT | Ego、Bot（机要秘书） | HandleConfidentialAdmin |
-| CONTRACTS.SECRETARY | PREFERENCES | Ego、Bot | HandleConfidentialAdmin、ResearchCycle |
+| CONTRACTS.SECRETARY | PREFERENCES | Ego、Bot | HandleConfidentialAdmin、PrepareClaimForm、ResearchCycle |
 | CONTRACTS.DEVELOPMENT | BASELINE, DECISIONS, MERGE | Ego | DevelopProject |
 | CONTRACTS.DEVELOPMENT | IMPLEMENT, INDEPENDENCE | Worker | CodeAgainstBaseline、ReviewImplementation |
 | CONTRACTS.DEVELOPMENT | PORTFOLIO | User | InspectProjects |

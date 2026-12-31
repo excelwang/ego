@@ -1,14 +1,14 @@
 ---
-version: 1.15.0
+version: 1.16.0
 ---
 
 # L2 · Ego 逻辑架构
 
-依据为 L0 v1.15.0 与 L1 v1.17.0。下文规定决策、执行、维护和核验分别由谁承担。末尾的责任索引逐项对应 L1。
+依据为 L0 v1.15.0 与 L1 v1.18.0。下文规定决策、执行、维护和核验分别由谁承担。末尾的责任索引逐项对应 L1。
 
 User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执行。系统可以在没有预设具名 Bot 的情况下独立运行。Daemon 持续监听，State 管理共享记录和访问边界，Tool 执行获准的原子动作。Ego 使用本地模型。角色身份、资料权限和长期偏好维护权分别确定，共用模型不会合并这些权利。
 
-**判断与保障。** 按 VISION.SIMPLICITY 审查职责。Ego 判断归属、风险和冲突，Bot 与 Worker 作获派的专业判断。方法论规定且判据明确的跨场景规则由系统统一执行，包括依据角色判断触发的强制步骤。场景流程和 Skill 补充专业标准与做法。L3 的 Implements 标明主责方，各组件仍须在自己的入口核验约束。优先复用已有接口，独立的治理规则保留各自的判据与记录。
+**判断与保障。** 按 VISION.SIMPLICITY 审查职责。Ego 判断归属、风险和冲突，Bot 与 Worker 作获派的专业判断。方法论规定且判据明确的跨场景规则由系统统一执行，包括依据角色判断触发的强制步骤。场景流程和 Skill 补充专业标准与做法。L3 的 Implements 标明主责方，各组件仍须在自己的入口核验约束。同一规则只在主责流程定义，各入口引用并在使用时重核。独立的治理规则保留各自的判据与记录。
 
 ## ROLES
 
@@ -86,7 +86,7 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 #### State
 
-**Component**: 分别保存事实、事务、授权和偏好记录，按身份和用途提供只读资料，强制执行唯一写入权、冻结保护和交接限制。统一核验事务转换、执行绑定、资源与重试上限、审批及最低验收要求。按 Ego 确认的工作和决定查重，统一核算用户投入。
+**Component**: 分别保存事实、事务、授权和偏好记录，按身份和用途提供只读资料，强制执行唯一写入权、冻结保护和交接限制。统一核验事务转换、执行绑定、资源与重试上限、审批及最低验收要求。按 Ego 的归属判断核验目标、工作和业务效果的候选集合并查重，复用有效决定，统一核算用户投入。
 
 - **Type**: System
 - **Input**: 带来源的输入与反馈、事务决定、授权依据、事实维护者提交的核实结果、偏好提案与逐条审批、成果引用、验收证据和动作结果。
@@ -132,9 +132,10 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 | 用户接管 | User 指定范围，Ego 判读冲突 | State 与 Tool 统一裁定输入受理和动作发起的先后 |
 | 用户投入 | Ego 判断重复原因、基准可比性及质量变化 | State 按 UserEffort 计次、合并时段并计算用时及差值 |
 | 资料交付 | Ego 判断组合披露风险，本地 Bot 或 Worker 核验机要成果 | State 按 ProjectView 隔离版本及引用，Tool 核验外发范围 |
-| 成果放行 | Ego 判断风险、用途和检查覆盖，独立 Worker 作专业验收 | Tool 执行获准的确定性检查，State 按 ReviewGate 核验凭据并控制交接 |
-| 失败与恢复 | Ego 核实实际效果及原工作能否接续 | State 按 RetryLimit 结算次数，按 Transition 裁定剩余限制，Tool 拦截重复动作 |
+| 成果放行 | Ego 判断证据适用性、证明力、成果用途、风险与检查覆盖，独立 Worker 作专业验收 | Tool 执行确定性检查，State 按 MaintainBundle 判定证据齐备性，按 ReviewGate 核验成果放行依据 |
+| 失败与恢复 | Ego 核实实际效果及原工作能否接续 | Daemon 补查监听缺口，State 按 RetryLimit 结算次数，按 Transition 裁定剩余限制，Tool 拦截重复动作 |
 | 维护与交替 | Ego 审查归属，User 批准职责和偏好变更，Bot 按维护资格办理 | State 分开核验业务、维护及候任资格，按 TransferPreference 切换归属 |
+| 当次规则裁决 | Ego、Bot、Worker 判断适用性和语义冲突 | State 核验效力，按 PRECEDENCE 拒绝违反优先顺序的决定 |
 
 ## L1 契约责任索引
 
@@ -165,7 +166,7 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 | CONTINUITY | REPORT, CONTEXT_FLOW, FACT_OWNER, FACT_REFERENCE | Ego、Bot、Worker | State |
 | CONTINUITY | FACTS, FACT_CONFLICT | Ego、Bot、Worker | State、Daemon |
 | CONTINUITY | JOB_EXECUTION | Ego、Bot、Worker | State、Daemon、Tool |
-| CONTINUITY | RECOVERY | Ego、Bot、Worker | State、Tool |
+| CONTINUITY | RECOVERY | Ego、Bot、Worker | State、Daemon、Tool |
 | CONTINUITY | PROMOTION | User、Ego | State |
 | CONTINUITY | RECURRING | User、Ego | State、Daemon |
 | CONTINUITY | TIMELINESS | User、Ego | State、Daemon、Tool |

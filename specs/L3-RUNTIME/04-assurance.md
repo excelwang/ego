@@ -1,5 +1,5 @@
 ---
-version: 1.13.0
+version: 1.14.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -47,6 +47,8 @@ Implements: [Role: ROLES.Action.Ego]
 > Covers L1: CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.IMPACT
 
 **Rationale**: 简化组织方式后，成果仍需满足相同的放行标准。
+
+**适用范围。** 仅执行参数已确定的动作且不产生或依赖待验收成果时，按 ExecuteAction 核验动作和回执，按 CloseAffair 核实约定结果，无需 ReviewPlan。确定性检查产生的凭据直接供 ReviewGate 核验，不递归验收。动作生成待交付成果或使用已有成果时，对相应成果执行下列规则。
 
 1. Ego 按 REVIEW_REQUIRED 说明用途、风险、价值、是否涉及重要专业判断或关键对外交付、纠正难度及检查对各项标准的覆盖情况，注明依据和不确定项。按 ReviewGate 返回的可选方式安排验收，可加严并记录原因。
 2. 独立验收按 ProjectView 派发。对匿名或对抗评审，必要证据可匿名时随成果提供。无法匿名时，仅在约定允许分项验收且不违反匿名要求时，将可分离的核验项另派给有权查看证据的独立 Worker。原评审者只能就获派范围下结论。不可分离、缺少合格人选或无法隔离时保留缺口并报告。
@@ -102,9 +104,9 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Steps**
 
-1. Ego 先按 ReviewScope 核对验收安排和放行依据，按 MaintainBundle 复核适用的证据包，再对照阶段完成标准核验产物、必需证据、确定性校验及适用的独立验收结论。任何一项未达标、缺证或未完成必要验收时均不得放行。失败时留在本阶段，记录原因和重试结果。连续失败按 RetryLimit 判断是否阻塞并上报。
+1. Ego 按 ReviewScope 确认成果验收安排，对照阶段标准核验交付结果。未通过时留在本阶段，记录原因，正式失败按 RetryLimit 处理。
 2. 通过后锁定交付版本。Ego 组织交接，包含冻结产物引用、通过凭据、成立前提及已排除做法、禁止传递的信息范围。没有已排除做法或额外禁传项时明确标明无。
-3. State 核对通过结论与交接内容。涉及机要成果时，核对 RedactMaterials 或 RestoreFields 的适用检查、交付版本及接收范围。脱敏件和还原件分别验收和授权，不得沿用另一版本的放行结论。任一类缺失、引用失效或保护未生效时不允许启动下一阶段。User 可在此核对证据或接管。
+3. State 在交接时按 MaintainBundle 重核适用证据包，按 ReviewGate 核验成果通过凭据，并核对交接内容。涉及机要成果时，核对 RedactMaterials 或 RestoreFields 的适用检查、交付版本及接收范围。脱敏件和还原件分别验收和授权，不得沿用另一版本的放行结论。任一类缺失、引用失效或保护未生效时不允许启动下一阶段。User 可在此核对证据或接管。
 4. 通过门禁后，Ego 才能将已验收里程碑与相关决定写入事务记录。交接封包是上游向下游交付成果的唯一通道。State 按 ProjectView 裁剪下游资料，执行者不得另行传递管理上下文或其片段。
 5. 下游发现上游事实冲突时先按 ReconcileFact 核实。涉及冻结内容变更时按 RequestChange 回到受影响的约定。最后阶段转入 CloseAffair。无分阶段的简单事务直接核验整体完成标准。
 

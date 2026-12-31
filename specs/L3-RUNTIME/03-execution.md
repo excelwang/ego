@@ -1,5 +1,5 @@
 ---
-version: 1.15.0
+version: 1.16.0
 ---
 
 # L3 · 委派、资料与执行
@@ -22,7 +22,7 @@ Implements: [Role: ROLES.Action.Ego]
 | 其余一次性且无需拆分的认知任务 | 默认一个 Worker |
 | 目标、独立判断或权限边界无法兼顾 | 按冲突拆分职责。执行者不得兼任同一成果的独立验收者 |
 
-- 按 ReviewScope 确定验收安排，再按风险、复杂程度和验收需要选择组织方式。能在授权内检查的事项由 Ego 安排完成，无需 User 重复确认。
+- 按 ReviewScope 区分动作核验与成果验收，再按风险、复杂程度和验收需要选择组织方式。能在授权内检查的事项由 Ego 安排完成，无需 User 重复确认。
 - 复杂事务按信号、事务、阶段门禁、工单和动作组织。独立验收另行委派，不要求每阶段都有外部动作。
 - 长期清单由 Ego 按约定跟踪各项进展。依赖多项证据时按 MaintainBundle 维护证据包，等待约定所需的现实结果时按 Transition 登记等待条件。两项条件分别判断。Daemon 监听变化，Ego 可直接调度获准的 Tool 采集核验。只有需要认知判断时才唤起工单。
 - 简单事务可直接派发一个执行工单或调用一次 Tool。需要独立验收时另派评审工单。不存在的阶段不生成占位记录，工单直接关联事务。
@@ -184,15 +184,16 @@ Implements: [Role: ROLES.Action.Ego]
 ## [workflow] MaintainBundle · 证据归集与核验
 
 Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.CONTINUITY.IMPACT
+> Covers L1: CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ASSURANCE.SIMPLICITY
 
 **Rationale**: 证据包可随事务进展逐步补齐，交接封包只传递已验收的成果。
 
 **Steps**
 
-1. 依据事务或阶段的有效约定建立清单。列明每项要求、是否必需、适用条件、核验标准、期限和负责补齐证据的角色。变更必需条件须经 RequestChange。
-2. 通过 SharedRecord 取得获准引用的证据，逐项记录缺失、待核、有效、无效或待补充的状态和依据。要求独立证据的各项不能重复使用同一实体。
+1. Ego 按事务或阶段的有效约定建立清单，标明适用条件、必需项、独立证据要求、核验标准、期限、补齐责任方及依赖该包的动作、交接或完成条件。变更已确认要求须经 RequestChange。
+2. Ego 经 SharedRecord 关联证据实体及版本，判断各项适用性、证明力和阻断性冲突，记录缺失、待核、有效、无效或待补充及依据。
 3. 证据缺失、未被采纳或失效时，逐项说明原因和补充途径。能自动补齐的在授权内处理，需本人决定或现实结果的交 Transition 处理。普通进展按约定汇总，期限风险按 DecideAuthority 上报。
-4. 仅当所有适用必需项均有效且不存在阻断性冲突时标记齐备。此结论不等于验收通过、动作获批或事务办结。
-5. 证据版本或有效性变化时使相关齐备结论失效，标出受影响的验收与待执行动作，重新核验。冻结的历史版本保留，改变已锁定成果须经 RequestChange。依赖该证据或齐备结论的其他工作交 AssessImpact。
+4. State 按当前清单和逐项结论计算齐备性。适用性未明、任一适用必需项缺少有效依据、要求独立的证据复用同一实体或存在未消除的阻断性冲突时，均不齐备。State 在依赖该包的业务动作发起、交接或完成归档时重核，缺包、过期或不齐备即拒绝。补证、纠偏和无关工作仍按各自权限办理。齐备不代替验收、授权或完成判断。
+5. 清单、适用性或证据变化时，State 同步使相关齐备结论失效，按 AssessImpact 处理依赖。复核后重算，冻结历史按 ProtectAsset 保留。
