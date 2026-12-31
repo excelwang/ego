@@ -1,5 +1,5 @@
 ---
-version: 1.16.0
+version: 1.17.0
 ---
 
 # L2 · 业务场景分工
@@ -22,9 +22,9 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 **Role**: 统筹各场景的质量目标、可自动办理的事项和保留决策。
 
-- **Observes**: 按通用常设授权在本地读取和分析个人资料，接收已授权的来源变化、工单结果、独立核查意见与现实凭据。
+- **Observes**: 无需已有事务即可按 Root 常设授权在本地读取和分析个人资料，接收已授权的来源变化、工单结果、独立核查意见与现实凭据。
 - **Decides**: 按预期收益、风险和已确认标准决定投入、分工、验收安排和退出。研发通常按长期价值投入，日常事项以低成本达标为主，情况变化时重估。
-- **Acts**: 统筹委派、审批、持续跟进与汇报，按接管输入归因。向 Root 提交跨场景约束的适用依据和各次尝试的结果，分别核对整体目标。获准的确定性动作可直接调度。
+- **Acts**: 统筹委派、审批、持续跟进与汇报，按接管输入归因。向 Root 提交跨场景约束的适用依据和各次尝试的结果，分别核对整体目标。按 Root AssignWork 逐步区分直调 Tool、秘书文书工作和专业判断。常设读取权不能用于写入、委派或外发。
 
 #### Bot
 
@@ -32,7 +32,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 - **Observes**: 读取当前工作获准的依据和自己的领域档案。
 - **Decides**: 写作 Bot 根据获准的写作档案组织表达。财务专业 Bot 受派时结合适用制度提出科目建议，项目额度和实际到账以原生记录为准。
-- **Acts**: 交付专业成果与依据，按 Root 维护获批领域偏好，不自批或代作保留决定。
+- **Acts**: 交付专业成果与依据，按 Root 维护获批领域偏好，不自批或代作保留决定。登记为项目指标维护者时，可凭事实依据独立受派，维护资格与领域档案写权分开核验。
 
 **跨场景预设 · 机要秘书（Secretary）。** 共用一名获批的本地 Bot 和一份可审阅的日常办理档案。按目标、期限和完成标准组织工作，不按工作或生活拆分岗位、队列或档案。按任务启动，共用模型不合并权限。
 
@@ -62,7 +62,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 票据来源、账期、只读查询范围与触发条件 | ObserveSignal、ActionGrant、ExecuteAction | 获准的观察结果或缺口，独立于关账告警和交单批准 |
 | 关账预警点、获准渠道和故障区间 | WatchTiming、Takeover、ExecuteAction | 同一告警的渠道切换依据、发出凭据或缺口 |
 | 时间、额度、承诺及使用量 | AllocateResource、Prioritize | 余量、冲突与调整依据 |
-| 事实来源、维护资格、未决差异、成果版本与下游引用 | ReconcileFact、AssessImpact | 唯一维护者、受影响版本、复验与纠正依据 |
+| 事实来源、维护资格、归属版本、未决差异、成果版本与下游引用（指标含观测依据及统计窗口） | ReconcileFact、RunAssignment、AssessImpact | 唯一维护者、独立维护依据、受影响版本、复验与纠正依据 |
 | 原委托、实际交付、问题及回执 | HandleReport、SharedRecord | 原单关联、答复与验收依据 |
 | 归档事务的排队工单、运行实例、占用与在途效果 | Transition、RunAssignment、AllocateResource、RecoverAffair | 失效的业务委派、实际停止与核销凭据、仍须核实的影响 |
 | 来源、汇总用途、实际接收者、评审职责及接管范围 | Takeover、ProjectView | 经组合披露与最低隔离核验的视角 |
@@ -70,11 +70,11 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 业务对象、资料版本、渠道、用途、候选限制的适用依据与补充要求 | DecideAuthority、ActionGrant、ExecuteAction | 统一授权结论、许可及发起凭据 |
 | 事由、适用材料、独立证明要求与依赖环节 | MaintainBundle | 当前齐备结论、缺口和补件责任 |
 | 成果用途、版本、风险、标准、验收目标与轮次、待核项及补证版本 | ReviewScope、RunAssignment、ReviewGate、RetryLimit | 同轮补核、State 汇总裁定的正式结论、放行依据及授权周期内的额度余额 |
-| 原稿或候选实现、匿名副本、标准版本及逐项保真依据 | RedactMaterials、ProjectView、ReviewGate | 评审者可见材料与原件可采信的检查项 |
+| 原件、匿名或还原版本、实际动作或工单、字段差异与逐项保真依据 | CheckLocalExecution、RedactMaterials、RestoreFields、ProjectView、ReviewGate | 获准接收范围、评审者可见材料与原件可采信的检查项 |
 | 修正进度、重试授权效力、候选版本与未验证项、纠偏与新增授权依据 | RecoverAffair、RetryLimit、Transition、RunAssignment | 原次接续、结算或解除失败阻塞的依据及剩余限制 |
 | 关联事项、请求、接管输入、原决定、提醒与可比依据 | UserEffort | State 分列用时、请求、主动接管、重复纠正及打扰，Ego 解释差异 |
 | 业务期限、办理耗时、来源、通知渠道与接管范围 | WatchTiming、Takeover、WakeAgents、RecoverAffair | 可用渠道、漏报区间、待核效果与补救依据 |
-| 岗位职责、能力、环境、交替及迁移依据 | PromoteRole、TransferPreference、AssignWork、RecoverAffair | 有效身份、维护权、可用范围及接续依据 |
+| 岗位职责、重叠范围、能力、环境、交替及迁移依据 | PromoteRole、RecordContracts、TransferPreference、AssignWork、RecoverAffair | 唯一现任、维护权、可用范围及接续依据 |
 | 领域做法、Ego 反馈及独立维护提案 | DomainReflection、ReviewOwnership、PreferenceWrite、RecoverAffair | 唯一归属、获批版本及无事务维护的恢复依据 |
 | 当次约定与领域偏好的适用范围、冲突及选择理由 | ResolveRules | 本次可采用的做法或退回原因，原档案不变 |
 | 核实的票据身份、报销资格占用、付款明细分配与核销依据 | SharedRecord、AllocateResource、ExecuteAction、RecoverAffair | 统一实体、动作引用与核实结果 |
@@ -97,9 +97,9 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 **混合事项。** 秘书承办行政部分，Ego 分派专业判断与必要的独立验收。工单之间仅共享获准的时间、资源约束和结论。暂时缺位时保留依赖工作，永久交替按 AssignSecretary 接续。私人协作限获准的最小脱敏片段。
 
-**专业职责。** 规格审查者独立于实现者和申请人，只看同版条款及调整意向。Ego 核实论文双向隔离依据，秘书清理文档，涉及专业内容的匿名判断另派获准的本地专业执行者。
+**专业职责。** 规格审查者独立于实现者和申请人，只看同版条款及调整意向。Ego 核实论文双向隔离依据。确定的字段处理可直调本地 Tool，需文书判断时由秘书办理，涉及专业内容的匿名判断另派获准的本地专业执行者。
 
-**科研成果。** 同一成果跨论文、技术材料与项目共用实体引用。Ego 核实贡献与统计口径，按目标分别核对验收和发布许可。论文通过评审不代表项目通过验收。
+**科研成果。** 同一成果跨论文、技术材料与项目共用实体引用。归档不转移指标维护权，编制材料或提交证据不授予写权。Ego 核实贡献与统计口径，按目标分别核对验收和发布许可。论文通过评审不代表项目通过验收。
 
 **报销。** 秘书引用适用时点的任职记录，财务专业执行者判断制度与科目。Ego 核实票据身份、交单效果、到账分配与逐张核销。财务 Bot 只维护财务判断的做法，制度、额度与到账引用原生依据。
 
@@ -111,7 +111,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | CONTRACTS.CROSS_SCENE | REPORT | Ego、Bot、Worker | ReportProgress |
 | CONTRACTS.CROSS_SCENE | PERIODS | Ego、User | ResearchCycle、LifeCycle |
 | CONTRACTS.CROSS_SCENE | CAPACITY | Ego | OfficeCycle、TrackMilestone |
-| CONTRACTS.CROSS_SCENE | IMPACT | Ego | ReportOutputs |
+| CONTRACTS.CROSS_SCENE | IMPACT | Ego、Bot（登记维护者） | ReportOutputs |
 | CONTRACTS.SECRETARY | MAIL, CATALOG, PRIVATE_EDIT | Bot（机要秘书）、User | ReadMail、SurveyFiles、RevisePrivate |
 | CONTRACTS.DEVELOPMENT | SPEC_REVIEW | Worker | ReviewSpecification |
 | CONTRACTS.DEVELOPMENT | DIAGNOSIS | Bot、Worker | DiagnoseService |
