@@ -1,5 +1,5 @@
 ---
-version: 1.9.0
+version: 1.11.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -44,15 +44,31 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.IMPACT
+> Covers L1: CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.IMPACT
 
 **Rationale**: 简化组织方式后，成果仍需满足相同的放行标准。
 
-1. Ego 按验收目标逐项记录已确认约定是否要求独立验收、成果是否涉及重大风险、关键标准是否需要认知判断。任一成立或不能排除时安排独立验收。操作可撤回不排除重大风险，格式校验不能代替对专业结论的判断。
-2. 仅当三项均明确不成立且确定性检查逐项覆盖全部标准时，Ego 可记录覆盖关系和免除理由。其余情形按 ProjectView 另派合格的独立 Worker 执行 VerifyResult。缺少合格评审者时停止依赖该成果的放行，报告缺口。
-3. State 在依赖成果的业务动作发起、阶段交接和整体办结前核对验收安排、当前成果和标准版本、有效证据及必要的独立通过结论。免除独立验收仍须全部确定性检查通过。缺项、失败或版本不符不得放行。风险、约定或成果变化时 Ego 重判适用性，复核受影响证据。无阶段事务和长期清单同样适用，验收失败均按 RetryLimit 处理。
+1. Ego 按 REVIEW_REQUIRED 说明用途、风险、价值、是否涉及重要专业判断或关键对外交付、纠正难度及检查对各项标准的覆盖情况，注明依据和不确定项。按 ReviewGate 返回的可选方式安排验收，可加严并记录原因。
+2. 独立验收按 ProjectView 派发。对匿名或对抗评审，必要证据可匿名时随成果提供。无法匿名时，仅在约定允许分项验收且不违反匿名要求时，将可分离的核验项另派给有权查看证据的独立 Worker。原评审者只能就获派范围下结论。不可分离、缺少合格人选或无法隔离时保留缺口并报告。
+3. Ego 按同一成果和标准版本核齐各项结果。State 在依赖成果的业务动作、交接和办结前，核对适用用途、版本和各项凭据，按所选方式要求完整校验结果、自检与 Ego 复核记录或独立通过结论。缺项、冲突或失败不放行。正式验收失败交 RetryLimit。
+4. 无阶段事务和长期清单同样适用。用途、风险、约定或成果变化时，Ego 先重判并按 AssessImpact 复核受影响部分。例如内部草稿改作关键对外交付，必须先取得独立通过结论和相应交付授权。
 
-依据版本变化时重新核对 AssessImpact 的结论，受影响部分未经复核不得沿用旧放行依据。
+## [algorithm] ReviewGate · 最低验收要求
+
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.CONTINUITY.FITNESS
+
+**Rationale**: 同一成果在派工、交付、交接及办结时适用一致的验收要求。
+
+```text
+reviewGate(已确认约定, 成果与标准版本, 用途, Ego 判断及依据, 拟选方式, 可选验收凭据)
+  → 可选方式 | 放行 | 拒绝(原因与缺项)
+```
+
+1. 独立验收始终可选。约定要求独立验收、重大风险、高价值、重要专业判断或关键对外交付任一成立，或必要判断不明时，只允许独立验收。
+2. 其余情形下，确定性检查覆盖全部标准时可选完整校验。仅供内部使用、风险低且易纠正时可选执行者自检加 Ego 复核。拟选方式须同时满足已确认约定和已登记的加严要求。
+3. 安排时返回可选方式并拒绝不合规选择。放行时重算要求，核对有效版本、用途及 ReviewScope 所列逐项通过凭据。独立验收还须核对实际评审身份、资格、与执行者的独立性及 ProjectView 隔离记录。依据缺失、冲突或过期时拒绝放行。专业结论由 VerifyResult 给出。
 
 ## [decision] VerifyResult · 独立验收判断
 
@@ -62,7 +78,7 @@ Implements: [Role: ROLES.Action.Worker]
 
 **Rationale**: 执行者的自查和说明不足以证明成果达到用户确认的目标。
 
-先检查独立性、隔离和版本。前置检查通过后，逐项对照已确认的标准、实际结果和证据，分别记录未达标项与证据缺口。只有最后一行允许返回通过。
+先检查独立性、隔离和版本。前置检查通过后，逐项对照获派范围内已确认的标准、实际结果和证据，分别记录未达标项与证据缺口。只有最后一行允许返回通过。
 
 | 检查 | 处理 |
 |---|---|
@@ -72,7 +88,7 @@ Implements: [Role: ROLES.Action.Worker]
 | 必要检查被跳过、标准被弱化，或证据不足以判断是否达标 | 返回不通过，列出漏检项、被弱化的条件或需补充的证据 |
 | 全部必要检查均已完成，且可独立核实的证据逐项证明实际结果满足全部已确认标准 | 返回通过结论及逐项依据，交 Ego 把关 |
 
-匿名或对抗评审仅凭 ProjectView 允许的两类输入判断。缺证时要求补充可独立核验的匿名成果，不得以执行者的自述或偏好档案补足证据。
+匿名或对抗评审仅凭 ProjectView 获准的匿名成果、标准和匿名证据判断。缺证时指出具体缺口，由 Ego 按 ReviewScope 处理。执行者自述或偏好档案不能补足证据。
 
 ## [workflow] Handoff · 阶段交接
 
@@ -104,6 +120,8 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 retry(事务, 验收目标, 基准版本, 本次结论引用, 已批准的重试上限, 重试请求引用, 启动依据及占用记录)
   → 本轮通过 | 可重试(剩余额度) | 已预留或已启动(重试引用) | 待核实 | 阻塞(失败依据, 解除条件)
 ```
+
+正式验收从提交成果供 ReviewScope 所定的放行检查开始。首次提交前的内部自查和修订受期限、投入上限及授权约束，不单独预留重试。单纯等待材料或评审者不计失败。RetryLimit 复用 AllocateResource 的预留、查重与核销操作，按下述轮次规则计次，同一次重试只扣一次。正式检查给出不通过结论后，后续修正和复验适用下列规则，包括退回草稿或更换执行者的情况。外部动作效果不明时先交 RecoverAffair。
 
 1. State 按事务和验收目标保留连续失败轮次、每次结论及版本。同一结论重复提交返回已有处置，过期轮次的结果只留证。初验不占额度，换人、重派、刷新版本均不重置。越权改动立即按 ProtectAsset 阻塞，不占重试机会。
 2. 通过后结束本轮。未通过时，若没有获准额度、实际重试次数已达上限或无法继续，立即经 Transition 硬阻塞，Ego 向 User 报告原因、已尝试的修正和待决事项。上限为一次时，初验失败可安排一次修正与复验，该次再失败才因耗尽而阻塞。

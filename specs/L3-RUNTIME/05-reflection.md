@@ -1,5 +1,5 @@
 ---
-version: 1.9.0
+version: 1.12.0
 ---
 
 # L3 · 反省、偏好与当次裁决
@@ -52,13 +52,13 @@ Implements: [Role: ROLES.Action.Bot]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE, CONTRACTS.ASSURANCE.SIMPLICITY
 
 **Rationale**: 单个维护者未必可见其他档案中的同义规则。
 
 1. 每项提案在请批前由本地 Ego 比对全局和各领域的有效项、待审项及否决记录。比较适用对象、条件、实际约束与预期效果。待审项仅用于发现冲突，不参加事务决策。
 2. 同义项指向唯一原项，重复提案合并为一个待审目标，由有权者提案。条件交叠且效果冲突时先厘清范围，无法判断则暂缓请批。领域特化只保留引用及独有差异。改变维护者走 TransferPreference，按迁移整体检查。
-3. 记录归属结论、对应差异、职责登记版本和所查档案及其他候选提案的集合版本（不含本条审批进度）。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
+3. 记录归属结论、对应差异、职责登记及相关条目版本。Ego 按顺序组织获批变更生效，每次结合上次审查后的变动复核，涉及重叠时重审归属。无法确定变化范围时重新比对。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
 
 ## [algorithm] PreferenceWrite · 唯一写入权校验
 
@@ -67,6 +67,8 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 > Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.NO_DUPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.REFLECTION.CONTROL, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE
 
 **Rationale**: 审阅、指挥、引用与持久修订具有不同权限。
+
+PreferenceWrite 复用 RecordContracts 的版本与权限校验。以下专有条件随提交一并核对，通用写入不能跳过。User 的当次裁决和否决按 PreferenceReview 与 ResolveRules 即时适用，无需等待档案修订。
 
 ```text
 write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, 逐项审批依据)
@@ -77,7 +79,7 @@ write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, �
 2. 核对修订目标、现有归属和 ReviewOwnership 的结论。未审查时先交 Ego 核对。执行环境、工单归属或原文访问权都不能代替偏好维护权。已有归属的规则不能另建可写副本。归属不明、基准变化或与 User 的有效否决冲突时不写入，退回相应维护者重新判断。
 3. 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。缺少明确批准时仅保留待批建议，按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
 4. State 从真实的 User_Takeover 记录核对逐项决定。批准只覆盖本次所审条目、基准、维护者、适用范围和具体差异。驳回不写入，沉默、一次取舍、验收通过和动作许可均不构成批准。基准或提案变化后旧批准失效，重新提审。同次接管已明确批准完全匹配的变更时无需重复请批。
-5. 生效时将审查基准核对与写入作为一次不可分割的操作，检查当前基准、唯一归属及最新否决。并发新增或修改使比对范围或内容变化时退回 ReviewOwnership 重审。若所批基准、维护者、范围或差异改变，须重新请批。仅由唯一维护者提交获批变更，State 同时更新有效版本与审计依据。删除停止现行引用并保留历史。重复送达同一批准不重复应用。迁移只按 TransferPreference 整体切换，禁止分步生效。
+5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。无关变化不重新请批，所批基准、维护者、范围或差异改变须重新批准。普通变更由唯一维护者提交，State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
 
 ## [workflow] PreferenceReview · 审阅、纠正与否决
 
@@ -118,8 +120,10 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Steps**
 
-1. 更换同一职责的维护身份时先核对 PromoteRole 登记的现任和候任关系，保持原适用范围。其他迁移在新依据表明现有规则的适用范围改变时，Ego 重做去领域判断，记录原归属、目标归属、相关版本、证据和引用范围。若只是单域特化，保留全局引用，仅由对应 Bot 提议该领域独有的做法，按 PreferenceWrite 审批。
+1. 更换同一职责的维护身份时先按 PromoteRole 核对现任或最后有效登记、撤权依据（如适用）、档案版本和候任关系，保持原适用范围。其他迁移在新依据表明现有规则的适用范围改变时，Ego 重做去领域判断，记录原归属、目标归属、相关版本、证据和引用范围。若只是单域特化，保留全局引用，仅由对应 Bot 提议该领域独有的做法，按 PreferenceWrite 审批。
 2. 领域转全局必须有 User 接管输入支撑全局反省。Bot 反馈或多个领域相似不能代替这一依据。全局转领域时，Ego 也须依据 User 接管输入反省并向目标 Bot 给出明确反馈。无合适维护者时先按 PromoteRole 判断。
-3. 原维护者提出撤出，目标维护者提出接收。同一职责交替时，候任者仅在获准范围内核对 Ego 针对该领域的反馈及逐条迁移依据，确认接收作为接收侧提案，不取得提前写入权。凡涉及全局规则均须有 Ego 基于 User 接管输入的反省，凡涉及领域档案均须有对应 Bot 基于 Ego 反馈的反省。Ego 不代写 Bot 档案，Bot 不复制其他档案。涉及多个领域时逐一核实。双方均须满足 PreferenceWrite 的来源条件。State 核对撤出方现行维护权和接收方目标资格，候任者的维护权仅随 PromoteRole 整体切换生效。将同一条目的撤出与接收合为一项迁移提案，列明新旧归属、范围和版本，经 ReviewOwnership 核对后由 User 按 PreferenceReview 明确批准该条迁移。单独批准撤出、接收或修改均不足以迁移。
+3. 原维护者提出撤出，目标维护者提出接收。双方按 PreferenceWrite 提供合格来源。涉及多个领域时逐一核实。同一职责交替时，候任者仅核对获准的 Ego 反馈与逐条依据，以接收确认为提案，不提前取得写入权。
+   - 仅在 PromoteRole 已核实 SUCCESSION 例外时，State 可用 User 接管中的明确撤出决定代替原任本次提交，逐条比对留存档案、来源、版本与范围。不得借此修改偏好、改变适用范围或补造缺失依据。接收侧要求不变。
+   - 合并同一条目的撤出与接收，列明新旧归属、范围和版本。经 ReviewOwnership 核对，由 User 按 PreferenceReview 逐条批准迁移。仅批准设岗、撤出或接收均不足以迁移。
 4. State 将撤出、接收与引用切换视为一次不可分割的变更。按 PreferenceWrite 核对逐项批准、来源、原版本、目标唯一性、适用范围和否决记录。同一职责交替时逐条批准仅作为整次交替的依据，State 在切换时重核涉及的全部条目及最新否决，集合变化须重新审查。全部通过才同时切换，保留历史版本与变更依据。仅在新适用范围内解析引用，范围外停止使用。
-5. 任一侧未确认、缺位、版本过期或校验失败时不切换，仍由原维护者负责。User 的否决始终即时有效，不能因迁移失败恢复旧规则。迁移不改变历史决定或扩大授权。
+5. 所需依据不全、版本过期或校验失败时不切换，按 PromoteRole 保留原归属及已生效的撤权。User 的否决始终即时有效，不能因迁移失败恢复旧规则。迁移不改变历史决定或扩大授权。
