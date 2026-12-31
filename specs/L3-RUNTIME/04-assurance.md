@@ -1,5 +1,5 @@
 ---
-version: 1.21.0
+version: 1.22.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -61,7 +61,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT
+> Covers L1: CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONFIDENTIAL_ADMIN.REDACTION
 
 **Rationale**: 同一成果在派工、交付、交接及办结时适用一致的验收要求。
 
@@ -70,7 +70,7 @@ reviewGate(已确认约定, 成果与标准版本, 用途与任务或动作依�
   → 可选方式 | 仅限验收或纠偏访问 | 本轮失败 | 待核(缺项) | 放行 | 拒绝(原因)
 ```
 
-**用途边界。** State 按已登记的任务或动作及其实际用途核对访问。仅为检查、定位或修正而访问待验成果时，不要求该成果先通过，仍须满足资料授权、隔离、冻结保护和适用的 RetryLimit。涉及 Tool 时经 ExecuteAction 核权。专为检查生成的衍生材料须有对应原件、版本和检查范围的保真依据。匿名材料还须按 RedactMaterials 核验隔离。State 对照 ProjectView 已核实的身份与范围核验上述依据，缺项则拒绝提供该版本。检查凭据仅覆盖已核实的版本和标准，检查访问不授予业务使用权。用途不明时拒绝，业务动作依赖成果、跨阶段交接或办结时须按下列规则放行。
+**用途边界。** State 按已登记的任务或动作及其实际用途核对访问。仅为检查、定位或修正而访问待验成果时，不要求该成果先通过，仍须满足资料授权、隔离、冻结保护和适用的 RetryLimit。涉及 Tool 时经 ExecuteAction 核权。专为检查生成的衍生材料须有对应原件、版本和检查范围的保真依据。匿名材料须按 RedactMaterials 核验隔离与逐项保真依据，直调凭据按实际动作核对，委派依据按实际工单核对。State 按实际访问路径核对身份、范围和上述依据，工单访问经 ProjectView，直调访问经 ActionGrant，缺项则拒绝提供该版本。检查凭据仅覆盖已核实的版本和标准，检查访问不授予业务使用权。用途不明时拒绝，业务动作依赖成果、跨阶段交接或办结时须按下列规则放行。
 
 1. 独立验收始终可选。约定要求独立验收、重大风险、高价值、重要专业判断或关键对外交付任一成立，或必要判断不明时，只允许独立验收。
 2. 其余情形下，确定性检查覆盖全部标准时可选完整校验。仅供内部使用、风险低且易纠正时可选执行者自检加 Ego 复核。拟选方式须同时满足已确认约定和已登记的加严要求。
@@ -84,7 +84,7 @@ reviewGate(已确认约定, 成果与标准版本, 用途与任务或动作依�
 
 正式结论经 RetryLimit 唯一登记后生效，仅通过可放行。重复核验沿用仍有效的结论。
 
-**匿名评审。** ReviewPlan 保留原件和标准版本。Worker 仅据获派的匿名副本、已确认标准及必要的匿名证据判断。State 在汇总与放行时逐项匹配原件、副本、标准版本、评审范围和 RedactMaterials 的保真依据。仅将匹配项的结论归入原件对应标准，不转移整件放行结论。隐藏、失真或无法匹配的部分交 ReviewScope 分项核验或保留缺口。依据变化按 AssessImpact 复核。
+**匿名评审。** ReviewPlan 保留原件和标准版本。Worker 仅使用 ProjectView 允许的匿名评审资料。State 在汇总与放行时逐项匹配原件、副本、标准版本、评审范围和 RedactMaterials 的保真依据。仅将匹配项的结论归入原件对应标准，不转移整件放行结论。隐藏、失真或无法匹配的部分交 ReviewScope 分项核验或保留缺口。依据变化按 AssessImpact 复核。
 
 **完整校验。** Ego 将每项已确认标准对应到获准的确定性检查，说明覆盖依据。Tool 经 ExecuteAction 执行，按动作引用返回检查标识与版本、成果版本、标准版本及逐项结果。State 从实际执行记录核对来源和对应关系，仅在当前全部标准都有匹配的通过凭据且符合第 1 至 3 步时放行。逐项结果和缺口交 Ego 按 ReviewScope 核对。无法确定覆盖情况时按第 1 步重选，不能用执行者自述补证。
 
