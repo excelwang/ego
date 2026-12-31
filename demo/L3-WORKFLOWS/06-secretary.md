@@ -1,5 +1,5 @@
 ---
-version: 1.11.0
+version: 1.12.0
 ---
 
 # L3 · 跨场景机要秘书
@@ -16,8 +16,8 @@ Implements: [Role: ROLES.Demo.Ego]
 
 **Steps**
 
-1. Ego 按 [PromoteRole](../../specs/L3-RUNTIME/03-execution.md) 核对现任秘书及职责。各场景合并首次设岗申请，共用一个本地身份和一份领域档案。设岗或扩责需经 User 批准。待批或驳回时保留依赖步骤，不另派他人代办。未关联事务的申请按 DecideAuthority 办理。
-2. 日常琐事按目标归入秘书职责，无需 User 分类。已获准且参数明确的定时提醒、票据采集或文件校验由 Ego 直接安排，按 ExecuteAction 核验动作与结果，无需秘书转派或为回执另建验收安排。遇到资料歧义、比选或文书整理时再派秘书。专业判断和必要的独立验收另派合格人选。
+1. 按目标判断是否需要秘书，无需 User 分类。参数已定且获准的提醒、采集或校验可由 Ego 直接调度 ExecuteAction，无需先设岗。不产生或依赖待验成果时，只核对动作和约定结果，不增设阶段、工单或验收计划。资料有歧义或需要比选、文书整理时再派秘书，专业判断和必要的独立验收另派合格人选。
+2. 需要秘书时，Ego 按 [PromoteRole](../../specs/L3-RUNTIME/03-execution.md) 核对现任秘书及职责。各场景合并首次设岗申请，共用一个本地身份和一份领域档案。设岗或扩责需经 User 批准。待批或驳回时保留依赖步骤，不另派他人代办。未关联事务的申请按 DecideAuthority 办理。
 3. 每次派工前按 [CheckLocalExecution](../../specs/L3-RUNTIME/07-confidential-admin.md) 和 ProjectView 限定实际处理位置、用途、接收者、所需资料及适用版本。共用本地模型不带入 Ego 的上下文或知情权。缺少授权或秘书不可用时暂停依赖步骤并上报，不自行远传或另建秘书。
 4. 需要秘书判断时按 [RunAssignment](../../specs/L3-RUNTIME/03-execution.md) 的 Bot 职责委派。信息初筛关联当期整理事务，归集与沟通按 [OfficeCycle](03-office.md)，周期跟进与比选按 [LifeCycle](05-life.md)，报销按 [ClaimMaterials 和 ClaimSettlement](04-reimbursement.md)，文书与隐私处理按 HandleConfidentialAdmin。组合办理时沿用同一工作的引用，按 DecideAuthority 合并适用限制。Ego 按 ReviewScope 分别核对原件整理、脱敏件及还原件的验收要求，需独立验收时另派符合资料、位置和隔离要求的 Worker，核验通过后才放行相应版本。原文受限而脱敏件不足以支持专业工作时，另行核实本地专业执行条件。
 5. 秘书汇总当期进展、未决项、依据与下次跟进条件，按 SharedRecord 提交。等待期间由 Ego 保持监听和期限安排，条件变化时由现任秘书按最新授权接续，无需常驻工单。发生冲突由 Ego 统一取舍，秘书只取得必要的时间或资源约束。未核实实际结果不得用提醒、拟稿或提交代替办结。
@@ -27,7 +27,7 @@ Implements: [Role: ROLES.Demo.Ego]
 1. Ego 按 PromoteRole 和 AssignWork 核对当前职责、处理位置及本次读写能力。User 撤销预订职责时停止新预订和旧工单中尚未发起的预订，既有订单逐笔核实。邮件读取失效仅暂停依赖邮件的步骤，写入失效时仍可在原授权内整理资料。无法确认本地环境时停止相关机要处理。
 2. Ego 保留原工单、期限和风险，按 ObserveSignal 维持仍获准且可用的监听，向 User 说明覆盖缺口与接管选择。不得以 Worker 代办日常事项。专业判断和独立验收仍分别委派合格人选。
 3. 恢复后按 RecoverAffair 核实 User 已办事项、在途结果和遗漏期次。按 AssignWork 复验能力、职责和动作许可，经 ProjectView 重发获准资料后接续。技术恢复不恢复已撤销职责。
-4. 暂时中断或更换环境时沿用原身份。永久缺位或撤销维护资格后需交替时，Ego 依据最后有效登记与档案，按 PromoteRole 和 [TransferPreference](../../specs/L3-RUNTIME/05-reflection.md) 核验撤出、候任接收及逐条批准。交替完成前候任者不承办业务。切换后仅新任接续，按第 3 步复核断点并重新核权。
+4. 暂时中断或换环境沿用原身份。确需换任时按 PromoteRole 核对身份，涉及档案迁移时按 [TransferPreference](../../specs/L3-RUNTIME/05-reflection.md) 一并切换。票据排版和会议附件整理不能因部分条目获批而分属两名现任。切换前候任者不承办业务，切换后新任按第 3 步复核断点并重新核权，已撤权限不恢复。
 
 ## [workflow] HandleConfidentialAdmin · 文书与办理
 
@@ -43,7 +43,7 @@ Implements: [Role: ROLES.Demo.Bot]
 2. 按约定整理文件、归集资料、客观汇总和办理文书事务。依赖多项证据时向 Ego 提交逐项引用和缺口，供 MaintainBundle 核验。涉及专业论证、创作、全局取舍或独立验收的部分交 Ego 另行安排。
 3. 按事项所需时点引用有效事实和适用制度，在制度允许的范围内，按 [ResolveRules](../../specs/L3-RUNTIME/05-reflection.md) 核对本次约定与整理、呈现偏好。提交适用版本、冲突及取舍依据，未决部分暂缓采用。模板只保留字段和版式。资料矛盾时交 ReconcileFact，暂停依赖未决事实的步骤，继续处理无关材料。
 4. 需要隐去身份时按 [RedactMaterials](../../specs/L3-RUNTIME/07-confidential-admin.md) 处理。秘书按文种选择代称和版式，核对正文、文件名、批注、文档属性、附件及可解析引用，排除身份线索及原文对应关系。需要还原时按 [RestoreFields](../../specs/L3-RUNTIME/07-confidential-admin.md) 处理，按文种比对还原前后的字段和正文，提交仅指定字段变化的依据。成果按实际版本和接收范围经 SharedRecord 提交，跨阶段交付须通过 Handoff。不得点对点转发管理记录。
-5. 由 Ego 把关，需独立验收时另派 Worker。对外动作均须另按 DecideAuthority 和 ExecuteAction 核验，办理权限本身不包含批准权。约定还需后续结果时，提交回执仅作进展凭据，Ego 按 Transition 跟踪待核事项。
+5. Ego 按 ReviewScope 把关。办理授权不含审批权。外发按 DecideAuthority 和 ExecuteAction 核验，提交后仍需实际结果时，秘书按本次办理引用提交凭据，Ego 按 Transition 逐项核对。
 6. 任务结束后不保留私有过程记忆。原件、核验依据和必要的对应关系按 RecordContracts 受限保存。秘书对日常办理与隐私处理的改进按 [DomainReflection](../../specs/L3-RUNTIME/05-reflection.md) 另行办理，业务工单不授予维护权。跨场景引用同一有效版本，个人事实、原文对应关系和披露权限不得写入偏好。
 
 ## [workflow] ReadMail · 指定邮件与附件查询
