@@ -1,5 +1,5 @@
 ---
-version: 1.21.0
+version: 1.22.0
 ---
 
 # L3 · 逻辑对象与授权凭据
@@ -12,7 +12,7 @@ version: 1.21.0
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.CONTINUITY.PROMOTION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.PREFERENCE_AUTHORITY.TRANSFER, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.FACT_OWNER, CONTRACTS.CONTINUITY.FACT_REFERENCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.ATTENTION.USER_EFFORT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.REPORT, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.REFLECTION.PRECEDENCE
+> Covers L1: CONTRACTS.ATTENTION.QUIET_PROGRESS, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.CONTINUITY.BUNDLE, CONTRACTS.CONTINUITY.PROMOTION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.ASSURANCE.PROPOSE_CHANGE, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.PREFERENCE_AUTHORITY.TRANSFER, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.FACT_OWNER, CONTRACTS.CONTINUITY.FACT_REFERENCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.ATTENTION.USER_EFFORT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.REPORT, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.REFLECTION.PRECEDENCE
 
 **Rationale**: 在不指定数据库和传输协议的前提下，为身份、版本、依据和写入方提供一致的核验条件。
 
@@ -26,7 +26,7 @@ commit(有权提交者, 目标引用, 原版本或新建标记, 内容, 操作�
 
 State 从可信入口取得身份与绑定。查询和读取使用同一视角，追加保留原证据，进度与原文分存。决定或成果生效前按 Takeover 重核。所有提交均核对权限、依赖版本及对象主责流程的专有条件，通用操作不能绕过写入边界。
 
-**无事务活动。** 分诊、设岗、偏好维护与监听沿用原信号、提案、维护依据或委托。State 依实际操作核验身份、权限、版本、冻结与资源限制，保留处置依据。冻结违规仍按 ProtectAsset 拒绝并告警。缺口或中断按原引用跟踪和恢复，不为此建事务。只对实际关联的事务按 Transition 重算，对其正式验收目标才适用 RetryLimit。
+**无事务活动。** 分诊引用原信号，设岗、职责变更及偏好提案审查引用相应提案，独立维护引用 Ego_Feedback、待处理提案或有效交替关系，监听引用委托或 Watch。请批、查阅、恢复均沿用原始依据及版本，无需另造信号、提案或事务。依据仅标明来源，不授予权限。动作另按 ActionGrant 限定可用依据。State 按实际操作核验身份、权限、版本、冻结及资源限制，保留处置依据。冻结违规按 ProtectAsset 拒绝并告警。仅对关联事务按 Transition 重算，仅其正式验收目标适用 RetryLimit。
 
 **条件提交与查重。** 适用于 ExecuteAction 的动作请求、ObserveSignal 的期次与监听动作、Triage 的目标、RunAssignment 的工作、DecideAuthority 的约束、效果与待决请求，以及 AllocateResource、RetryLimit 的预留。匹配范围和复用结果由各流程定义。
 
@@ -44,15 +44,15 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | Entity 实体 | 统一标识、类型、原生权威、版本与内容哈希、冻结依据、生命周期，适用时含容量来源、单位、时段、承诺、预留、占用、消耗与释放凭据 | State 登记，按 ProtectAsset、AllocateResource 核验。哈希相同不足以认定同一实体 |
 | Fact 事实 | 对象、属性、来源、维护者及归属版本、交替依据、适用期间、版本、核实依据、差异与受影响引用 | 指定维护者按 ReconcileFact 提交，个人事实仅 Ego 可写 |
 | ConfidentialMaterial 机要资料 | 任务、身份、位置、原件、脱敏件、受限映射、专业成果及还原件的 Entity 引用、版本关系、核验依据和接收范围 | 获准执行者按版本提交，State 按 ProjectView 分别授权 |
-| ActionRecord 动作记录 | 动作引用及 ActionGrant 所列原始依据，目标、效果与归属、对象版本、候选集合版本、约束及逐项判断、授权与许可、预留、限制与发起顺序、消费与释放、实体占用及轮次、实际结果、凭据与未决部分 | State 按 ExecuteAction、RecoverAffair 登记。线下办理保留真实办理人与凭据，不生成 Tool 执行或消费令牌 |
+| ActionRecord 动作记录 | 动作引用及 ActionGrant 所列动作依据，目标、效果与归属、对象版本、候选集合版本、约束及逐项判断、授权与许可、预留、限制与发起顺序、消费与释放、实体占用及轮次、实际结果、凭据与未决部分 | State 按 ExecuteAction、RecoverAffair 登记。线下办理保留真实办理人与凭据，不生成 Tool 执行或消费令牌 |
 | EventLog 原始事件 | 标识、时间、真实来源、目标、内容、提交身份、原报告与回执、进度及处置引用 | State 按 RecordEvent 追加，原文可用受限引用 |
 | ChangeRequest 变更 | 标识、发起者、目标与基准版本、差异、理由、影响范围、状态、确认权属、裁决者及依据 | 按 RequestChange 分别留存提案与审批 |
 | PreferenceProposal 偏好提案 | 条目、归属、操作、依据、范围、基准与差异、迁移双方、归属审查及复核版本、逐项决定与效力 | 维护者按 PreferenceWrite 提交，User 裁决，迁移按 TransferPreference |
 | EgoGlobalTruth 全局偏好 | 用户画像偏好、元治理原则、版本及审计依据 | 仅 Ego 按 PreferenceWrite 写入 |
 | BotPlaybook 领域档案 | Bot、领域、手艺偏好、外部惯例及制度来源、版本与审计依据 | 仅对应 Bot 按 PreferenceWrite 写入 |
 | UserEffortRecord 用户投入 | 期间、范围、请求与决定、重复分类、用时证据、可比基准、打扰凭据、缺口及结果 | Ego 提交判断，State 按 UserEffort 核算 |
-| ReviewPlan 验收安排 | 事务、目标、轮次、分项范围、成果与标准版本、用途、风险及判断依据、最低要求、方式及理由、逐项检查版本与动作结果或评审依据、待核缺口及汇总结论 | Ego 按 ReviewScope 安排，State 按 ReviewGate 汇总并核验放行条件 |
-| RetryAttempt 重试 | 事务、目标、轮次、失败依据、授权范围与周期、上限、请求、预留、启动、释放、中断、接续、结清及复验依据 | State 按 RetryLimit 登记与结算 |
+| ReviewPlan 验收安排 | 事务、目标、轮次、分项、成果与标准版本、用途、风险、选择依据、最低要求与方式、逐项检查版本与凭据、缺口和汇总结论 | Ego 按 ReviewScope 安排，State 按 ReviewGate 裁定 |
+| RetryAttempt 重试 | 事务、目标、轮次、失败依据、授权范围与周期、上限、请求、预留、启动、释放、中断、接续、关闭原因、结清及复验依据 | State 按 RetryLimit 登记与结算 |
 | Bundle 证据包 | 标识、事务或阶段、要求版本、逐项证据、适用性、必需与独立要求、冲突、放行依赖、期限、补证责任、核验依据和齐备结论 | Ego 确认清单，State 按 MaintainBundle 核验 |
 | HandoffPacket 交接封包 | 阶段及锁定版本、成果、验收凭据、适用前提与已排除做法、禁传范围 | Ego 按 Handoff 组织，State 核验并按 ProjectView 裁剪 |
 
@@ -62,7 +62,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 - User_Takeover 关联接管范围、真实 User 与指挥身份 Ego，按 Takeover 保留各次输入顺序、判读进度、影响与处置。事实、决定和归因分别引用原输入。
 - 偏好保留稳定引用、唯一归属、适用范围、版本及效力，审计关联来源、反省、写入者、前后版本与用户决定。旧引用可查历史，当前使用按 ResolveRules 核验。审阅和维护可按权限查阅非生效项。效力变化与 AssessImpact 标记同步。
 - State 核实身份及位置。本地 Ego 直接读取和后续引用均享有全部用户信息的常设权限，无需工单或逐项审批。Bot、Worker 解析任何引用均经 ProjectView，候任访问须持续满足 RunAssignment 的绑定及交替范围。可读不改变冻结及写入边界。
-- 事件去重按 RecordEvent 处理。实体的一次性状态变更跨事务互斥。待决请求保留稳定引用、原信号或提案、关联事务（如有）、对象、范围、版本、适用条件、期限及撤出依据。实际依赖保留来源与使用方版本、适用时点、影响范围及复核依据。
+- 事件去重按 RecordEvent 处理。实体的一次性状态变更跨事务互斥。待决请求保留稳定引用、原始依据及适用的关联事务、对象、范围、版本、适用条件、期限及撤出依据。实际依赖保留来源与使用方版本、适用时点、影响范围及复核依据。
 
 ## [algorithm] AllocateResource · 有限资源分配与核销
 
@@ -97,7 +97,7 @@ check(令牌引用, 动作引用, 实际发起者, 对象与版本, 参数范围
   → 匹配的有效授权 | 拒绝(缺失、范围不符、失效、撤销或复用)
 ```
 
-- State 按 DecideAuthority 的统一结论绑定授权主体与依据、身份、原始依据（事务、信号、维护工单或监听动作所据的 Watch）、动作、对象版本、用途、参数、接收者、位置、有效与禁止条件。签发和每次使用时核对约束集合版本、逐项依据及撤销状态。适用依据变化时停用旧结论，按 DecideAuthority 重判。预留与消费按 ExecuteAction 登记。
+- State 按 DecideAuthority 的统一结论绑定授权主体与依据、身份、动作依据（仅限事务、信号、获准的维护工单或监听动作所据的 Watch）、动作、对象版本、用途、参数、接收者、位置、有效与禁止条件。签发和每次使用时核对约束集合版本、逐项依据及撤销状态。适用依据变化时停用旧结论，按 DecideAuthority 重判。预留与消费按 ExecuteAction 登记。
 - check 仅供内部核验。执行身份与位置来自可信宿主，有工单时须与 RunAssignment 的当前绑定一致。Tool 从实际调用身份及 State 中本次动作与许可的记录取得核验依据，对照实际参数、接收者及处理位置逐项核实，不信任发起者自行声称已获批。核验只读取必要字段，不能展开事务背景。外部只接收 ExecuteAction 允许的动作参数。
 - 对 ExecuteAction 允许简化记账的纯本地读取或计算，可用可撤销的受控上下文引用表示令牌。逐次核验当前常设授权与实际参数，仅复用授权依据。该许可不能用于写入、共享或外发。
 - Watch 可独立支持 ObserveSignal 的主动查询和 WatchTiming 的基础告警。State 核验 Daemon 身份、Watch 及预授权版本、实际触发和对应效果引用，仅对匹配约定的本次动作签发单次令牌。查询与告警不能互用许可，渠道或接收者变化须另核授权。缺证停发并留证。

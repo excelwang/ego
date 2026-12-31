@@ -1,10 +1,10 @@
 ---
-version: 1.22.0
+version: 1.23.0
 ---
 
 # L3 · 信号与事务生命周期
 
-本组规格承接 L0 v1.15.0、L1 v1.24.0 和 L2 v1.21.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.15.0、L1 v1.25.0 和 L2 v1.22.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
@@ -125,7 +125,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.AUTHORITY.STOP, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.AUTHORITY.EXPIRY
+> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.AUTHORITY.STOP, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.CONTINUITY.EXIT_CRITERIA, CONTRACTS.AUTHORITY.EXPIRY
 
 **Rationale**: 同样处于停顿的事务，可能分别缺少批准、现实结果或纠偏。
 
@@ -168,7 +168,11 @@ State 仅通过本流程初始化和更新事务主状态。每次按最新版�
 
 **终止规则。** User 可明确终止任一非终态事务。对已立项事务，Ego 也可提交预先确认的客观退出条件、匹配凭据及仍有效的自主终止授权，由 State 按当前版本一并核实。终止不解除硬阻塞、不放行后续动作、不撤销外部效果。保留在途动作、告警和未决记录。无关反馈、缺证或未经许可的转换不得推进事务。
 
-**留证与归档。** 记录状态、原因、证据引用和未决条件。放弃和终止均须保留原因、实际进展和已发生的效果，向 User 可见，不计入完成。归档时停止原事务的新派工和未发起动作，撤出仅服务该事务的待决请求。Ego 逐项列明未达目标和未结义务，保留 Watch 和 RecoverAffair 跟踪依据。后续凭据独立关联，另需履行或纠正的工作经 Triage 关联新目标并单独核权，不重开原事务。
+**留证与归档。** 记录状态、原因、证据引用和未决条件。放弃和终止均须保留原因、实际进展和已发生的效果，向 User 可见，不计入完成。
+
+归档生效时，State 同步禁止依赖该事务的新派工和业务动作发起，按 RunAssignment 停用相关委派和绑定，撤出仅服务该事务的待决请求。动作、重试和资源分别按 ExecuteAction、RetryLimit 和 AllocateResource 核销，归档本身不能证明执行已停止或效果已结清。
+
+Ego 逐项列明未达目标和未结义务，保留 Watch 和 RecoverAffair 跟踪依据。后续凭据独立关联，另需履行或纠正的工作经 Triage 关联新目标并单独核权，不重开原事务。
 
 ## [workflow] CloseAffair · 核验整体结果
 
