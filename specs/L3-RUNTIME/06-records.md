@@ -1,5 +1,5 @@
 ---
-version: 1.26.0
+version: 1.27.0
 ---
 
 # L3 · 逻辑对象与授权凭据
@@ -12,7 +12,7 @@ version: 1.26.0
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.FILTER
+> Covers L1: CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.CONTEXT_FLOW
 
 **Rationale**: 同一条记录可服务多个入口，任何入口都须遵守原写入边界。
 
@@ -45,8 +45,8 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 
 **条件提交与查重。** 适用于实体归属、期次、目标、工作、职责、授权约束、请求、效果及各类预留。匹配范围和复用结果由各流程定义。
 
-1. 需要判断时，State 按实际影响范围提供带版本的候选集合，空集也有版本，不按拟用编号缩小范围。Ego 提交判断及依据。相关记录变化与集合版本同步更新。
-2. State 在一次操作内核对当前权限、适用的集合和依赖版本、专有条件，查找并复用匹配记录或登记新记录。版本冲突不写入，退回重读，涉及语义的由 Ego 重判。多项预留须全部成立才登记。
+1. 需要判断时，State 按实际影响范围提供带版本的候选集合，空集也有版本，不按拟用编号缩小范围。Ego 提交管理判断及依据。委派内的专业判断由相应执行者按获准视角作出，不取得管理记录或额外写入权。相关记录变化与集合版本同步更新。
+2. State 在一次操作内核对当前权限、适用的集合和依赖版本、专有条件，查找并复用匹配记录或登记新记录。版本冲突不写入，退回重读。委派内的专业问题由相应执行者复核，涉及授权、披露、约定、归属或其他管理判断时由 Ego 重判。依赖失效仍按 AssessImpact 处理。多项预留须全部成立才登记。
 3. 同一请求参数不符时拒绝，一致时仅返回当前有权查看的状态或结果，不重复生效。换请求仍按业务范围查重。复用不恢复已关闭的请求、失效权限或已消费的许可。
 
 下表保留对象身份、关键事实及写入边界。主责流程要求的逐项判断、版本、凭据及处置历史均须可按引用还原。
@@ -74,6 +74,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | HandoffPacket 交接封包 | 阶段及锁定版本、成果、验收凭据、适用前提与已排除做法、禁传范围 | Ego 按 Handoff 组织，State 核验并按 ProjectView 裁剪 |
 
 - 尚未产生的结果、裁决或凭据可待定，依赖它们的操作须等待。无阶段可省略阶段引用。
+- 专业问答复用 Job 与 EventLog。按原问题关联双方工单、委派版本、实际收发者、用途、各轮内容或受限引用、披露依据及处理进度。需等待时记录依赖、期限和解除依据。重送沿用原事件，追问和更正另记关联事件。查阅记录不授予对方工单的访问权。
 - 事务按 Prioritize 保留跨事务排序依据与推迟影响。正式验收按 RetryLimit 关联目标、连续失败及核销依据。
 - 阻塞逐项记录原因、触发事件、剩余限制、人工处置、消除依据和适用的新增授权。
 - User_Takeover 关联接管范围、真实 User 与指挥身份 Ego，按 Takeover 保留各次输入顺序、判读进度、影响与处置。事实、决定和归因分别引用原输入。

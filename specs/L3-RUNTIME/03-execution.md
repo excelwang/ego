@@ -1,5 +1,5 @@
 ---
-version: 1.26.0
+version: 1.27.0
 ---
 
 # L3 · 委派、资料与执行
@@ -27,6 +27,8 @@ Implements: [Role: ROLES.Action.Ego]
 按 ReviewScope 核定验收需求，再按风险和复杂程度组织工作。简单事务直接调 Tool 或派一单，独立验收另派。复杂事务按需分阶段设门禁，各阶段无需都有外部动作。长期清单逐项跟踪，可直调 Tool 采证。多项证据按 MaintainBundle 核齐，现实等待另按 Transition 登记。
 
 Ego 在授权内安排检查，不重复请批、不代办认知执行。禁止纯转派、传话或汇总的中间管理层，领衔 Bot 须承担专业工作。简化组织不降低授权和验收要求。
+
+**协作范围。** 需要多方执行时，Ego 随委派标明各自交付责任、可协作的职责与事项、适用资料、依赖、适用的投入上限和须上报的条件。披露范围按 DecideAuthority 核定。执行者自行判断需要查阅的专业资料和待澄清的问题，不为传话增派人员。
 
 **派工与复验。** Ego 在派工前及职责、执行环境、工具或授权变化时，按实际操作核对现任职责版本、可验证的能力依据、处理位置、权限和独立性。登记或获批不能证明能力，读权限与读取成功均不能证明可写。State 记录验证范围、时点与依据。缺项或失效时停止依赖该项的派工、资料发放和执行，交 RecoverAffair。仍合格的工作可继续。复验通过后仍须核对原有授权和恢复条件。
 
@@ -67,7 +69,7 @@ Implements: [Role: ROLES.Action.Bot]
 
 **业务与分诊。** Worker 分诊仅向原信号提交归属或价值意见及依据，不立项、决策或执行业务动作。独立评审按 VerifyResult 办理。Worker 不反省或写偏好。Bot 档案修订另经维护委派和 DomainReflection，领衔阶段仍由 Ego 组织验收。
 
-- 经 ProjectView 取材，普通执行按 ResolveRules，机要处理按 CheckLocalExecution 的结论办理。
+- 经 ProjectView 取材，普通执行按 ResolveRules，机要处理按 CheckLocalExecution 的结论办理。专业问题按 HandleReport 在获准范围内直接澄清。
 - 事实冲突交 ReconcileFact，约定矛盾或不可行时暂停并交 RequestChange。动作经 ExecuteAction，缺口、异常、结果与求助按 HandleReport 反馈。
 - 经 SharedRecord 提交成果引用、证据、阻碍及已排除做法，交付或中止时附用量、占用和停止依据。原始过程留证，未验收尝试不作里程碑，结束后不保留私有过程记忆。
 
@@ -93,9 +95,10 @@ record(活动依据及适用的工单绑定, 有权者, 决定及依据, 产物�
 
 **提交与引用。**
 
-- 按 RecordContracts 向原依据追加分诊意见、维护报告、证据或阻碍，缺口交 Ego 核实。无事务核验结论按 ReviewGate 关联实际核验工单。上述提交不改写源记录、事实或档案，不作业务交付，也不重开已归档事务。
+- 分诊、维护或无事务核验按 RecordContracts 向原依据追加意见、报告、证据或阻碍，缺口交 Ego 核实。无事务核验结论按 ReviewGate 关联实际核验工单。上述提交不改写源记录、事实或档案，不作业务交付，也不重开已归档事务。
 - 每件事务唯一保留意图与投入标准、约束与冻结约定引用、整体完成标准、关键决策及理由。关联授权、进展、阶段、工单、已排除做法和接管记录。仅 Ego 或接管中的 User 作出事务决定，Bot 与 Worker 提交成果和建议，不能代写决策。
-- Bot 和 Worker 经 State 提交实体引用与反馈，接收方通过 ProjectView 取得所需信息。同一阶段、换人或跨阶段均不得点对点传递管理上下文，包括片段、摘要和引用。跨阶段的执行成果只能经 Handoff 交接。
+- Bot 和 Worker 经 State 提交实体引用与反馈，业务执行中的专业问答按 HandleReport 关联原工单。接收方通过 ProjectView 取得所需信息。同一阶段、换人或跨阶段均不得点对点传递管理上下文，包括片段、摘要和引用。跨阶段的执行成果只能经 Handoff 交接。
+- 成果责任方随进展把影响接续的专业结论、适用前提、已排除做法及依据记入本工单或成果，区分待验证假设和未决问题。使用方标明实际采用的来源与版本。普通问答无需逐句写成决定。涉及共享事实或冻结约定的差异分别交 ReconcileFact 或 RequestChange，不能用对话改写。
 - 外部事实以原生来源为准，个人事实与正式制度按适用期间引用，不以旧凭证推定当前值。事实矛盾或缺证按 ReconcileFact 处理。实体当前状态、适用时点的事实和锁定版本分别可查。
 - 实体生命周期变化须对所有相关事务立即可见。对同一实体发起的一次性状态变更，即使来自不同事务也只能成功一次。历史凭据按当时的引用保留，不作为另一份可写状态。State 保留决定、证据、产物、交接与动作实际采用的来源版本、用途及适用期间，支持按来源反查。
 
@@ -144,7 +147,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.CONTINUITY.CONTEXT_FLOW
+> Covers L1: CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW
 
 **Rationale**: 管理记录须完整保留。State 按职责限制可见内容，防止评审者获取影响独立判断的信息。
 
@@ -154,23 +157,37 @@ project(工单, 任务身份, 已获授权的用途, 实际处理位置, 按 Run
 ```
 
 1. 按 RecordContracts 重核活动依据，核对实际职责、获派身份、接收者、处理位置、用途和资料来源。限本地任务在发放资料前须核实实际处理位置，无法确认时拒绝交付。同机或共用模型不继承 Ego 的权限。身份、用途、版本或处理位置变化时重新裁剪。独立验收和无事务独立核验均不得由原执行者承担。后者仅提供原依据中获准核验的材料，适用下述全部评审隔离要求。分诊工单仅按原信号、分诊用途和已获资料授权裁剪，不开放候选事务的完整记录，不签发业务动作许可。拒绝私下转交的上下文。跨阶段输入须来自通过门禁的交接封包。
-2. 从获准的目标、冻结约定引用、相关已排除做法、上游交接内容和偏好引用中按需选取。剔除未获授权的敏感内容，合并工单与交接封包的禁传范围。任一方禁止的内容都必须排除。Bot 仅可加载自己的领域档案，其他获准规则仅供引用，Worker 不取得可写档案。按 ResolveRules 核验偏好效力。维护工单按 RunAssignment 另行裁剪，待审内容仅作维护依据。
+2. 开始与接续时，State 按委派主动提供职责必需的目标、完成标准、有效约束、禁止事项与成立前提。按需关联冻结约定、已排除做法、上游交接、进度、未决问题及有效偏好。合并工单与交接封包的禁传范围，任一方禁止的内容都必须排除。必需条件无法安全交代时暂停相关步骤并报告缺口。Bot 仅可加载自己的领域档案，其他获准规则仅供引用，Worker 不取得可写档案。按 ResolveRules 核验偏好效力。维护工单按 RunAssignment 另行裁剪，待审内容仅作维护依据。
 3. State 按实际评审职责强制最低隔离。所有独立验收均排除上游执行过程、执行者偏好档案和影响独立判断的内部说明。合并额外禁传项，只能加严。省略配置、空配置或更名均不降低要求。
 4. 匿名或对抗评审仅提供匿名成果、已确认标准和必要的匿名证据。按 RedactMaterials 取得隔离与逐项保真依据，State 按 ReviewGate 的检查访问条件核对版本、用途和接收范围。缺证交 ReviewScope。
-5. State 在发放视角和每次读取（含后续解引用）前按 Takeover 重核，核对资格、依赖复核状态及适用的 ReviewGate 用途限制。按 DecideAuthority 的组合披露判据核验裁剪后的实际可见内容。任一条件不满足或无法隔离时停交并报告缺口，不能开放原始管理记录补齐。远程认知调用另经 ExecuteAction。
+5. Bot 和 Worker 可经 RecordContracts 的 query 发现获准资料，以 read 按需取用。目录、命中数量、摘要、拒绝原因和通知均不得暴露视角外的信息。查询范围不随对话、转引或同一身份的其他工单扩大。
+6. State 在发放视角、查询返回、每轮问答交付和每次读取（含后续解引用）前按 Takeover 重核，核对资格、依赖复核状态及适用的 ReviewGate 用途限制。按 DecideAuthority 的组合披露判据核验裁剪后的实际可见内容。任一条件不满足或无法隔离时停交并报告缺口，不能开放原始管理记录补齐。远程认知调用另经 ExecuteAction。
+7. 依据变化时按 AssessImpact 暂停受影响的使用与提交，更新必需条件后再接续。先前已读不保证仍可使用。旧上下文无法隔离时按 RunAssignment 停止相关实例，交 RecoverAffair 处理。
 
 ## [workflow] HandleReport · 汇报与协调
 
 Implements: [Role: ROLES.Action.Ego]
+Implements: [Role: ROLES.Action.Bot]
+Implements: [Role: ROLES.Action.Worker]
+Implements: [Component: COMPONENTS.Infrastructure.State]
 
 > Covers L1: CONTRACTS.CONTINUITY.REPORT, CONTRACTS.CONTINUITY.CONTEXT_FLOW
 
-**Rationale**: 同一报告可能同时包含原任务的结果和需要另行判断的新线索。
+**Rationale**: 执行者可自行澄清专业问题。需要调整目标、授权、分工或投入时仍由 Ego 统筹。
 
 **Steps**
 
+**专业问答。** 在已核定的范围内直接办理，未解决的阻碍转入下方汇报步骤。
+
+1. Bot 或 Worker 可就原任务提出问题、答复或追问，各自核实内容属于本职范围。State 在每轮提交时核对双方有效业务工单与执行绑定、获准协作事项及资源限制。双方须在同一事务内，处于同一阶段或均未分阶段。独立评审不得参与此类问答，缺证交 ReviewScope。
+2. 每轮经 SharedRecord 提交，State 按 RecordEvent 登记为 System_Feedback，答复关联原问题及适用版本。按接收方的 ProjectView 核验后经 WakeAgents 通知。双方可直接讨论做法、复述理解和纠正误解，不互读工单或转交管理记录。问答不构成派工、事实确认、约定变更、交付或验收。
+3. 提问方判断答复是否解决问题。State 核对原问题、当前委派、依赖版本和处理进度后，仅解除匹配且已解决的工单等待。迟到或重复答复不能解除新一轮等待。依据过期、内容矛盾或答非所问时保留缺口。需等待时按 WakeAgents 办理。涉及后续使用的结论按 SharedRecord 留存。
+4. 超出协作范围、需要追加投入、改变约定、跨事务协调或出现无法解决的分歧时，停止受影响的步骤，向 Ego 报告缺口、影响及需要作出的决定。需新披露判断时先停交，按 DecideAuthority 处理。普通澄清无需逐轮上报，期限、越权等风险不得等到对话结束才报告。
+
+**汇报与处置**
+
 1. Bot 或 Worker 经 SharedRecord 提交必要事实、依据、影响和所需协助。常规进展按约定汇总，期限风险、阻碍及越权风险及时报告，停止受限动作。State 经 RecordEvent 核对实际来源、工单或原信号及版本，重复报告复用处理结果，关联不明时先核实。
-2. Ego 将知会并入进展，风险按 DecideAuthority 处理。求助只依据本项获准信息经 State 答复并保留关联回执，不为答复调取未授权资料。涉及他项时由 Ego 协调，仅返回 ProjectView 允许的结论。
+2. Ego 将知会并入进展，风险按 DecideAuthority 处理。需协调的求助只依据本项获准信息经 State 答复并保留关联回执，不为答复调取未授权资料。跨事务协调仅返回 ProjectView 允许的结论。
 3. Ego 对照原委托核实实际交付人、接收对象、成果版本和交付凭据。身份或范围不符时保留原始回执并核查，不改派工归属。收件确认不能代替验收。独立新信号交 Triage。答复关联原问题，未解决的阻碍继续跟踪，重复回执不触发新工作。报告和答复均不授予权限。
 
 ## [decision] PromoteRole · 判断是否需要具名 Bot
