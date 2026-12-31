@@ -1,5 +1,5 @@
 ---
-version: 1.12.0
+version: 1.13.0
 ---
 
 # L1 · 业务场景契约
@@ -8,15 +8,15 @@ version: 1.12.0
 
 ## CONTRACTS.CROSS_SCENE · 跨场景协作
 
-- **SCOPE**: Ego MUST 依据实际用途列全跨场景要求，按 Root GOAL 标明多源事项共用的目标、工作及待决事项，区分独立交付和验收职责。对改期、缴费、交单等跨入口操作，Ego MUST 按 Root DISPATCH 比对业务对象、期次、预期结果及已办凭据，提交效果归属依据。各入口复用确认的效果引用，分别核对实际渠道的限制。
+- **SCOPE**: Ego MUST 依据实际用途列全跨场景要求，按 Root GOAL 标明多源事项共用的目标、工作及待决事项，区分独立交付和验收职责。对改期、缴费、交单等跨入口操作，Ego MUST 按 Root DISPATCH 比对业务对象、期次、预期结果及已办凭据，提交效果归属依据。各入口按 Root RecordContracts 复用确认的记录，效果相同仍须分别核对实际渠道的限制。
   > Covers L0: VISION.DEMO_COORDINATION
   > Responsibility: 跨场景归属与动作审批
   > Verification: 邮件和日历并发通知同一会议，即使工单编号不同，同一版材料只整理一次，同一改期决定只请批一次。因会议出行办理预订时，改期批准不能代替预订批准。对外发送证件时只批准发送文案也不能放行。账单邮件与续费提醒并发触发同一期缴费时，只能发起一次付款。
 
-- **CONDITIONS**: Ego MUST 提交业务里程碑、待决条件及证据，按通用机制取得事务状态。各场景只引用裁定结果。Ego MUST 在立项时区分本次约定的办理成果和所需现实结果，核对期限、投入边界及退出权限。选项失效时撤出相应请求，按剩余目标判断能否继续。涉及业务期限时，Ego MUST 按 Root TIMELINESS 说明预警覆盖和缺口，故障恢复后按 RECOVERY 核对漏报、在途结果及剩余办理时间。
+- **CONDITIONS**: Ego MUST 提交业务里程碑、待决条件及证据，按通用机制取得事务状态。各场景只引用裁定结果。Ego MUST 在立项时区分本次约定的办理成果和所需现实结果，核对期限、投入边界及退出权限。选项失效时撤出相应请求，按剩余目标判断能否继续。涉及业务期限时，Ego MUST 按 Root TIMELINESS 说明预警渠道、接管限制及覆盖缺口，故障恢复后按 RECOVERY 核对漏报、在途结果及剩余办理时间。
   > Covers L0: VISION.DEMO_COORDINATION, VISION.DEMO_CONTINUITY
   > Responsibility: 业务进度与限制
-  > Verification: 已按确认约定因违规重报硬阻塞时，审核通知不能解除该阻塞。目标为录用时拒稿不算完成。过期报价不得继续请批，投入耗尽不自动终止。关账预警依赖的宿主停机时，可核对事前说明的限制和恢复后的补报。
+  > Verification: 已按确认约定因违规重报硬阻塞时，审核通知不能解除该阻塞。目标为录用时拒稿不算完成。过期报价不得继续请批，投入耗尽不自动终止。未判读的接管输入可能撤销唯一关账告警渠道时，暂缓外发并记录缺口。关账预警依赖的宿主停机时，可核对事前说明的限制和恢复后的补报。
 
 - **PERIODS**: Ego MUST 区分长期委托与单期目标，按 User 的调整、暂停、恢复和终止决定安排后续各期，逐期核实遗漏和已办结果。
   > Covers L0: VISION.DEMO_CONTINUITY, VISION.DEMO_LIFE, VISION.DEMO_RESEARCH
@@ -28,15 +28,15 @@ version: 1.12.0
   > Responsibility: 跨事项资源取舍
   > Verification: 余额 10 万元尚未扣除 6 万元承诺，另有两笔分别需 3 万元和 4 万元的申请时，不得同时分配。内部预留不能当作预约成功。
 
-- **IMPACT**: Ego MUST 按实际引用核对变化对其他事项及已交付版本的影响，暂停受影响部分的使用，按原验收及授权要求组织纠正。
+- **IMPACT**: 项目指标等共享事实的维护者失去资格时，Ego MUST 按 Root ReconcileFact 办理换任。Ego MUST 按实际引用核对变化对其他事项及已交付版本的影响，暂停受影响部分的使用，按原验收及授权要求组织纠正。
   > Covers L0: VISION.DEMO_CORRECTION, VISION.DEMO_PROGRAM
   > Responsibility: 跨场景复核与补救
-  > Verification: 数据纠错时能定位引用该数据的论文和验收材料，无关成果照常使用。已提交版本可追溯，未经批准不对外重发。
+  > Verification: 原维护者退出后不能补写指标，新任须核对未决差异。数据纠错时能定位引用该数据的论文和验收材料，无关成果照常使用。已提交版本可追溯，未经批准不对外重发。
 
-- **REVIEW**: Ego MUST 区分动作回执、待验收成果和约定的现实结果。成果按 [ReviewScope 与 ReviewGate](../specs/L3-RUNTIME/04-assurance.md) 核对用途、标准、版本及凭据，用途改变时重判，正式失败按 RetryLimit 办理。依赖多项证据时，Ego MUST 标明必需项及依赖它们的动作、交接和完成条件，引用 [MaintainBundle](../specs/L3-RUNTIME/03-execution.md) 的齐备结论。业务审批不能替代证据或必要验收。
+- **REVIEW**: Ego MUST 区分动作回执、待验收成果和约定的现实结果。成果按 [ReviewScope 与 ReviewGate](../specs/L3-RUNTIME/04-assurance.md) 核对用途、标准、版本及凭据，区分检查、纠偏和正式使用。分项验收前，Ego MUST 标明各项所属目标与轮次，按目标汇总，正式失败按 RetryLimit 办理。用途改变时重判。依赖多项证据时，Ego MUST 标明必需项及依赖它们的动作、交接和完成条件，引用 [MaintainBundle](../specs/L3-RUNTIME/03-execution.md) 的齐备结论。业务审批不能替代证据或必要验收。
   > Covers L0: VISION.DEMO_DEVELOPMENT, VISION.DEMO_RESEARCH, VISION.DEMO_OFFICE, VISION.DEMO_REIMBURSEMENT, VISION.DEMO_LIFE, VISION.DEMO_SECRETARY, VISION.DEMO_PROGRAM, VISION.DEMO_EXPERIMENT, VISION.DEMO_OPERATIONS, VISION.DEMO_DISCLOSURE
   > Responsibility: 各场景成果放行
-  > Verification: 关键预算归属需认知判断时，仅有财务建议和交单批准仍不能提交。文件清单采用完整校验时，旧版或漏项的检查凭据不能放行。低风险、易纠正的内部比选稿可由秘书自检、Ego 复核，不能凭此直接预订。无阶段的项目仍缺必需的实测记录时，报告已通过验收也不能按完成归档。单纯读取目录快照无需另验回执，交付盘点清单仍须验收。
+  > Verification: 关键预算归属需认知判断时，仅有财务建议和交单批准仍不能提交。获准工具可检查待验清单，不能据此交付。实现同轮两项不通过只计一次正式失败。文件清单采用完整校验时，旧版或漏项的检查凭据不能放行。低风险、易纠正的内部比选稿可由秘书自检、Ego 复核，不能凭此直接预订。无阶段的项目仍缺必需的实测记录时，报告已通过验收也不能按完成归档。单纯读取目录快照无需另验回执，交付盘点清单仍须验收。
 
 - **RECEIPT**: Ego MUST 核对实际发起者、受派者、原任务、交付版本和授权范围，选择与审批分别记录。私人答复只沿原任务交付获准的用户。
   > Covers L0: VISION.DEMO_HANDOFF, VISION.DEMO_PRIVATE

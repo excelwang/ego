@@ -1,5 +1,5 @@
 ---
-version: 1.10.0
+version: 1.11.0
 ---
 
 # L3 · 科学研究与学术成果
@@ -19,7 +19,7 @@ Implements: [Role: ROLES.Demo.Ego]
 1. 围绕科学问题明确检索范围。首次检索、获准来源更新或约定复查时，按需委派 Worker 筛选文献并更新研究脉络。持续检索按 ObserveSignal 关联主题、来源、期次与上次覆盖时点。Ego 从截稿与返修期限倒推修改、出处核查、双盲评审、格式检查和审批耗时，按 WatchTiming 设定提醒，预计来不及时说明影响和补救。
 2. 组织整理已有研究、拟主张的贡献、论证链、实验依据与缺口。User 可在立意或逻辑推演处接管。按 ReviewScope 记录各阶段验收安排。核心立意获 User 确认、必要论据齐备且所需验收通过后，按 Handoff 交付写作依据，撰写、出处核查与双盲评审分别委派。优先复用已获批且合格的写作 Bot，无此角色时由 Worker 承担一次性写作。确需长期积累才按 PromoteRole 请批。待批或驳回不建档，不中断获准的写作工单。依据修正时按 AssessImpact 追查受影响的稿件、技术材料和项目报告。已投稿的版本单独留证，撤稿或发出更正均须 User 另批。
 3. 写作者提交稿件与证据映射后，先由独立 Worker 按 ResearchEvidence 核查出处。通过后由获准的本地执行者核实匿名性。需处理作者身份、单位或附件属性时，由[机要秘书](06-secretary.md)按 [RedactMaterials](../../specs/L3-RUNTIME/07-confidential-admin.md) 在本地脱敏。Ego 核对匿名稿件、匿名证据与获准范围后按 ProjectView 交付，另派 Worker 双盲评审。两项检查均关联稿件版本。内部初审与复审按 TrackReview 留证。内部评审意见按 ResearchEvidence 匿名回传，返修轮次同样适用。匿名证据不足按 ResearchEvidence 处理。
-4. 按目标格式检查稿件。按 MaintainBundle 为本轮投稿关联同版稿件的出处核查、双盲评审和格式检查凭据，返修时另列修改对照及回复信。任一必要检查未通过或提交材料不齐时不得投稿。修订后复核受影响的结论，按 RetryLimit 处理连续失败。需机械排版时按 AssignSecretary 派工，已锁定版本的修改须先经 RequestChange。
+4. 按目标格式检查稿件。按 MaintainBundle 为本轮投稿关联同版稿件的出处核查、双盲评审和格式检查凭据，返修时另列修改对照及回复信。任一必要检查未通过或提交材料不齐时不得投稿。修订后按 AssessImpact 复核受影响的结论，正式失败按 Root ReviewScope 汇总，评审问题按 TrackReview 追踪。需机械排版时按 AssignSecretary 派工，已锁定版本的修改须先经 RequestChange。
 5. 投稿需恢复作者信息时，由现任机要秘书在重新核对本次权限后按 [RestoreFields](../../specs/L3-RUNTIME/07-confidential-admin.md) 生成独立还原件，按稿件对应的时点引用 Ego 核实的任职信息，核对作者、单位和附件。Ego 另行安排核实专业内容未变并复查受影响的验收项。按 Handoff 交付核验通过的版本。首次投稿和每轮返修均向 User 呈现目标、稿件版本与附件清单，返修时附修改对照及回复信。按 PrepareInvention 核对适用的跨成果披露限制，取得本次明确批准并核对实际提交内容后才可按 ExecuteAction 提交。目标或材料改变须重新核验与请批。
 6. 投稿回执只证明已提交。跟进外部审稿状态和最终决定，外部通知不能触发反省。收到返修意见时逐条记录原文及拟议取舍，User 可在此接管。涉及冻结内容时先按 RequestChange 办理，改变核心立意须重新取得 User 确认。
 7. 逐条关联实际修改位置或不采纳理由、回复信段落及复核结果。遗漏答复或回复与稿件不符时不放行。返修稿回到第 3 步，沿用仍适用的证据，复核受影响的内容。
@@ -59,7 +59,7 @@ Implements: [Role: ROLES.Demo.Ego]
 | 出处核查 | 当前稿件、引用原文、实验记录与比对依据 | 逐条核对引用、数据及对比结论，区分原始依据与结论不符、缺少可核实出处，任一情况均不通过 |
 | 双盲评审 | 含可核验证据的匿名稿件及冻结标准 | 逐项审查创新性、实验漏洞、逻辑跳跃和图表自洽性，按 VerifyResult 给出通过依据、未达标项或证据缺口 |
 
-不得由写作者自验。出处核查者只取得核实所需的原始依据，不能把核查上下文交给双盲评审者。双盲评审另派未接触作者身份、草稿、作者辩护和偏好档案的 Worker。存在反查线索时停止并报告隔离失败。缺证先补匿名证据。无法匿名时，Ego 按 ReviewScope 仅将约定允许分离的原始凭据核对交给获准的独立核验者。不得以其结论代替双盲学术判断。双盲判断仍缺证时不放行。
+不得由写作者自验。出处核查者只取得核实所需的原始依据，不能把核查上下文交给双盲评审者。双盲评审另派未接触作者身份、草稿、作者辩护和偏好档案的 Worker。存在反查线索时停止并报告隔离失败。缺证先补匿名证据。无法匿名时，Ego 按 ReviewScope 先标明原始凭据核对与双盲判断各自的验收目标、轮次和范围，仅将约定允许分离的原始凭据核对交给获准的独立核验者。不得以其结论代替双盲学术判断。双盲判断仍缺证时不放行。
 
 **匿名回传。** Ego 保留原件和版本，核对写作者获准查看的意见、证据缺口及修改要求。按实际材料选择办理方式。
 - 已有匿名反馈且可核实当前版本的隔离依据时，Ego 复核正文、批注、附件属性、署名及可解析引用，按 ProjectView 回传。无需设岗或另派秘书。
@@ -84,8 +84,9 @@ Implements: [Role: ROLES.Demo.Worker]
 ## [workflow] TrackReview · 内部初审与逐项复审
 
 Implements: [Role: ROLES.Demo.Worker]
+Implements: [Role: ROLES.Demo.Ego]
 
-> Covers L1: CONTRACTS.RESEARCH.BLIND, CONTRACTS.RESEARCH.REVIEW_TRACK, CONTRACTS.RESEARCH.REVISION
+> Covers L1: CONTRACTS.RESEARCH.BLIND, CONTRACTS.RESEARCH.REVIEW_TRACK, CONTRACTS.RESEARCH.REVISION, CONTRACTS.CROSS_SCENE.REVIEW
 
 **Rationale**: 保留每轮判断可以看清修改解决了哪些问题。
 
@@ -93,7 +94,7 @@ Implements: [Role: ROLES.Demo.Worker]
 
 1. 初审只读 ResearchEvidence 允许的输入，不含任何先前判断。记录稿件版本、范围、主要贡献、最强支持和反例、总体建议与置信度。按适用标准检查假设、推导、对照、统计和复现条件。对实质缺陷、证据缺口、表达建议分别编号，说明位置、影响和可核实的解决条件。不得改稿、代写回复或投稿。
 2. Ego 按 ResearchEvidence 组织匿名回传。作者按编号交付修改位置、证据或异议，Ego 记录采纳、反驳或待核理由。复审仍按 ProjectView 隔离。把可验证的修改和证据纳入匿名成果，评审者只取得匿名成果与冻结标准，不传作者自评、辩护或往轮结论。
-3. 评审 Worker 对新版本独立给出逐项判断。Ego 依据位置、判据和对应证据映射到原编号，记录已解决、部分解决、未解决或无法核实。映射不清时保留待核，新问题另编号。保留分歧和各轮原文，不以总体建议替代 VerifyResult 或放行失败的必要检查。仅在正式验收不通过后按 RetryLimit 安排修正与复验，意见条数和期刊返修轮次不直接计作重试次数。
+3. 评审 Worker 对新版本独立给出逐项判断。Ego 依据位置、判据和对应证据映射到原编号，记录已解决、部分解决、未解决或无法核实。映射不清时保留待核，新问题另编号。保留分歧和各轮原文，不以总体建议替代 VerifyResult 或放行失败的必要检查。Ego 按派发前确定的验收目标与轮次汇总分项结论，正式不通过后按 RetryLimit 安排修正与复验。意见条数、内部复审次数和期刊返修轮次均不直接计作重试次数。
 
 ## [workflow] PrepareInvention · 技术材料与披露核对
 

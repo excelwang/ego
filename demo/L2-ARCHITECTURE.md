@@ -1,5 +1,5 @@
 ---
-version: 1.12.0
+version: 1.13.0
 ---
 
 # L2 · 业务场景分工
@@ -51,7 +51,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 ## 跨场景权责
 
-[场景任务流程](README.md)供智能体按需组合。下表列出应提交的业务依据与 [Root 通用流程](../specs/L3-RUNTIME/01-affairs.md)的对应关系。各场景直接引用 Root 的裁定和凭据。
+[场景任务流程](README.md)供智能体按需组合。下表列出应提交的业务依据与 [Root 通用流程](../specs/L3-RUNTIME/01-affairs.md)的对应关系。各场景提供目标、工作、决定和效果各自的匹配依据，由 Root 各入口按 [RecordContracts](../specs/L3-RUNTIME/06-records.md) 查重登记。
 
 | 场景提供 | 统一处理入口 | 场景可引用的结果 |
 |---|---|---|
@@ -60,16 +60,16 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 改期、付款或交单的业务对象、期次、预期结果与线下凭据 | DecideAuthority、ExecuteAction | 经核对的效果引用、已有结果或须重判的归属 |
 | 持续委托、例外、期次、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
 | 时间、额度、承诺及使用量 | AllocateResource、Prioritize | 余量、冲突与调整依据 |
-| 事实、成果版本和实际引用 | AssessImpact | 受影响范围、复验与纠正依据 |
+| 事实来源、维护资格、未决差异、成果版本与下游引用 | ReconcileFact、AssessImpact | 唯一维护者、受影响版本、复验与纠正依据 |
 | 原委托、实际交付、问题及回执 | HandleReport、SharedRecord | 原单关联、答复与验收依据 |
 | 各来源、汇总用途与实际接收者 | ProjectView | 按组合结果核准的视角或拒绝原因 |
 | 里程碑、待决项、阻塞原因、现实凭据 | Transition | 事务主状态及未决条件 |
-| 操作后果、业务限制、所需批准 | DecideAuthority、ActionGrant、ExecuteAction | 有效授权结论与动作记录 |
+| 操作后果、业务限制、所需批准 | DecideAuthority、ActionGrant、ExecuteAction | 统一授权结论、对应许可及实际发起凭据 |
 | 事由、适用材料、独立证明要求与依赖环节 | MaintainBundle | 当前齐备结论、缺口和补件责任 |
-| 待交付成果的用途、风险、版本与标准 | ReviewScope、ReviewGate | 成果放行依据。动作回执和现实结果分别按 ExecuteAction、CloseAffair 核实 |
+| 成果用途、版本、风险、标准、分项所属目标与轮次 | ReviewScope、ReviewGate、RetryLimit | 检查或修正范围、目标汇总结论与放行依据 |
 | 中断的修正、候选版本与未验证项 | RecoverAffair、RetryLimit、RunAssignment | 原次接续或结算依据、剩余限制 |
 | 关联事项、介入请求、实际提醒与可比依据 | UserEffort | State 核算用时、介入及打扰，Ego 解释差异 |
-| 业务期限、办理耗时、来源与通知能力 | WatchTiming、WakeAgents、RecoverAffair | 预警覆盖、漏报区间、待核效果与补救依据 |
+| 业务期限、办理耗时、来源、通知渠道与接管范围 | WatchTiming、Takeover、WakeAgents、RecoverAffair | 可用渠道、漏报区间、待核效果与补救依据 |
 | 岗位职责、能力及环境 | PromoteRole、AssignWork、RecoverAffair | 有效职责、可用范围及恢复依据 |
 | 领域做法与 Ego 反馈 | DomainReflection、ReviewOwnership、PreferenceWrite | 唯一归属及获批版本 |
 | 当次约定与领域偏好的适用范围、冲突及选择理由 | ResolveRules | 本次可采用的做法或退回原因，原档案不变 |
@@ -117,7 +117,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | CONTRACTS.RESEARCH | INVENTION | Ego | PrepareInvention |
 | CONTRACTS.PROGRAM | APPLICATION, MILESTONE, OUTPUT | Ego | ApplyProgram、TrackMilestone、ReportOutputs |
 | CONTRACTS.CROSS_SCENE | SCOPE, CONDITIONS | Ego | OfficeCycle、LifeCycle、InvoiceIdentity、ClaimMaterials、ClaimSettlement |
-| CONTRACTS.CROSS_SCENE | REVIEW | Ego | DevelopProject、ResearchCycle、LifeCycle、SurveyFiles、ClaimSettlement、TrackMilestone |
+| CONTRACTS.CROSS_SCENE | REVIEW | Ego | DevelopProject、ResearchCycle、TrackReview、LifeCycle、SurveyFiles、ClaimSettlement、TrackMilestone |
 | CONTRACTS.SECRETARY | IDENTITY | Ego、User | AssignSecretary |
 | CONTRACTS.SECRETARY | REMIT | Ego、Bot（机要秘书） | HandleConfidentialAdmin |
 | CONTRACTS.SECRETARY | PREFERENCES | Ego、Bot | HandleConfidentialAdmin、PrepareClaimForm、ResearchCycle |
