@@ -1,0 +1,140 @@
+---
+version: 1.9.0
+---
+
+# L3 · 信号与事务生命周期
+
+本组规格承接 L0 v1.11.0、L1 v1.11.0 和 L2 v1.9.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+
+## [interface] ObserveSignal · 外部信号与校验
+
+Implements: [Component: COMPONENTS.Infrastructure.Daemon]
+
+> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTROL.INTAKE, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.CONTINUITY.TIMELINESS
+
+**Rationale**: 外部事件要保留可核对的出处，后续的分诊不能改变来源。
+
+```text
+observe(原生来源, 只读对象引用, 已设条件, 时限与起算依据, 等待条件、期限或锁定基准)
+  → 变化事件 | 到期提示 | 校验凭据 | 时效告警 | 硬规则过滤 | 异常(原因, 对象引用)
+```
+
+- Ego 在 User 授权内指定关注来源和条件，尚未立项的机会与风险也可产生新信号。已承担的事务另行登记等待条件、期限和锁定对象，登记后不随执行者退出而失效。Daemon 7×24 持续监听，不依赖 User 在线或工单存活。只做确定性过滤或比较，不代替 Ego 决定放弃事务。
+- 变化、约定反馈和期限事件进入 RecordEvent，经 Triage 评估。中断时记录最后可核实的时间、受影响对象和缺口，供 Ego 与 User 查阅。恢复后从最后已核实处补查，按原事件引用去重。补查不全时保留缺口，禁止把缺少结果判为校验通过。无法取得原始资料时返回异常，不以内部推断补写外部事实。
+- 按冻结时记录的算法复算锁定内容哈希。发现与获批基准不符，立即报告对象与差异，按 ProtectAsset 阻塞。校验缺少依据时不得签发通过凭据。
+- Daemon 为每次观察保留可核实的来源时间、首次发现时间和监听中断区间。发现即将或已经超限时输出时效告警，补查沿用原始时间。业务事件去重不丢弃延误证据。
+
+## [decision] WatchTiming · 监听时效判断
+
+Implements: [Role: ROLES.Action.Ego]
+
+> Covers L1: CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.AUTHORITY.ESCALATE
+
+**Rationale**: 到期前收到通知仍可能来不及处理。
+
+1. 每项 Watch 启用及风险、期限或来源能力变化时，Ego 明确从来源事件到首次发现的最大时长、从发现到应上报事项首次向 User 发出的最大时长，以及单次可容忍中断时长。记录起算依据、适用范围和版本。定时提醒从约定触发时点起算。需要预留处置时间时，发现及适用的上报均不得晚于截止时间减去所需处置时间。新约定不追溯消除已发生的延误。
+2. Ego 根据 ObserveSignal 和实际报告凭据分别核对时限。以向 User 发出为上报时点，无须等待阅读。中断从可核实的中断起点算至恢复或当前时刻，起点不明时从最后核实处评估可能影响。缺少时间依据时标明未知，已有证据足以认定超时的仍记超时。
+3. 来源能力不足、剩余时间不足或中断预计超限时立即报告，无需等待实际逾期。已超时同样立即报告影响、缺口和可行补救，需本人决定时交 DecideAuthority。State 保留原时限、报告及补查结果，供 InspectAffair 查阅。
+
+## [interface] RecordEvent · 记录真实来源
+
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.REFLECTION.ORIGIN, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY
+
+**Rationale**: 相同内容由不同主体提供时，反省资格不同。
+
+```text
+append(实际来源, 时间, 关联对象或新信号, 原始内容或引用)
+  → 事件引用 | 拒绝(来源不符或请求覆盖历史)
+```
+
+| 实际输入 | 记录类别 | 可供反省的主体 |
+|---|---|---|
+| User 接管、提交想法或资料、补充现实反馈、作出决定或交回 | User_Takeover | Ego |
+| Ego 向具名 Bot 发出的验收或纠偏反馈 | Ego_Feedback | 仅被指定的 Bot |
+| 其他执行结果、外部事件、异常、分诊意见 | System_Feedback | 无 |
+
+State 按实际发起方和输入方式标记并追加事件，保留原始引用。转述、摘要、重新检索不改变原事件的来源。纠错另记关联事件。同一来源的同一事件重复送达时沿用已有引用和处理进度，未处理的继续处理，已生效的不得重复立项、派工或解除等待。记录本身不具有长期规则的效力。
+
+## [decision] Triage · 取舍与投入
+
+Implements: [Role: ROLES.Action.Ego]
+
+> Covers L1: CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.ATTENTION.FILTER, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.CONTROL.INTAKE, CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.TIMELINESS
+
+**Rationale**: 一条新消息可能只是已有事务缺少的证据。
+
+1. 按 WatchTiming 核对时效，主动检查 ObserveSignal 的新信号与补查结果，识别机会、风险和期限变化，不等待 User 在线，也不自行扩大监听范围。接受未经整理的输入。最终归属由同一个 Ego 判断。接管中的想法、资料和现实反馈由 Takeover 记录后交来，已有事务的资料或反馈直接关联原事务，按原状态判断能否推进。
+2. 在立项、业务派工或业务请批前，Ego 比对原生标识、目标对象、范围、周期和完成标准。不同来源描述同一目标时保留各事件引用，共用同一事务和待办。仅共享实体或时间不足以合并。独立交付或不同周期分别立项并标明依赖，各自核验授权和完成条件。归属不清时暂停可能重复的业务派工、请批与执行。需要协助时仅按原信号引用派发分诊工单，State 按原事件和分诊目的复用在途工单或已有意见。缺少资料授权时仅就所缺权限请批，待决依据关联原信号，有事务记录时由 Transition 裁定状态。分诊意见与批准均不直接立项。
+3. State 按同一目标不可分割地查找或登记，核对候选集合版本。并发冲突时重读并重做归属判断，复用已有工作与决定，不能按入口各建一份。按目标关联原信号、分诊工单和意见，保留原来源，不转移工单权限。已归档目标仅追加独立证据，确有后续目标时另行关联。独立待评估的信号经 Transition 初始化为 PENDING_FILTER。低价值事项以放弃归档，不再派工、执行或请批。值得跟进的事项确立目标、约束、授权范围和可核实的整体完成标准。
+4. 对消耗型事务，达到满意标准即停止增加投入。对复利型事务，按已确认的高标准核验证据。两者均不得省略必要的授权和验收。
+5. 目标变更或取消时，沿依赖关系暂停冲突动作，核实在途效果，分别复核下游目标和许可。不得自动取消关联事务或撤销已发生的效果。新事项立项或既有事务的成本、风险、期限发生变化时，按 Prioritize 复核关联安排。无冲突且已获授权的工作直接推进。已有事务收到现实反馈时按 Transition 逐项核验，不能凭通知直接办结。
+
+## [decision] Prioritize · 跨事务取舍
+
+Implements: [Role: ROLES.Action.Ego]
+
+> Covers L1: CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.ATTENTION.PRIORITIES, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.REFLECTION.APPLICATION
+
+**Rationale**: 资源有限时，选择一项工作也会改变其他事项的成本和风险。
+
+1. 找出共享资源、期限或承诺的事务。按 ResolveRules 核对已确认目标、长期取舍及现实限制，逐项比较收益、风险、期限和推迟其他工作的代价。
+2. 能在授权内调整时，记录排序、理由、受影响的事项和调整后的安排，同步相应的监听条件。调整不能跳过冻结约定、审批或验收。
+3. 涉及 User 保留决定、已确认承诺或无法权衡的冲突时，维持原约定，暂停冲突动作，按 DecideAuthority 一并呈现可选安排及各自后果。把同一待决事项关联到受影响的事务，按 Transition 分别保留其余限制。User 拍板后按最新事实和授权重新核对。
+
+## [algorithm] Transition · 事务六态
+
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.UNBLOCK, CONTRACTS.AUTHORITY.STOP, CONTRACTS.ASSURANCE.LOCK, CONTRACTS.CONTINUITY.STATUS
+
+**Rationale**: 同样处于停顿的事务，可能分别缺少批准、现实结果或纠偏。
+
+```text
+transition(事务引用, 当前状态, 触发事件, 有权决定者, 证据)
+  → 新状态与理由 | 保持原状态并记录未满足的条件
+```
+
+State 仅通过本流程初始化和更新事务主状态。每次按最新版本合并全部有效条件，冲突时重读重算。业务里程碑、工单结果与实体状态只作输入，不能覆盖主状态。各视角读取同一裁定。
+
+| 当前状态 | 受理条件与去向 |
+|---|---|
+| PENDING_FILTER 待过滤 | 分诊需要 User 决定时进入 AWAITING_USER。Ego 立项后进入 IN_PROGRESS，放弃则进入 ARCHIVED 并注明放弃 |
+| IN_PROGRESS 推进中 | 需要 User 决定或越出授权时进入 AWAITING_USER，触及硬红线或达到 RetryLimit 的阻塞条件时进入 BLOCKED，等待约定所需的现实结果时进入 AWAITING_PHYSICAL，满足 CloseAffair 时以完成归档，User 明确终止时以终止归档 |
+| AWAITING_USER 待决定 | User 在接管时解决待决事项后，按下述状态优先级确定去向。拒绝一项操作不等于批准替代操作。User 明确终止时以终止归档 |
+| BLOCKED 异常阻塞 | 按下述人工解除规则逐项解除阻塞，再按状态优先级确定去向。User 明确终止时以终止归档 |
+| AWAITING_PHYSICAL 待现实反馈 | 按下述来源规则核实后，有剩余工作则进入 IN_PROGRESS，已满足 CloseAffair 则进入 ARCHIVED。User 可明确终止 |
+| ARCHIVED 已归档 | 原事务只读。后续反馈独立记录，确需新工作时交 Triage 判断 |
+
+**人工解除。** 每项阻塞分别核对以下条件。
+
+1. Ego 提供针对该项阻塞的 User 接管决定或经核实的人工纠偏记录。State 核对处置人、处置内容与本次阻塞的对应关系。仅进入接管、无关决定或以往的处置记录均不满足条件。
+2. Ego 提供阻塞原因已消除的复核依据。自动复核结果只能证明当前情况，不能替代人工处置。连续验收失败还须满足 RetryLimit 的新增授权要求。
+3. State 仅解除上述条件均满足的阻塞项。任一项未解除则保持 BLOCKED。全部解除后按状态优先级重新判断，不得跳过待批事项、现实等待或尚未完成的立项判断。
+
+**现实结果。** 开始等待时，Ego 依据事务或阶段的有效约定确定等待对象、预期结果和本次等待的匹配条件，由 State 登记。仅有内部工单尚未完成时，不进入 AWAITING_PHYSICAL。
+
+State 仅接受 User_Takeover 中经核实的现实反馈或经核实的外部原生权威凭据，逐项核对登记内容。仅有接管、批准或交回记录不能证明现实结果。每份凭据仅解除能唯一匹配且已满足的条件。仍有缺口时保留相应等待，全部满足后才可清除本次现实等待条件。外部凭据保留 System_Feedback 身份，不触发反省。转述、无关或重复凭据不推进事务。相互矛盾的结果需核实后再采用，确需 User 裁决时保留现实缺口并转 AWAITING_USER。
+
+**状态优先级。** 下列规则优先于单一触发的状态表。
+
+1. 先核对事件关联的事务与当前状态。未归档事务即使正在等待，也须在发生锁定资产越权改动时转为 BLOCKED，保留原等待条件。已归档记录保持只读，对越权尝试单独告警。
+2. 除归档终态外，多个条件并存时依次呈现硬阻塞、待 User 决定、待现实结果，保留其他未决条件。任一活动态新增硬阻塞或待批事项时可进入对应状态。收到反馈先留证，不越过仍然有效的限制。解除一个条件时重算其余条件，不能短暂放行。
+3. 解除待批或阻塞条件后，若无其他限制且 User 未明确终止，尚未完成立项判断的信号回到 PENDING_FILTER，由 Ego 继续分诊。只有已立项的事务才恢复 IN_PROGRESS。仅批准 Worker 读取分诊所需的敏感资料不构成立项。
+4. User 明确终止时从任一非终态按终止归档，保留在途动作、告警和未决记录。终止不表示外部效果撤销。未列明的转换、缺少凭证的恢复和无关反馈不能推进事务。
+5. 记录状态、原因、证据引用和未决条件。放弃和终止均须保留原因、实际进展和已发生的效果，向 User 可见，不计入完成。
+
+## [workflow] CloseAffair · 核验整体结果
+
+Implements: [Role: ROLES.Action.Ego]
+
+> Covers L1: CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.ASSURANCE.REVIEW_REQUIRED
+
+**Rationale**: 工单完成或动作成功只说明局部工作有了结果。
+
+**Steps**
+
+1. 按当前有效的整体完成标准逐项核对产物、验收结论、未决变更和必要的现实结果。State 按 ReviewScope 核对所依赖成果的放行依据，无阶段事务同样适用。若采用阶段，只有已过门禁的里程碑可作为完成依据。
+2. 缺少证据时说明缺口，继续办理或依 Transition 等待。提交动作的回执不能代替其后应发生的现实结果。
+3. 全部满足时由 Ego 给出完成结论，State 经 Transition 保留依据并只读归档。终止与放弃按 Transition 分别归档。归档本身不触发偏好写入。伴随的 User 接管输入交 AttributeInput，Ego 对具名 Bot 的验收反馈交 DomainReflection，二者分别保留来源。
