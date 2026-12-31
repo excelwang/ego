@@ -1,10 +1,10 @@
 ---
-version: 1.16.0
+version: 1.17.0
 ---
 
 # L2 · Ego 逻辑架构
 
-依据为 L0 v1.15.0 与 L1 v1.18.0。下文规定决策、执行、维护和核验分别由谁承担。末尾的责任索引逐项对应 L1。
+依据为 L0 v1.15.0 与 L1 v1.19.0。下文规定决策、执行、维护和核验分别由谁承担。末尾的责任索引逐项对应 L1。
 
 User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执行。系统可以在没有预设具名 Bot 的情况下独立运行。Daemon 持续监听，State 管理共享记录和访问边界，Tool 执行获准的原子动作。Ego 使用本地模型。角色身份、资料权限和长期偏好维护权分别确定，共用模型不会合并这些权利。
 
@@ -18,7 +18,7 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 **Role**: 唯一的现实主体，拥有最终决定权和注意力支配权。
 
-- **Observes**: 默认视图按 InspectAffair 高亮事务并列出尚未关联事务的待决请求。User 也可查看个人时间投入与介入统计、监听时效与缺口、例行汇总、事务进展、原始证据、交接成果、证据包和包含全部全局及领域偏好的统一视图。
+- **Observes**: 按 InspectAffair 查看进展、待决事项、原始证据、交接与投入，按 PreferenceReview 审阅全部长期偏好。
 - **Decides**: 决定授权边界、例外取舍与事务去留，事前审批拟设的具名 Bot 及职责范围，对全局和领域的长期偏好逐条事前审批，随时纠正或否决。可追溯每项决定实际采用的偏好及其变更依据。决定长期委托的范围、调整与终止，批准具名 Bot 职责扩展，保留未委托的退出决定。
 - **Acts**: 以 Ego 身份一键接管全局、事务、阶段或工单。可在尚无事务时提出想法，也可提交文字、图片和文档，补充现实反馈、下令、发起变更、审批或改向。查看记录无需接管，也不引入常规问答入口。
 
@@ -44,7 +44,7 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 **Role**: 默认的临时执行者。一次任务结束后不保留私有长期记忆。分诊、执行和独立评审是不同委派，同一成果的执行与独立验收由不同参与者承担。
 
-- **Observes**: 仅看到本次任务的只读资料。配置隔离范围的评审不得取得上游执行过程和执行者偏好档案。匿名或对抗评审只看到匿名成果、已确认标准和必要的匿名证据，无法取得执行者身份或自述。
+- **Observes**: 仅看到本次任务的只读资料。评审资料按 ProjectView 隔离，匿名或对抗评审只接触匿名成果、已确认标准及必要的匿名证据。
 - **Decides**: 在工单范围内选择执行方法。独立验收时分别判断证据是否充分、实际结果是否达标。任何一项未达标、缺证、漏检或降标均不通过。分诊意见交由 Ego 取舍。
 - **Acts**: 返回产物引用、可核实证据、异常和已排除的做法。发现约定矛盾时暂停相关工作并提交变更请求。验收者给出独立结论，Ego 据此把关。
 - **边界**: 无反省权和偏好写入权。不得修改冻结资产，也不得从其他任务私下继承规则。
@@ -86,7 +86,7 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 #### State
 
-**Component**: 分别保存事实、事务、授权和偏好记录，按身份和用途提供只读资料，强制执行唯一写入权、冻结保护和交接限制。统一核验事务转换、执行绑定、资源与重试上限、审批及最低验收要求。按 Ego 的归属判断核验目标、工作和业务效果的候选集合并查重，复用有效决定，统一核算用户投入。
+**Component**: 分别保存事实、事务、授权和偏好记录，按身份和用途提供只读资料，强制执行唯一写入权、冻结保护和交接限制。统一核验事务转换、执行绑定、资源与重试上限、审批及最低验收要求。按 RecordContracts 统一核对版本、查重和登记，按 UserEffort 核算用户投入。
 
 - **Type**: System
 - **Input**: 带来源的输入与反馈、事务决定、授权依据、事实维护者提交的核实结果、偏好提案与逐条审批、成果引用、验收证据和动作结果。
@@ -99,11 +99,11 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 |---|---|---|
 | 外部原生事实与正式制度 | 对应外部原生系统 | 在授权内引用或查阅镜像。内部判断不能静默覆盖原始事实 |
 | 个人事实及其适用期间 | Ego 核实后统一维护 | 其他参与者按授权引用适用时点的记录，发现矛盾时提交证据 |
-| 其他共享事实 | Ego 明确的唯一内部维护者 | State 核验身份和版本，拒绝其他角色覆盖或另立现行副本 |
+| 其他共享事实 | Ego 指定唯一维护者并负责换任 | State 按 ReconcileFact 核验资格和归属版本，保证同一时点至多一方可写 |
 | 事务约定与决策 | Ego，接管期间由 User 以同一身份行使 | Bot、Worker 只读，修改已确认约定只能提出变更请求 |
 | 目标与事务归属 | Ego 判断，State 统一登记 | 多入口只引用同一事务，独立目标之间仅建立关联 |
 | 事务主状态 | State 仅经 Transition 写入 | 业务流程提交条件及凭据，不能另设状态裁决者 |
-| 动作授权结论 | Ego 依据 User 授权统一判断 | State 绑定全部适用依据，Tool 核验并拦截，业务流程不能签发许可 |
+| 动作授权结论 | Ego 按 DecideAuthority 合并全部适用约束 | State 按 ActionGrant 签发许可，Tool 按 ExecuteAction 核验和拦截 |
 | 具名 Bot 身份 | Ego 提议职责，User 事前批准，State 唯一登记 | 同一职责共用身份和档案，各工单独立授权 |
 | 跨档案偏好归属 | Ego 审查语义，State 核验版本和唯一性 | 审查不改变维护者。维护者提交获批变更，交替按 TransferPreference 处理 |
 | 跨事务实体的标识和生命周期 | State 统一登记 | 各事务引用同一实体。登记不转移事实维护权，一次性状态变更在各事务间互斥 |
@@ -127,13 +127,13 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 
 | 边界 | 角色判断 | 系统保障 |
 |---|---|---|
-| 监听与接续 | Ego 约定监听时限、告警覆盖与补办范围 | Daemon 计时、告警和补查，State 保留处理进度与各期依据 |
+| 监听与接续 | Ego 约定监听时限、告警覆盖与补办范围 | Daemon 计时、告警和补查，State 核验告警限制并保留进度与缺口 |
 | 立项与执行 | Ego 识别目标、工作、决定及预期效果，选择最少必要的执行者 | State 分别查重并绑定委派，Daemon 管理实例，Tool 核对实际动作 |
 | 用户接管 | User 指定范围，Ego 判读冲突 | State 与 Tool 统一裁定输入受理和动作发起的先后 |
 | 用户投入 | Ego 判断重复原因、基准可比性及质量变化 | State 按 UserEffort 计次、合并时段并计算用时及差值 |
 | 资料交付 | Ego 判断组合披露风险，本地 Bot 或 Worker 核验机要成果 | State 按 ProjectView 隔离版本及引用，Tool 核验外发范围 |
-| 成果放行 | Ego 判断证据适用性、证明力、成果用途、风险与检查覆盖，独立 Worker 作专业验收 | Tool 执行确定性检查，State 按 MaintainBundle 判定证据齐备性，按 ReviewGate 核验成果放行依据 |
-| 失败与恢复 | Ego 核实实际效果及原工作能否接续 | Daemon 补查监听缺口，State 按 RetryLimit 结算次数，按 Transition 裁定剩余限制，Tool 拦截重复动作 |
+| 成果放行 | Ego 判断证据适用性、证明力、成果用途、风险与检查覆盖，独立 Worker 作专业验收 | Tool 执行确定性检查，State 按 MaintainBundle 判定证据齐备性，按 ReviewGate 区分验收访问与业务放行 |
+| 失败与恢复 | Ego 核实实际效果及原工作能否接续 | Daemon 补查监听缺口，State 按 RetryLimit 结算目标轮次，按 Transition 裁定剩余限制，Tool 拦截重复动作 |
 | 维护与交替 | Ego 审查归属，User 批准职责和偏好变更，Bot 按维护资格办理 | State 分开核验业务、维护及候任资格，按 TransferPreference 切换归属 |
 | 当次规则裁决 | Ego、Bot、Worker 判断适用性和语义冲突 | State 核验效力，按 PRECEDENCE 拒绝违反优先顺序的决定 |
 
@@ -148,7 +148,8 @@ User 保留最终决定权，Ego 统一指挥，Bot 与 Worker 在授权内执�
 | ASSURANCE | REVIEW_REQUIRED | Ego、Worker | State、Tool |
 | ASSURANCE | PROPOSE_CHANGE, APPROVER, FAILURE_LIMIT | User、Ego | State |
 | ASSURANCE | LOCK, CHANGE | User、Ego、Bot、Worker | State、Daemon |
-| ASSURANCE | BLIND_REVIEW, VERIFY | Worker | State |
+| ASSURANCE | BLIND_REVIEW | Worker | State |
+| ASSURANCE | VERIFY | Ego、Worker | State |
 | ATTENTION | PRIORITIES, DISCOVERY | Ego | State、Daemon |
 | ATTENTION | USER_EFFORT | User、Ego | State |
 | ATTENTION | ONE_IDENTITY, FILTER, QUALITY, QUIET_PROGRESS | User、Ego | State、Daemon |

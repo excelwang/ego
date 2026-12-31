@@ -1,5 +1,5 @@
 ---
-version: 1.16.0
+version: 1.17.0
 ---
 
 # L3 · 委派、资料与执行
@@ -51,7 +51,7 @@ Implements: [Role: ROLES.Action.Bot]
 
 **Steps**
 
-1. State 在一次操作中核对目标下的候选工作集合版本，按工作引用、职责、有效轮次及适用的重试引用查重，核验 AssignWork 确认的委派版本、能力、授权、事务及交接限制，按 AllocateResource 预留额度并登记工作与唯一有效执行引用。集合版本冲突时退回 Ego 重判。重复申请只返回获准查看的进度或已有交付，不重复预留、派工或授予访问权。分诊按 Triage 查重，独立维护按下述专用依据查重。
+1. State 按 RecordContracts 在一次操作中核对目标下的候选工作集合版本，按工作引用、职责、有效轮次及适用的重试引用查重，核验 AssignWork 确认的委派版本、能力、授权、事务及交接限制，按 AllocateResource 预留额度并登记工作与唯一有效执行引用。重复申请仅返回获准查看的进度或已有交付。分诊按 Triage 查重，独立维护按下述专用依据查重。
 2. Daemon 按执行引用向宿主请求一次启动。进入任务前 State 核实实际身份、位置与隔离条件，绑定工单、执行引用、ProjectView 和权限。重复实例拒绝进入。业务与分诊按下述共同步骤执行。仅在实际开始修正或复验时按 RetryLimit 计次。
 3. State 和 Tool 每次访问、提交和动作发起均核验当前绑定与适用版本。宿主隔离上下文、文件和网络，禁止跨工单读取或绕过受控入口。授权或隔离失效时立即阻断相关访问与执行。
 4. State 核对交付者、范围与版本后留存交付依据，Ego 按原委派核实内容。结束、中止、撤权或接替时 State 使旧绑定失效，Daemon 停止对应执行并清理临时环境。迟到结果只留证，真实外部效果仍须核实。
@@ -101,8 +101,10 @@ Implements: [Role: ROLES.Action.Ego]
 1. Ego 核对事实所指的对象、属性、来源和适用期间，登记唯一内部维护者。个人事实只由 Ego 维护。外部事实和正式制度保留原生权威，登记和引用不转移维护权。
 2. Bot 或 Worker 发现不一致时经 SharedRecord 提交相互矛盾的资料引用、出处和受影响步骤，暂停依赖未决事实的工作，不另立副本。不同期间的记录按办理依据选取。同一期间无法判明时保留各方证据，不按到达时间覆盖。
 3. Ego 在授权内查验依据。确需 User 判断时按 DecideAuthority 上报，获得决定后仍须核实对应事实。未核实的差异保持待核，不用审批、推断或用户偏好代替事实依据。
-4. 唯一维护者按 RecordContracts 提交核实依据、基准版本和适用期间。State 拒绝越权、版本冲突及重复现行记录，标明受影响引用。Ego 复核相关成果、证据包、验收结论和待执行动作。冻结历史保留原貌，确需修改时经 RequestChange。
+4. 唯一维护者按 RecordContracts 提交核实依据、归属版本、基准版本和适用期间。State 拒绝越权、版本冲突及重复现行记录，标明受影响引用。Ego 复核相关成果、证据包、验收结论和待执行动作。冻结历史保留原貌，确需修改时经 RequestChange。
 5. 事实更新不触发长期偏好修订。若依据来自 User 接管，原输入仍按 AttributeInput 独立归因。事实冲突、修正或适用期间变化交 AssessImpact。
+
+**非个人共享事实换任。** 维护资格或所需执行绑定失效时，State 立即拒绝旧提交。Ego 核对事实范围、来源与未决差异，指定有资格且获准访问必要依据的接任者。State 按 RecordContracts 同时核对事实版本、原归属版本和新资格，一次切换唯一写入权并更新归属版本。并发变化退回重核，原任迟到提交不得覆盖。缺位时保留记录和未决差异，暂停依赖待核事实的步骤。换任不改变事实值、适用期间、原生权威或资料权限，也不转移偏好维护权。
 
 ## [workflow] AssessImpact · 依赖变化与纠正
 
@@ -123,7 +125,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.FITNESS
+> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.FITNESS
 
 **Rationale**: 管理记录须完整保留。State 按职责限制可见内容，防止评审者获取影响独立判断的信息。
 
@@ -136,7 +138,7 @@ project(工单, 任务身份, 已获授权的用途, 实际处理位置, 当前�
 2. 从获准的目标、冻结约定引用、相关已排除做法、上游交接内容和偏好引用中按需选取。剔除未获授权的敏感内容，合并工单与交接封包的禁传范围。任一方禁止的内容都必须排除。Bot 仅可加载自己的领域档案，其他获准规则仅供引用，Worker 不取得可写档案。按 RecordContracts 核验偏好效力。维护工单按 RunAssignment 另行裁剪，待审内容仅作维护依据。
 3. 凡承担评审职责且配置了隔离范围（Isolation Mask）的工单，至少排除上游执行过程和执行者偏好档案。即使工单标为普通独立验收或未列额外禁传项，这两类信息仍不可见。
 4. 匿名或对抗评审仅提供匿名成果、已确认的标准和必要的匿名证据。获准的本地执行者按 RedactMaterials 检查身份线索、自述及可反查的引用。State 仅按核验通过的版本、用途和接收范围交付，不得通过更名或省略隔离配置放宽限制。缺证交 ReviewScope。
-5. 对正文、摘要、附件、文档属性及后续引用的每次读取应用相同限制。无法隔离时拒绝交付视角，远程认知调用另按 ExecuteAction 核验。缺少必要依据时报告缺口，不能通过开放原始管理记录补齐。每次使用须核对资格与依赖复核状态。跨事务汇总按本项委托逐一核对来源、用途和接收者，仅取必要字段。交付前由本地 Ego 结合接收范围判断组合后能否反推禁传内容，必要时裁剪后复核。State 核对通过结论与资料版本、用途及接收范围，依据不全或不匹配时拒绝交付。
+5. 对正文、摘要、附件、文档属性及后续引用的每次读取应用相同限制。无法隔离时拒绝交付视角，远程认知调用另按 ExecuteAction 核验。缺少必要依据时报告缺口，不能通过开放原始管理记录补齐。每次使用须核对资格与依赖复核状态，涉及待验成果时按 ReviewGate 核对用途。跨事务汇总按本项委托逐一核对来源、用途和接收者，仅取必要字段。交付前由本地 Ego 结合接收范围判断组合后能否反推禁传内容，必要时裁剪后复核。State 核对通过结论与资料版本、用途及接收范围，依据不全或不匹配时拒绝交付。
 
 ## [workflow] HandleReport · 汇报与协调
 
