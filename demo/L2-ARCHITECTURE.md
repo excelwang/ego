@@ -1,5 +1,5 @@
 ---
-version: 1.15.0
+version: 1.15.1
 ---
 
 # L2 · 业务场景分工
@@ -56,17 +56,18 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 场景提供 | 统一处理入口 | 场景可引用的结果 |
 |---|---|---|
 | 原信号、目标归属、期限、投入及退出依据 | Triage、CloseAffair | 分诊引用、已有或新建事务、归档结果及未结义务 |
-| 工作范围、职责、轮次及共用的决定对象 | RunAssignment、DecideAuthority | 可复用的进度、交付与决定引用 |
+| 工作范围、职责、轮次、办理依据及共用的决定对象 | RunAssignment、DecideAuthority | 可复用的进度、交付与决定引用 |
 | 改期、付款或交单的业务对象、期次、预期结果与线下凭据 | DecideAuthority、ExecuteAction | 经核对的效果引用、已有结果或须重判的归属 |
-| 持续委托、例外、期次、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
+| 持续委托、例外、新旧期次覆盖范围、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
+| 关账预警点、获准渠道和故障区间 | WatchTiming、Takeover、ExecuteAction | 同一告警的渠道切换依据、发出凭据或缺口 |
 | 时间、额度、承诺及使用量 | AllocateResource、Prioritize | 余量、冲突与调整依据 |
 | 事实来源、维护资格、未决差异、成果版本与下游引用 | ReconcileFact、AssessImpact | 唯一维护者、受影响版本、复验与纠正依据 |
 | 原委托、实际交付、问题及回执 | HandleReport、SharedRecord | 原单关联、答复与验收依据 |
-| 来源、汇总用途、实际接收者及评审职责 | ProjectView | 经组合披露与最低隔离核验的视角 |
+| 来源、汇总用途、实际接收者、评审职责及接管范围 | Takeover、ProjectView | 经组合披露与最低隔离核验的视角 |
 | 本次尝试、受理凭据、最终决定和其他未决条件 | Transition | 已结束的等待、剩余限制与事务主状态 |
 | 业务对象、资料版本、渠道、用途、候选限制的适用依据与补充要求 | DecideAuthority、ActionGrant、ExecuteAction | 统一授权结论、许可及发起凭据 |
 | 事由、适用材料、独立证明要求与依赖环节 | MaintainBundle | 当前齐备结论、缺口和补件责任 |
-| 成果用途、版本、风险、标准、验收目标与轮次、待核项及补证 | ReviewScope、RunAssignment、ReviewGate、RetryLimit | 同轮补核、正式结论、放行依据及授权周期内的额度余额 |
+| 成果用途、版本、风险、标准、验收目标与轮次、待核项及补证版本 | ReviewScope、RunAssignment、ReviewGate、RetryLimit | 同轮补核、正式结论、放行依据及授权周期内的额度余额 |
 | 原稿或候选实现、匿名副本、标准版本及逐项保真依据 | RedactMaterials、ProjectView、ReviewGate | 评审者可见材料与原件可采信的检查项 |
 | 中断的修正、候选版本与未验证项、纠偏与新增授权依据 | RecoverAffair、RetryLimit、Transition、RunAssignment | 原次接续、结算或解除失败阻塞的依据及剩余限制 |
 | 关联事项、请求、接管输入、原决定、提醒与可比依据 | UserEffort | State 分列用时、请求、主动接管、重复纠正及打扰，Ego 解释差异 |

@@ -1,10 +1,10 @@
 ---
-version: 1.20.0
+version: 1.20.2
 ---
 
 # L2 · Ego 逻辑架构
 
-依据为 L0 v1.15.0 与 L1 v1.22.0。末尾责任索引逐项对应 L1。
+依据为 L0 v1.15.0 与 L1 v1.23.1。末尾责任索引逐项对应 L1。
 
 User 保留最终决定权，本地 Ego 统一指挥。系统无需预设具名 Bot。角色、执行位置、资料权限和偏好维护权分别核定。
 
@@ -118,7 +118,7 @@ User 保留最终决定权，本地 Ego 统一指挥。系统无需预设具名 
 
 ### 跨职责协作
 
-Ego 提交业务判断，State 受保护地登记。Daemon 据有效委派管理实例，Tool 与 State 统一裁定接管输入受理与动作发起的先后。中断后 Daemon 补查，Ego 核实实际影响，State 重算剩余限制。
+Ego 提交业务判断，State 受保护地登记。Daemon 据有效委派管理实例，State 按 Takeover 统一裁定接管输入与启动、资料提供及提交生效的先后，动作发起时与 Tool 共同执行同一规则。中断后 Daemon 补查，Ego 核实实际影响，State 重算剩余限制。
 
 Ego 判断组合披露风险、证据证明力和验收需求。State 按 ProjectView 强制隔离，按 MaintainBundle 核验证据齐备性，按 ReviewGate 区分检查访问与业务放行。Tool 执行确定性检查，独立 Worker 提交专业结论。Ego 按 ReviewScope 汇总达标、未达标和待核依据，State 按 RetryLimit 登记正式结论并控制重试。
 

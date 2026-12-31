@@ -1,5 +1,5 @@
 ---
-version: 1.20.0
+version: 1.21.1
 ---
 
 # L3 · 委派、资料与执行
@@ -43,7 +43,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Role: ROLES.Action.Bot]
 
-> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.CONTINUITY.REPORT, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.REFLECTION.DOMAIN_SOURCE, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.DIVISION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.VERIFY
+> Covers L1: CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTINUITY.FACTS, CONTRACTS.CONTINUITY.REPORT, CONTRACTS.ASSURANCE.CHANGE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.REFLECTION.DOMAIN_SOURCE, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.PREFERENCE_AUTHORITY.EVIDENCE_ONLY, CONTRACTS.CONTINUITY.DIVISION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.VERIFY
 
 **Rationale**: 同一执行者可承担多项工作，每次执行只继承本次委派的权限。
 
@@ -51,13 +51,13 @@ Implements: [Role: ROLES.Action.Bot]
 
 **Steps**
 
-1. State 按 RecordContracts 对目标下的工作集合执行条件提交。按工作引用、职责、有效轮次及适用的重试引用查重，核验 AssignWork 确认的委派版本、能力、授权及适用的事务和交接限制。按 AllocateResource 预留额度，与工作及唯一有效执行引用一并登记。分诊按 Triage 查重，独立维护按下述专用依据查重。
-2. Daemon 按执行引用向宿主请求一次启动。进入任务前 State 核实实际身份、位置与隔离条件，绑定工单、执行引用、ProjectView 和权限。重复实例拒绝进入。业务与分诊按下述共同步骤执行。仅在实际开始修正或复验时按 RetryLimit 计次。
+1. State 按 RecordContracts 对目标下的工作集合执行条件提交。按工作引用、职责、有效轮次及适用的重试引用查重，同轮补核另核下述办理依据。核验 AssignWork 确认的委派版本、能力、授权及适用的事务和交接限制。按 AllocateResource 预留额度，与工作及唯一有效执行引用一并登记。分诊按 Triage 查重，独立维护按下述专用依据查重。
+2. State 按 Takeover 核准启动后，Daemon 按执行引用向宿主请求一次启动。进入任务前 State 再按 Takeover 重核，核实实际身份、位置与隔离条件，绑定工单、执行引用、ProjectView 和权限。重复实例拒绝进入。业务与分诊按下述共同步骤执行。仅在实际开始修正或复验时按 RetryLimit 计次。
 3. State 和 Tool 每次访问、提交和动作发起均核验当前绑定与适用版本。宿主隔离上下文、文件和网络，禁止跨工单读取或绕过受控入口。授权或隔离失效时立即阻断相关访问与执行。
-4. State 核对交付者、范围与版本后留存交付依据，Ego 按原委派核实内容。结束、中止、撤权或接替时 State 使旧绑定失效，Daemon 停止对应执行并清理临时环境。迟到结果只留证，真实外部效果仍须核实。
+4. State 核对交付者、范围与版本后留存交付依据，生效前按 Takeover 重核，Ego 按原委派核实内容。结束、中止、撤权或接替时 State 使旧绑定失效，Daemon 停止对应执行并清理临时环境。迟到结果只留证，真实外部效果仍须核实。
 5. 启动回执丢失、停止未确认或执行中断时保留占用，交 RecoverAffair。确认旧执行已隔离、影响已核清后，Ego 方可安排接替。State 核对原进度和接替依据，沿用原工作与轮次，另建执行绑定。已结束的委派不得重启。执行进度随 Job 保存，事务状态仍按 Transition 裁定。
 
-**同轮补核。** 评审委派已正常结束且 ReviewScope 仍有待核项时，Ego 提交原工作、待核项及满足补核条件的新依据。State 在第 1 步核对目标、轮次、成果及标准版本，确认该项仍待核且无正式汇总结论。仅为未完成范围登记后续委派，沿用原工作、轮次及适用的重试引用，保留已有检查依据。第 1 步查重时以原待核项和补核依据版本区分后续委派与已结束的委派。同一待核项已有有效委派时合并新依据，重复送达不再派工。按第 2 步重新绑定并核验独立性和资料权限，不重启旧委派。
+**同轮补核。** 评审委派已结束（正常结束或按 RetryLimit 换版结束），且 ReviewScope 仍有待核项时，Ego 提交原工作、待核项及满足补核条件的新依据。State 在第 1 步核对目标、轮次、成果及标准版本，确认该项仍待核且无正式汇总结论。以待核项及成果、标准、补核依据的版本查重。重复送达仅返回已有进度。同一项已有有效委派时合并新依据，不另行启动。仅在需要新委派时，按未完成范围登记，沿用原工作、轮次及适用的重试引用，保留已有检查依据，按第 2 步重新绑定并核验独立性和资料权限，不重启旧委派。
 
 **独立维护。** Bot 进行维护时，Ego 以 Ego_Feedback、待处理提案或有效交替关系为依据委派维护工单。State 按依据、身份、操作和版本查重，已有有效绑定时复用，按上述步骤绑定并核验维护资格或候任关系、处理环境、能力及资料许可，无需新建事务。ProjectView 只提供本次获准的维护依据。现任按 DomainReflection、PreferenceWrite 或 TransferPreference 办理，候任只可核对并确认接收。不得据此执行业务动作。待批可结束实例，获批后按新操作重新核验和绑定。撤销业务资格不撤销仍有效的维护资格。维护资格或候任关系失效时立即停止相应访问和提交，重启不恢复旧权。维护中断按 RecoverAffair 核实提交结果，未生效的变更保留原依据，不覆盖现行记录。
 
@@ -127,7 +127,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.FITNESS
+> Covers L1: CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.FITNESS
 
 **Rationale**: 管理记录须完整保留。State 按职责限制可见内容，防止评审者获取影响独立判断的信息。
 
@@ -140,7 +140,7 @@ project(工单, 任务身份, 已获授权的用途, 实际处理位置, 当前�
 2. 从获准的目标、冻结约定引用、相关已排除做法、上游交接内容和偏好引用中按需选取。剔除未获授权的敏感内容，合并工单与交接封包的禁传范围。任一方禁止的内容都必须排除。Bot 仅可加载自己的领域档案，其他获准规则仅供引用，Worker 不取得可写档案。按 RecordContracts 核验偏好效力。维护工单按 RunAssignment 另行裁剪，待审内容仅作维护依据。
 3. State 按实际评审职责强制最低隔离。所有独立验收均排除上游执行过程、执行者偏好档案和影响独立判断的内部说明。合并额外禁传项，只能加严。省略配置、空配置或更名均不降低要求。
 4. 匿名或对抗评审仅提供匿名成果、已确认标准和必要的匿名证据。获准的本地执行者按 RedactMaterials 核验，State 按 ReviewGate 的检查访问条件核对版本、用途和接收范围。缺证交 ReviewScope。
-5. 对正文、摘要、附件、文档属性及后续引用的每次读取应用相同限制。无法隔离时拒绝交付视角，远程认知调用另按 ExecuteAction 核验。缺少必要依据时报告缺口，不能通过开放原始管理记录补齐。每次使用须核对资格与依赖复核状态，涉及待验成果时按 ReviewGate 核对用途。跨事务汇总按本项委托逐一核对来源、用途和接收者，仅取必要字段。交付前由本地 Ego 结合接收范围判断组合后能否反推禁传内容，必要时裁剪后复核。State 核对通过结论与资料版本、用途及接收范围，依据不全或不匹配时拒绝交付。
+5. 对正文、摘要、附件、文档属性及后续引用的每次读取应用相同限制，提供内容前按 Takeover 重核。无法隔离时拒绝交付视角，远程认知调用另按 ExecuteAction 核验。缺少必要依据时报告缺口，不能通过开放原始管理记录补齐。每次使用须核对资格与依赖复核状态，涉及待验成果时按 ReviewGate 核对用途。跨事务汇总按本项委托逐一核对来源、用途和接收者，仅取必要字段。交付前由本地 Ego 结合接收范围判断组合后能否反推禁传内容，必要时裁剪后复核。State 核对通过结论与资料版本、用途及接收范围，依据不全或不匹配时拒绝交付。
 
 ## [workflow] HandleReport · 汇报与协调
 
