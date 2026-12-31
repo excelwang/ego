@@ -1,5 +1,5 @@
 ---
-version: 1.26.0
+version: 1.27.0
 ---
 
 # L3 · 接管、授权与例外
@@ -89,10 +89,10 @@ Implements: [Role: ROLES.Action.Ego]
 
 Daemon 按 WakeAgents 提交中断与待核引用，工单按 RunAssignment 核对旧实例。Ego 自身中断时，仅继续无需新判断且所有前置条件仍可核验的授权工作。恢复时先从 State 核对待判读接管输入、最后已确认的决定、待决请求、新事件、监听缺口和在途动作。未提交的判断重新作出，遇并发更新按最新依据重判。事务归属错误按 Triage 纠正，实体归属错误先核清效果，再按 SharedRecord 纠正。
 
-无关联事务时，沿用 RecordContracts 规定的原始依据。以下步骤中跳过 Transition 和 Resume，按原依据核实最新决定、执行资格、授权、依赖和已生效结果。确认仍有未完成工作且值得继续才可接续，无事务核验按 ReviewScope 复核投入，重新委派仍经 RunAssignment。
+无关联事务时，按 RecordContracts 重核原活动依据。不匹配时不得恢复原工作，仍须核实在途效果与未决占用。以下步骤中跳过 Transition 和 Resume，按原依据核实最新决定、执行资格、授权、依赖和已生效结果。确认仍有未完成工作且值得继续才可接续，无事务核验按 ReviewScope 复核投入，重新委派仍经 RunAssignment。
 
 1. Ego 根据异常记录、在途动作及依赖关系确定影响范围。暂停受影响的步骤，保留原始请求、真实结果和仍有效的成果。无关工作按 Transition 的限制范围继续。涉及冻结异常或连续失败时，分别执行 ProtectAsset 或 RetryLimit。
-2. 对重试核实原请求、派工和首次修正或复验的启动凭据，提交旧实例隔离、实际效果、可复用进度及剩余工作，交 RetryLimit 裁定计次和接续。涉及动作时按原引用核对 ActionGrant 记录及权威凭据，仅用获准查询核实，不重发试探。监听中断按 ObserveSignal 补查并标明缺口。
+2. 对重试核实原重试请求、对应工单或直调动作及首次修正或复验的启动凭据，提交旧实例隔离、实际效果、可复用进度及剩余工作，交 RetryLimit 裁定计次和接续。涉及动作时按原引用核对 ActionGrant 记录及权威凭据，仅用获准查询核实，不重发试探。监听中断按 ObserveSignal 补查并标明缺口。
 3. 已受理或已生效时沿用原结果，继续追踪尚缺的现实结果。确认未越界且无法再发起时按 ExecuteAction 关闭请求并释放预留。确认未执行且仍需办理时，按 ActionGrant 重核许可，以新请求关联原记录。部分生效时逐项区分已完成、未执行与未知部分，保留已发生的效果，不擅自撤销。
 4. 未知部分保持未决，Ego、Bot 和 Worker 均不得换人、换请求或另开事务重复执行，也不得宣告成功。按 Transition 保留约定的现实等待和其他限制，需本人裁决时按 DecideAuthority 上报。内部待核查本身不构成现实等待。
 5. 已归档时按 Transition 独立留证并核销，不恢复原业务。其余事务直接进入 Resume 的接续复核。更新受影响工单的 ProjectView 后才可接续。
@@ -104,13 +104,19 @@ Daemon 按 WakeAgents 提交中断与待核引用，工单按 RunAssignment 核�
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.AUTHORITY.DISPATCH
+> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.DISCLOSURE
 
 **Rationale**: 同一事务中的不同动作可能产生不同后果，授权需逐项核对。
 
 Ego 按实际后果判断可逆性、影响范围和敏感性，核对 User 保留事项、冻结约定确认者及授权范围。只有 User 能改变授权范围。委派不能扩大授权，动作可撤回也不能绕过保留决定。
 
 **候选约束。** State 按 RecordContracts 从主体、对象、来源、用途、接收者、处理位置及实际关联范围取得通用和局部约束，不按入口过滤。Ego 补充语义相关项，逐项说明适用性、冲突及排除依据。确定适用的限制不得排除。接管改向或相关主体、动作、参数、对象、用途、接收者、位置、约束、事实或后果变化时，原结论失效，重新判断。
+
+**组合披露。** 向执行者提供资料或经 Tool 共享、外发时，统一按以下判据核验。
+
+1. 本地 Ego 按接收者、用途和处理位置，核对正文、摘要、附件、元数据、参数和可解析引用，结合接收者已可见的相关内容判断能否反推禁传信息。注明来源、内容版本、可见范围、结论和依据。跨事务汇总逐源取最少必要内容，不合并工单权限。
+2. State 按实际可见内容重核各来源及整体的授权、禁传要求和判断覆盖范围。仅在版本、用途、接收者、位置和可见范围均匹配且风险已排除时通过。缺证、存疑或不匹配时停交，Ego 裁剪或重判。通过不授予外发权。
+3. 同一判断可在覆盖范围内复用。Watch 的确定性查询和基础告警可预先核定参数或字段的允许组合及取值范围，State 逐次匹配实际值和当前依据，超出范围或需新判断时停发留证。
 
 **业务效果归属。** 涉及实体的先按 SharedRecord 核实当前归属。对可能重复的效果，Ego 按目标、实体、期次和预期结果比对跨事务、跨渠道及线下凭据。独立期次分别关联。Ego 与 State 按 RecordContracts 核对候选集合并查重登记效果。已实现则沿用结果，在途、归属存疑或效果未明时先交 RecoverAffair。登记不产生许可或预留。Watch 的确定性查询与基础告警按 ObserveSignal 确定效果引用，Ego 在启用前核定适用条件，无需逐次重新判断。
 
@@ -143,11 +149,13 @@ Ego 标明决定对象、范围和适用版本。State 在请批前按 RecordCon
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.FITNESS
+> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT
 
 **Rationale**: 在实际产生外部效果的位置核验授权，避免上游误判直接造成承诺。
 
-**预留与发起共用条件。** 两个时点分别按实际参数重核 ActionGrant、执行资格、最新决定、全部前置条件及依赖版本、AssessImpact 复核结论和 AllocateResource 容量。依赖证据包或成果时，分别按 MaintainBundle、ReviewGate 核验当前用途的放行依据。缺项或失效时停止，预留不替代发起核验。
+**预留与发起共用条件。** 两个时点均按实际参数重核 ActionGrant、执行资格、最新决定、全部前置条件及依赖版本、AssessImpact 复核结论和 AllocateResource 容量。依赖证据包或成果时按 MaintainBundle、ReviewGate 核验当前用途。共享或外发均按 DecideAuthority 的组合披露判据核验实际交付内容，含普通直发、远程认知及机要交付。任一项不符即停止，预留不替代发起核验。
+
+**正式重试。** State 按实际目标、轮次和工作核对 RetryLimit 是否适用。适用时按其第 3 步关联动作与重试请求，每次启动按第 4 步核验，仅首次启动计次。纯本地路径同样适用。缺少必要关联或启动被拒时不得执行，启动不明时交 RecoverAffair。核验依据由 State 内部取得。
 
 ```text
 execute(必需的确定性参数〔含动作引用〕, 授权令牌)
@@ -155,16 +163,16 @@ execute(必需的确定性参数〔含动作引用〕, 授权令牌)
 ```
 
 1. 仅接受必需的确定性参数和授权令牌。动作引用只用于内部定位及查重。夹带事务意图、决策理由、推理过程或偏好档案片段一律拒绝。
-2. 按 RecordContracts 处理重复请求，不再发起。Tool 按 ActionGrant 核实每次新调用，包括 Ego 直调。远程模型按外部服务核验，另遵守下述远程认知输入限制。发送正文、附件及可解析引用须符合该接收者的授权，脱敏检查通过不能代替外发许可。
+2. 按 RecordContracts 处理重复请求，不再发起。Tool 按 ActionGrant 核实每次新调用，包括 Ego 直调。远程模型按外部服务核验，另遵守下述远程认知输入限制。脱敏检查通过不能代替外发许可。
 3. ActionGrant 核验未通过时拦截并记录原因，不泄露资料。Tool 依据实际访问路径与后果核实必要的停止、防重和结果核对能力，缺失或不明时拒绝执行，仅可另行办理获准的准备工作。令牌缺失、失效或范围不符时交 DecideAuthority 复核。仅对可补授权的缺项请批，禁止项只报告限制和可行替代方案。待决和阻塞条件交 Transition。涉及锁定资产越权时按 ProtectAsset 处理。
 
-   **纯本地路径。** 通过 ActionGrant 简化核验时，仅免业务效果预留与核销。执行前按 Takeover、当前权限及依赖核验，按 AllocateResource 管理适用额度。无法满足时停止。返回前重核限制、访问范围、依赖版本、资源上限和适用的 MaintainBundle、ReviewGate 条件。无论能否返回都保留审计并核销实际资源，未明部分交 RecoverAffair。内部记录变更经 RecordContracts。其他调用继续以下步骤。
+   **纯本地路径。** 通过 ActionGrant 简化核验时，仅免业务效果预留与核销。计算或读取开始前重核 Takeover 及上述共用条件，适用时按本节正式重试要求办理。无法满足时停止。返回前重核限制、访问范围、依赖版本、资源上限和适用的 MaintainBundle、ReviewGate 条件。无论能否返回都保留审计并核销实际资源，未明部分交 RecoverAffair。内部记录变更经 RecordContracts。其他调用继续以下步骤。
 
 4. State 按 RecordContracts 重核共用条件，按 DecideAuthority 关联的效果、实体及业务轮次查重，在同一次操作中按 AllocateResource 预留必要的实体、效果、容量和许可。需要效果引用但缺失或关联依据已变时退回 DecideAuthority。相同效果已预留、在途、未知或一次性变更已完成时拦截重复请求。任一条件失败均不新增占用、不消费许可、不释放已有占用。预留仅供本请求使用，仍可停止。
-5. 发起以动作首次脱离本地单方停止能力为界。Tool 在此边界与 State 按同一顺序裁定发起和限制变更，按 Takeover 核对接管限制，Watch 动作同样适用。不能排除冲突时暂缓发起，保留预留直至接续或关闭。限制解除时仅未关闭的原请求可接续本步，重复调用仍按第 2 步处理。发起前再核本请求的预留归属和全部共用条件，不允许在最后核验与越界之间插入已生效而未处理的撤权、禁止或冲突指令。无法保障时不得发起。依据变化先停止并交 DecideAuthority 复判。
+5. 发起以动作首次脱离本地单方停止能力为界。Tool 在此边界与 State 按同一顺序裁定发起和限制变更，按 Takeover 核对接管限制，Watch 动作同样适用。不能排除冲突时暂缓发起，保留预留直至接续或关闭。限制解除时仅未关闭的原请求可接续本步，重复调用仍按第 2 步处理。发起前再核本请求的预留归属和全部共用条件，适用时与 RetryLimit 的启动裁定一并生效。不允许在最后核验与越界之间插入已生效而未处理的撤权、禁止或冲突指令。无法保障时不得发起。依据变化先停止并交 DecideAuthority 复判。
 
-   **发起前关闭。** 原请求受限或许可失效时，State 仍可依处置依据或原发起者申请关闭。State 与 Tool 保证关闭和发起只能有一项生效。确认未越界且已阻止原请求再次发起后，State 在同一次更新中关闭请求并仅释放该请求的预留，不消费许可，不恢复失效授权。已发起或先后不明时不得按此释放或改发，按第 6、7 步处理。
+   **发起前关闭。** 原请求受限或许可失效时，State 仍可依处置依据或原发起者申请关闭。State 与 Tool 保证关闭和发起只能有一项生效。确认未越界且已阻止原请求再次发起后，State 在同一次更新中关闭请求并仅释放该请求的预留，不消费许可，不恢复失效授权。涉及重试时另按 RetryLimit 核销。已发起或先后不明时不得按此释放或改发，按第 6、7 步处理。
 6. 越界时登记发起并消费对应许可，保留效果占用。Tool 仅向外部传递获准的必要参数，内部动作引用、授权令牌和核验记录均不外发。Tool 不保留跨动作私有状态，返回实际结果与凭据。State 记录实际结果，确认效果已决后结清动作预留并保留一次性变更依据。持续占用和实际消耗按 AllocateResource 单独核实。
 7. 中断导致越界与否或先后关系不明时，保留占用、冻结本次许可使用状态，禁止复用和再次发起。已越界后改向、失败或结果不明均交 RecoverAffair。核实已越界时补记发起及消费，同一请求只记一次。无法核实时保持未决，不推定取消、成功或未执行。
 
-**远程认知输入。** Ego 从获准的 ProjectView 中确定本次任务目标、必要材料和可披露的执行约束，核对组合披露风险。可将生效偏好落实为具体输出要求，不得携带档案摘录、形成要求的内部理由或可回查内部记录的引用。State 将获准内容版本及其依赖绑定到当前执行实例、用途、服务接收者和位置。Tool 仅按此版本传递确定的调用参数，逐次核对实际内容和外发许可。视角可读不代表允许外发。内容不符、依据失效或无法隔离时拒绝调用，交 Ego 重新裁剪或改派。模型输出按原工单处理，不能自行授权后续动作。
+**远程认知输入。** Ego 从获准的 ProjectView 中确定本次任务目标、必要材料和可披露的执行约束，实际外发按本节共用条件核验。可将生效偏好落实为具体输出要求，不得携带档案摘录、形成要求的内部理由或可回查内部记录的引用。State 将获准内容版本及其依赖绑定到当前执行实例、用途、服务接收者和位置。Tool 仅按此版本传递确定的调用参数，逐次核对实际内容和外发许可。视角可读不代表允许外发。内容不符、依据失效或无法隔离时拒绝调用，交 Ego 重新裁剪或改派。模型输出按原工单处理，不能自行授权后续动作。

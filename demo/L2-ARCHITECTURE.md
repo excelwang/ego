@@ -1,10 +1,10 @@
 ---
-version: 1.19.0
+version: 1.20.0
 ---
 
 # L2 · 业务场景分工
 
-Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。ROLES.Demo 表示 [Root 角色 v1.25.0](../specs/L2-ARCHITECTURE.md)在本场景中的职责。所有场景共用同一 User、Ego 和 Root 运行时。机要秘书及其他具名岗位须先获 User 批准。
+Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。ROLES.Demo 表示 [Root 角色 v1.26.0](../specs/L2-ARCHITECTURE.md)在本场景中的职责。所有场景共用同一 User、Ego 和 Root 运行时。机要秘书及其他具名岗位须先获 User 批准。
 
 ## DEMO_ROLES
 
@@ -23,8 +23,8 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 **Role**: 统筹各场景的质量目标、可自动办理的事项和保留决策。
 
 - **Observes**: 无需已有事务即可按 Root 常设授权在本地读取和分析个人资料，接收已授权的来源变化、工单结果、独立核查意见与现实凭据。
-- **Decides**: 按预期收益、风险和已确认标准决定投入、分工、验收安排和退出。研发通常按长期价值投入，日常事项以低成本达标为主，情况变化时重估。
-- **Acts**: 统筹委派、审批、持续跟进与汇报，按接管输入归因。向 Root 提交跨场景约束的适用依据和各次尝试的结果，分别核对整体目标。按 Root AssignWork 逐步区分直调 Tool、秘书文书工作和专业判断。常设读取权不能用于写入、委派或外发。
+- **Decides**: 经 Triage 判断目标归属与事务立项范围。按预期收益、风险和已确认标准决定投入、分工、验收安排和退出。研发通常按长期价值投入，日常事项以低成本达标为主，情况变化时重估。
+- **Acts**: 统筹委派、审批、跟进与汇报，按接管输入归因。按 AssignWork 区分直调、秘书文书工作和专业判断。向 DecideAuthority 提交跨场景限制及组合披露判断。分别核对各次尝试与整体目标。常设读取权不能用于写入、委派或外发。
 
 #### Bot
 
@@ -32,13 +32,13 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 - **Observes**: 读取当前工作获准的依据和自己的领域档案。
 - **Decides**: 写作 Bot 根据获准的写作档案组织表达。财务专业 Bot 受派时结合适用制度提出科目建议，项目额度和实际到账以原生记录为准。
-- **Acts**: 交付专业成果与依据，按 Root 维护获批领域偏好，不自批或代作保留决定。登记为项目指标维护者时，可凭事实依据独立受派，维护资格与领域档案写权分开核验。
+- **Acts**: 交付专业成果与依据，按 Root 维护获批领域偏好，不自批或代作保留决定。登记为项目指标维护者时，凭当前维护资格和有效工单办理更正。领域档案写权另核。
 
 **跨场景预设 · 机要秘书（Secretary）。** 共用一名获批的本地 Bot 和一份可审阅的日常办理档案。按目标、期限和完成标准组织工作，不按工作或生活拆分岗位、队列或档案。按任务启动，共用模型不合并权限。
 
 - **Observes**: 仅按当前工单读取获准原件、适用时点的个人事实、制度、表单、领域档案和 Ego 反馈。
 - **Decides**: 选择办理顺序、筛选比选方法、分类、排版和字段核对方法。任职冲突交 Ego 核实。
-- **Acts**: 在当期整理事务内初筛并提交候选信号。承办会议、沟通、比选、预约、续费、报销文书、匿名材料及获准的私人事务，交付受限成果和缺口，持续跟进实际结果。
+- **Acts**: 在当期整理事务内初筛并提交候选信号。在各项授权内承办会议、沟通、比选、预约、续费、报销文书、匿名材料及获准的私人事务，交付受限成果和缺口，持续跟进实际结果。
 - **边界**: 不承担专业创作、财务裁决、全局取舍、审批或自身成果的独立验收。限本地原文的专业任务另派获准的本地专业执行者。
 
 #### Worker
@@ -51,29 +51,29 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 
 ## 跨场景权责
 
-[场景任务流程](README.md)按需组合。下表列出场景向 Root 提交的业务依据。Ego 核实跨来源的对象、用途和影响范围。执行者只提交获准的候选与差异。各流程按 [RecordContracts](../specs/L3-RUNTIME/06-records.md) 共用引用和版本，不另设场景状态或授权记录的裁定者。
+[场景任务流程](README.md)按需组合。Ego 核实跨来源的对象、用途和影响范围，执行者按授权提交业务依据。活动依据、业务准入和引用版本统一按 [RecordContracts](../specs/L3-RUNTIME/06-records.md) 核验。请批、查阅和恢复沿用原依据。下表列出各入口需要的场景信息。
 
 | 场景提供 | 统一处理入口 | 场景可引用的结果 |
 |---|---|---|
 | 会议场次、账单、票据、构建产物、研究成果的来源与版本 | SharedRecord、AssessImpact | 当前实体引用、归属疑点及纠正后须复核的引用 |
-| 原信号、候选目标、共享请批用途、退出依据 | Triage、DecideAuthority、CloseAffair、Transition | 分诊处置与仍有效的请求关联、事务归属、归档结果及未结义务 |
-| 工作范围、职责、适用轮次、办理依据及共用的决定对象 | RecordContracts、RunAssignment、DecideAuthority、InspectAffair | 可复用的进度、交付与决定引用 |
+| 原信号、候选目标、拟办理范围、共享请批用途与退出依据 | Triage、DecideAuthority、CloseAffair、Transition | 分诊处置、目标归属与立项决定、有效请求关联、归档结果及未结义务 |
+| 工作范围、职责、适用轮次、办理依据及共用的决定对象 | RecordContracts、RunAssignment、DecideAuthority、ExecuteAction、InspectAffair | 可复用的进度、交付与决定引用 |
 | 改期、付款或交单的业务对象、期次、预期结果与线下凭据 | DecideAuthority、ExecuteAction | 经核对的效果引用、已有结果或须重判的归属 |
 | 持续委托、例外、新旧期次覆盖范围、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
-| 票据来源、账期、只读查询范围与触发条件 | ObserveSignal、ActionGrant、ExecuteAction | 获准的观察结果或缺口，独立于关账告警和交单批准 |
-| 关账预警点、获准渠道和故障区间 | WatchTiming、Takeover、ExecuteAction | 同一告警的渠道切换依据、发出凭据或缺口 |
+| 票据来源、账期、查询参数范围与触发条件 | DecideAuthority、ObserveSignal、ActionGrant、ExecuteAction | 获准的只读观察结果或缺口，独立于关账告警和交单批准 |
+| 关账预警点、告警字段组合、获准渠道和故障区间 | DecideAuthority、WatchTiming、Takeover、ExecuteAction | 同一告警的渠道切换依据、发出凭据或缺口 |
 | 时段、经费、设备、机时、并发名额与工单已预留用量 | AllocateResource、Prioritize | 实际余量、需追加的额度与冲突安排 |
-| 事实来源、维护资格、归属版本、未决差异、成果版本与下游引用（指标含观测依据及统计窗口） | ReconcileFact、RunAssignment、AssessImpact | 唯一维护者、独立维护依据、受影响版本、复验与纠正依据 |
+| 事实来源、统计窗口与观测、维护资格、归属版本、工单绑定、未决差异和下游引用 | ReconcileFact、RunAssignment、AssessImpact | 唯一维护者、本次提交效力、受影响版本及复验与纠正依据 |
 | 原委托、实际交付、问题及回执 | HandleReport、SharedRecord | 原单关联、答复与验收依据 |
 | 归档事务的排队工单、运行实例、占用与在途效果 | Transition、RunAssignment、AllocateResource、RecoverAffair | 失效的业务委派、实际停止与核销凭据、仍须核实的影响 |
-| 来源、汇总用途、实际接收者、评审职责及接管范围 | Takeover、ProjectView | 经组合披露与最低隔离核验的视角 |
+| 逐源限制、实际内容、接收者及其已见信息、用途、处理位置、评审职责及接管范围 | DecideAuthority、ProjectView、ExecuteAction、Takeover | 组合披露判断、获准视角与可交付范围 |
 | 本次尝试、受理凭据、最终决定和其他未决条件 | Transition | 已结束的等待、剩余限制与事务主状态 |
 | 业务对象、资料版本、渠道、用途、候选限制的适用依据与补充要求 | DecideAuthority、ActionGrant、ExecuteAction | 统一授权结论、许可及发起凭据 |
 | 事由、适用材料、独立证明要求与依赖环节 | MaintainBundle | 当前齐备结论、缺口和补件责任 |
-| 邀请归属、指标更正或版式提案的专业判断及继续投入依据 | ReviewScope、RunAssignment、ProjectView、VerifyResult、ReviewGate | 原用途的核验依据或缺口，Ego 决定补核或停止追加投入，核验者无维护权 |
-| 成果用途、版本、风险、标准、验收目标与轮次、自检与复核依据、待核项及补证版本 | ReviewScope、RunAssignment、ReviewGate、RetryLimit | 同轮补核、State 汇总裁定的正式结论、放行依据及授权周期内的额度余额 |
+| 邀请归属、指标更正或版式提案的专业判断、原依据与补核理由 | ReviewScope、RunAssignment、ProjectView、VerifyResult、ReviewGate | 原用途的核验结论或缺口，Ego 决定是否补核，核验者无维护权 |
+| 成果用途、风险、版本、标准、验收目标与轮次、自检与复核依据、待核项及补证版本 | ReviewScope、VerifyResult、ReviewGate、RetryLimit | 同轮补核、State 汇总裁定的正式结论及放行依据 |
 | 原件、匿名或还原版本、实际动作或工单、字段差异与逐项保真依据 | CheckLocalExecution、RedactMaterials、RestoreFields、ProjectView、ReviewGate | 获准接收范围、评审者可见材料与原件可采信的检查项 |
-| 修正进度、重试授权效力、候选版本与未验证项、纠偏与新增授权依据 | RecoverAffair、RetryLimit、Transition、RunAssignment | 原次接续、结算或解除失败阻塞的依据及剩余限制 |
+| 正式失败的目标与轮次、修正或复验工作、重试授权、启动凭据、进度和纠偏依据 | RetryLimit、RunAssignment、ExecuteAction、RecoverAffair、Transition | 委派与直调共用的请求和额度、接续或结算结果、解除阻塞的依据及剩余限制 |
 | 关联事项、请求、接管输入、原决定、提醒与可比依据 | UserEffort | State 分列用时、请求、主动接管、重复纠正及打扰，Ego 解释差异 |
 | 业务期限、办理耗时、来源、通知渠道与接管范围 | WatchTiming、Takeover、WakeAgents、RecoverAffair | 可用渠道、漏报区间、待核效果与补救依据 |
 | 岗位职责、重叠范围、能力、环境、交替及迁移依据 | PromoteRole、RecordContracts、TransferPreference、AssignWork、RecoverAffair | 唯一现任、维护权、可用范围及接续依据 |
@@ -95,13 +95,13 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 开发 | 探索按 ReviewScope 核查结论。小型实现可合并步骤。交付实现另派独立验收 | 探索保留判据、观察和局限。交付实现保留冻结规格与核心测试、实现版本、自测、逐项验收及适用的合并结果 |
 | 论文 | 撰写、出处核查、双盲评审分开委派 | 科学问题、论证与证据、稿件及评审版本、投稿凭据、逐条返修对照与最终决定 |
 | 日常琐事 | 机要秘书负责准备、办理和结果跟进，Ego 统筹冲突、授权与办结 | 多源事项、草稿、会议决定、行动项、备选方案、当期结果与后续期限 |
-| 报销 | 机要秘书归集填表并跟进至核销或终止，终止后由 Ego 核实未结款项，需秘书协助时另行核权委派，财务专业 Bot 或 Worker 提出科目建议 | 票据实体、事由清单、科目建议、占用、各轮交单与到账依据 |
+| 报销 | 机要秘书归集填表并跟进至核销或终止，终止后由 Ego 核实未结款项，需秘书协助时核实新目标立项及委派权限，财务专业 Bot 或 Worker 提出科目建议 | 票据实体、事由清单、科目建议、占用、各轮交单与到账依据 |
 
 **混合事项。** 秘书承办行政部分，Ego 分派专业判断与必要的独立验收。工单之间仅共享获准的时间、资源约束和结论。暂时缺位时保留依赖工作，永久交替按 AssignSecretary 接续。私人协作限获准的最小脱敏片段。
 
 **专业职责。** 规格审查者独立于实现者和申请人，只看同版条款及调整意向。Ego 核实论文双向隔离依据。确定的字段处理可直调本地 Tool，需文书判断时由秘书办理，涉及专业内容的匿名判断另派获准的本地专业执行者。
 
-**科研成果。** 同一成果跨论文、技术材料与项目共用实体引用，分别保留来源版本、贡献归属与统计窗口。归档不转移指标维护权，编制材料或提交证据不授予写权。Ego 核实贡献与统计口径，按目标分别核对验收和发布许可。论文通过评审不代表项目通过验收。
+**科研成果。** 同一成果跨论文、技术材料与项目共用实体引用，分别保留来源版本、贡献归属与统计窗口。归档或工单结束不转移指标维护权，编制材料或提交证据不授予写权。Ego 核实贡献与统计口径，按目标分别核对验收和发布许可。论文通过评审不代表项目通过验收。
 
 **报销。** 秘书引用适用时点的任职记录，财务专业执行者判断制度与科目。Ego 核实票据身份、交单效果、到账分配与逐张核销。财务 Bot 只维护财务判断的做法，制度、额度与到账引用原生依据。
 
