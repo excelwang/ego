@@ -1,18 +1,18 @@
 ---
-version: 1.46.1
+version: 1.50.0
 ---
 
 # L3 · 逻辑对象与授权凭据
 
 各流程所需信息可共用存储、按引用关联或从留存依据重建。State 须能直接核验身份、范围、状态、额度、版本与放行条件。
 
-按职责触发记录。信号可只记 EventLog，委派才需 Job，分阶段才需 Stage，跨阶段才需 HandoffPacket。ReviewPlan、Bundle 和 RetryAttempt 分别用于成果验收、多项证据和重试，可嵌入计划或清单。普通内部成果的验收依据可随交付留存，多项证据可直接沿用原记录。未触发的职责无需占位、启动流程或增派人员。缺失记录不能豁免已触发的保护。
+按职责触发逻辑记录，而非按表预建运行对象。信号可只记 EventLog，具体办理目标按 Triage 归属 Affair，委派才需 Job，分阶段才需 Stage，跨阶段才需 HandoffPacket。Watch 按实际观察用途启用，预算只在实际分配容量时登记。ReviewPlan、Bundle 和 RetryAttempt 分别依验收、证据与重试要求形成，可嵌入计划或清单。普通内部成果的验收依据可随交付留存，多项证据可直接沿用原记录。下述逻辑对象各自的权威、版本、状态及独立生命周期要求必须满足，但不限定独立表、文件、进程或服务。未触发的职责无需占位、启动流程或增派人员。缺失记录不能豁免已触发的保护。
 
 ## [interface] RecordContracts · 逻辑对象与引用
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ATTENTION.BUDGET, CONTRACTS.CONTROL.EMERGENCY_STOP, CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.CONTROL.TAKEOVER_REQUEST, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.CONTINUITY.ACTION_FOLLOWUP, CONTRACTS.ATTENTION.ACTION_TIMING, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.ATTENTION.SIMULATION, CONTRACTS.ATTENTION.CONDITIONAL_PLAN, CONTRACTS.CONTINUITY.PARALLEL, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.CONTEXT_FLOW
+> Covers L1: CONTRACTS.ATTENTION.BUDGET, CONTRACTS.CONTROL.EMERGENCY_STOP, CONTRACTS.ATTENTION.ONE_IDENTITY, CONTRACTS.CONTROL.TAKEOVER_REQUEST, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.CONTINUITY.ACTION_FOLLOWUP, CONTRACTS.ATTENTION.ACTION_TIMING, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.ATTENTION.SIMULATION, CONTRACTS.ATTENTION.CONDITIONAL_PLAN, CONTRACTS.CONTINUITY.PARALLEL, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.CONTEXT_FLOW, CONTRACTS.ASSURANCE.ORGANIC_STRUCTURE
 
 **Rationale**: 同一条记录可服务多个入口，任何入口都须遵守原写入边界。
 
@@ -42,8 +42,8 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | 业务执行、正式验收与交付 | 活动事务、与目标和范围匹配的有效立项决定、适用阶段 | 按工作及适用轮次办理，结果交原事务，受 Transition 限制 |
 | 方向复核与规划 | 已生效的接管决定、目标、承诺、原信号、现行安排或对应的复核责任及版本 | Ego 核对进展、比较安排和准备本人取舍。State 登记关系、安排与复核责任。无业务派工、占用、资料扩权或动作资格 |
 | 分诊 | Triage 确认的原信号及分诊目的 | 判断归属或价值，按 Triage 提交意见和依据 |
-| 设岗、职责变更及偏好审查 | 对应提案 | 核对与裁决，提案本身不能作为动作依据 |
-| 领域档案维护 | Ego_Feedback、待处理提案或有效交替关系 | 按维护或候任资格独立委派，候任仅核对和确认接收 |
+| Emanate/Reabsorb 及偏好审查 | 对应提案 | 核对与裁决，提案本身不能作为动作依据 |
+| 领域档案维护 | User_Takeover、Ego_Feedback 或待处理提案 | Ego 按当前资格提交；Avatar 按当前维护资格独立委派，接收条件核验另沿获准原活动 |
 | 事实维护 | Fact、归属版本及待核差异或新依据 | 按 ReconcileFact 核实和维护 |
 | 无事务独立核验 | 原信号或维护依据、对象与标准版本、用途及核验范围 | 按 ReviewScope 另派核验工单，仅向原依据提交结论 |
 | 委托与履行条件核对 | 拟议约定、接管决定、有效委托或原责任依据 | 仅核对履行条件、期次和接续。拟议约定本身不产生履行义务或行动资格 |
@@ -51,14 +51,16 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | 监听 | 有效 Watch 及对应的获准用途 | 主动查询和基础告警另按对应 Watch 核权，委托本身不授予监听权限 |
 | 本地 Ego 常设读取与分析 | 经核实的常设授权上下文 | 仅限 ActionGrant 允许的本地读取与计算 |
 
+**结构形成与调整。** 原主责流程在实际条件触发时随原办理决定核实结构选择、适用范围与依据，普通办理无需另行提案或填报，优先复用已存在且有效的对象或引用；不为未触发的职责生成占位要求。State 在同次提交中核对实际需满足的条件、当前版本及查重结果；新增结构本身不产生权限、预算、审批、业务效果或验收结论。重要的结构变化沿原决定留存理由及受影响的引用，不建额外结构管理台账。拆分、合并、撤出时，通过相应原流程核对原约定、实际履行、在途效果及占用、现行限制、未结义务与其接续，冻结变更须按 RequestChange，保留决定按 Takeover 或 Emanate/Reabsorb 核验。仅关闭或撤出依原流程可解除的活动；未结义务和历史不能删除、重置或借机换许可。未能确认独立性、接续覆盖或其他必要条件时保留原限制并登记缺口。嵌入、派生或合并存储时仍核对每项逻辑记录的身份、当前效力和独立解除依据。
+
 **业务准入。** 立项决定按 Triage 登记。简单直办可与首次办理请求合并提交，State 在允许业务操作前须已核实 Ego 的决定及其依据。目标登记、规划采纳、看板摘要、分诊结论或单项批准均不能替代立项。无安排依赖的简单直办无需安排凭据，仍按下述条件核验本次投入。未立项目标可按原依据开展分诊、必要核验及相关请批，仍可留证和决定去留。State 对业务派工与启动、业务动作核权与发起、正式验收、交接及交付生效均核验业务办理依据。其他用途或常设上下文不得替代。
 
-**投入与接续。** State 在提交投入决定、预留、启动、追加、接续及发起前，按 [BudgetFit](09-rules.md) 核实所依赖的安排、预算或“无新增影响”判断。覆盖委派、接替、本地领取、直调、重投和依赖原安排的提交。即使没有全局安排、已有预留或未收到到期通知，仍核对实际进度和时间边界。无需取舍的独立事项沿用原路径。
+**投入与接续。** State 在提交投入决定、预留、启动、追加、接续及发起前，按 [BudgetFit](09-rules.md) 核实所依赖的安排、预算或有限投入取舍判断。覆盖委派、接替、本地领取、直调、重投和依赖原安排的提交。即使没有全局安排、已有预留或未收到到期通知，仍核对实际进度和时间边界。无需取舍的独立事项沿用原路径。
 
 - 界内复用不触发全局重排，局部余额变化只重读该账。时效或竞争条件变化时，仅重核相交范围。不能确认适用性时，按 AffectedScope 限制依赖旧结论的投入并登记复核责任。涉及改排时交 PlanPortfolio 重新采纳。
 - 条件未明时只允许有独立依据或仍适用于所有必要情况的获准步骤。分歧后的步骤须有当前分辨凭据和已采纳安排，不能以预测或条件成立时的试算代替。
 
-请批、查阅与恢复沿用原依据及版本。后续关联事务保留原引用与用途，仅对关联事务按 Transition 更新相应运行条件。Bot 和 Worker 执行时另核 RunAssignment 的当前绑定。工具动作均经 ActionGrant 核权。除本地 Ego 的常设读取与计算外，以维护或无事务独立核验为依据调用工具须同时匹配获准工单与原依据。State 按实际操作核验身份、权限、版本、冻结及资源限制，保留处置依据。冻结违规按 ProtectAsset 拒绝并告警。
+请批、查阅与恢复沿用原依据及版本。后续关联事务保留原引用与用途，仅对关联事务按 Transition 更新相应运行条件。Avatar 和 Worker 执行时另核 RunAssignment 的当前绑定。工具动作均经 ActionGrant 核权。除本地 Ego 的常设读取与计算外，以维护或无事务独立核验为依据调用工具须同时匹配获准工单与原依据。State 按实际操作核验身份、权限、版本、冻结及资源限制，保留处置依据。冻结违规按 ProtectAsset 拒绝并告警。
 
 **条件提交与查重（乐观并发控制，OCC）。** 适用于实体归属、接管请求及其通知、本人控制的范围与版本、委托及期次、观察用途、跨 Watch 的查询效果、目标、承诺、机会、安排、贡献关系、工作、职责、授权约束、请求、效果、预算及各类预留。匹配范围和复用结果由各流程定义。
 
@@ -79,10 +81,10 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | Opportunity 机会 | 原信号、备选行动、有效窗口、影响、处置及待复核条件 | Ego 经 ReviewGoals 评估，转入办理时引用 Triage 的归属结论 |
 | PortfolioPlan 全局安排 | 窗口及版本、基准、目标和承诺、候选与约束读集、适用的条件方案和推演依据、预期进展、适用的验证条件与未采用原因、投入估计、具体时段、取舍理由、已采纳范围、待决项、实际进度与偏差、剩余用时依据、核验时点、适用的下一时间边界与滚动时点 | Ego 经 PlanPortfolio 提交，State 按 CheckPlan 核验，实际预留仅经 AllocateResource |
 | Affair 事务 | 标识、目标对象与范围、周期、来源与归属依据、立项决定及其范围与版本（如已立项）、依赖、意图、投入标准、授权等级、约束、完成标准、决定及否决理由、生命周期、各分支的执行、等待和限制依据、归档结果及未结义务，适用时含阶段、期限、投入上限、现实结果、专项验收、退出条件与授权 | Ego 统一提交，User 决定经 Takeover 落实，Triage 确认归属，State 仅经 Transition 更新生命周期，六态摘要由同版依据派生 |
-| Stage 阶段 | 标识、事务、责任方、上层约定与决定引用、阶段目标与标准、冻结版本、证据清单及交接引用 | Ego 按 AssignWork 编排，Bot 可领衔，按 Handoff 交接 |
+| Stage 阶段 | 标识、事务、责任方、上层约定与决定引用、阶段目标与标准、冻结版本、证据清单及交接引用 | Ego 按 AssignWork 编排，Avatar 可领衔，按 Handoff 交接 |
 | Mandate 长期委托 | 原接管决定、范围、有效期间、持续条件或各期目标与触发规则、例外、授权引用、变更及生效版本。按实际期次关联触发凭据、处置、办理与结果 | User 决定，Ego 经 [ManageMandate](01-affairs.md) 落实，State 按原约定核对期次和版本。期次引用原事务及结果，不另写事务状态 |
 | Watch 监听 | 来源、观察条件、获准用途、期限、默认策略或专项时限版本、能力与授权依据、渠道、触发和回执、适用的心跳来源与故障区间、告警依赖及独立监测范围，适用时含本人批准的补达约定、同一告警引用和各次传达及计次依据。关联实际覆盖期间、中断补查、适用的原委托和查询效果 | Ego 定范围，Daemon 按 ObserveSignal、WatchTiming 提交，State 登记。无权变更委托 |
-| RoleRegistration 具名角色登记 | 身份、职责、领域引用、维护资格及版本、有效期间、提案及裁决、变更依据、归属审查依据与职责候选集合版本、候任关系、交替批准、原任资格版本和接收确认 | State 按 PromoteRole 唯一登记 |
+| RoleRegistration 具名角色登记 | 身份、职责、领域引用、维护资格及版本、有效期间、提案及裁决、变更依据、归属审查依据与职责候选集合版本、Emanate/Reabsorb 批准、确切条目集合及版本、原资格版本和接收条件核验依据 | State 按 Emanate/Reabsorb 唯一登记并切换 |
 | Job 工单 | 标识、活动依据、工作归属与职责、委派版本、执行绑定、权限及视角、启停、进度、交付和反馈。关联适用的轮次、接替、核验范围、必要证据类别及隔离依据与补证结论 | State 按 RunAssignment 登记，核验结论按 ReviewGate 关联 |
 | TakeoverRequest 接管请求 | 决定、信息或行动类别，对象、建议范围与期次、各用途原依据及版本、理由、要求、准备、时段与用时、提醒条件、反馈及实际结果引用 | Ego 按 RequestTakeover 提交，State 统一查重并核对用途、业务效果与接续。决定项直接引用 DecideAuthority 的待决请求。不生成工单或本人输入 |
 | Continuation 接续责任 | 原活动依据、分支、步骤、进度版本、责任方、接续依据及交接或结清记录，适用时含触发条件与期限 | State 按 TrackContinuation 随原记录提交，Daemon 按 WakeAgents 扫描和通知。可直接引用已有工作或等待记录 |
@@ -100,7 +102,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | ChangeRequest 变更 | 标识、发起者、目标与基准版本、差异、理由、影响范围、状态、确认权属、裁决者及依据 | 按 RequestChange 分别留存提案与审批 |
 | PreferenceProposal 偏好提案 | 条目、归属、操作、依据、范围、基准与差异、迁移双方、归属审查及复核版本、逐项决定与效力 | 维护者按 PreferenceWrite 提交，User 裁决，迁移按 TransferPreference |
 | EgoGlobalTruth 全局偏好 | 用户画像偏好、元治理原则、版本及审计依据 | 仅 Ego 按 PreferenceWrite 写入 |
-| DomainPlaybook 领域档案 | 稳定领域标识、范围、条目、手艺偏好、外部惯例及制度来源、版本、历史和否决依据，引用当前维护资格 | 当前资格有效的 Bot 仅经 PreferenceWrite 写入，换任沿用同一档案和条目版本 |
+| DomainPlaybook 领域档案 | 稳定领域标识、范围、条目、手艺偏好、外部惯例及制度来源、版本、历史和否决依据，引用当前维护资格 | 未分身或已获批收回领域由 Ego 按 PreferenceWrite 写入，已分身领域仅当前资格有效的 Avatar 按同流程写入；Emanate/Reabsorb 仅改变维护资格时沿用同一档案和条目版本 |
 | ReviewPlan 验收安排 | 事务、目标、轮次、用途、风险、成果与标准版本、方式及选择依据、各项标准的必要证据范围与隔离依据、核验凭据、缺口及结论 | Ego 按 ReviewScope 安排，State 按 ReviewGate 裁定 |
 | RetryAttempt 重试 | 事务、目标、轮次、失败与授权依据、额度周期、请求及预留、首次启动凭据、各步执行代次、停止、接续、复验及结算记录 | State 按 RetryLimit 登记与结算。本地领取凭据及可复用检查点随工单或动作关联 |
 | Bundle 证据包 | 标识、事务或阶段、要求版本、逐项证据、适用性、必需项、独立维度、来源关系及核验版本、冲突、放行依赖、适用的期限和补证责任、核验依据和齐备结论 | Ego 确认清单，State 按 MaintainBundle 核验 |
@@ -115,7 +117,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 - 阻塞逐项记录原因、触发事件、剩余限制、人工处置、消除依据和适用的新增授权。
 - User_Takeover 关联真实 User、指挥身份 Ego、介入范围及适用的请求、用途与所见版本。主动接管不依赖请求。按 Takeover 保留各次提示的稳定标识、输入序号、Ego 处理进度与结果、依赖版本、适用的决定生效序号、各部分影响与解除依据。输入序号仅用于排序和去重，不作为业务操作的限制版本。事实、决定及实际产生的归因分别引用原输入。本人持续接手时沿原决定登记生效范围、冲突操作、控制版本和结束条件，沿原事项关联待核效果、占用与接续。交回或满足条件时核对原控制版本与依据，不能一并清除重叠范围内的其他限制。
 - 偏好保留稳定引用、唯一归属、适用范围、版本及效力，审计关联来源、反省、写入者、前后版本与用户决定。旧引用可查历史，当前使用按 ResolveRules 核验。审阅和维护可按权限查阅非生效项。效力变化与 AssessImpact 标记同步。
-- State 核实身份及位置。本地 Ego 直接读取和后续引用均享有全部用户信息的常设权限，无需工单或逐项审批。Bot、Worker 解析任何引用均经 ProjectView，候任访问须持续满足 RunAssignment 的绑定及交替范围。可读不改变冻结及写入边界。
+- State 核实身份及位置。本地 Ego 直接读取和后续引用均享有全部用户信息的常设权限，无需工单或逐项审批。Avatar、Worker 解析任何引用均经 ProjectView，接收条件核验的访问仅限其独立获准的原活动范围与有效绑定。可读不改变冻结及写入边界。
 - 事件去重按 RecordEvent 处理。待决请求保留稳定引用、原始依据及适用的关联事务、对象、范围、版本、适用条件、期限及撤出依据。按 GroupDecisions 保留有效用途集合版本及各用途的硬期限、后续用时依据、最迟决策时点或缺口。请求级保留共同决策时限及其来源、审阅用时、请求集合与日程版本、审阅时段或缺口、提示时点及发出凭据。未关联事务或全局安排时沿用原请求。
 - 接管请求可嵌入原记录。决定项复用上述待决请求的版本、排程、答复和撤出依据。既有信息和行动请求沿用原引用、提醒和未决占用，不补造接管或重发。逐用途保留有效条件、版本、完成与核实要求、期限和后续用时。关联共同投入、原安排与占用、适用的业务效果、材料版本、排定时段、通知提前量、渠道时效及依据、最迟送达和发送时点及适用的更早上报要求、本人反馈、未结影响和下次跟进条件。按请求和实际提醒事由或约定时点查重，关联各次实际展示或通知的用途与内容版本，沿用原通知的动作与投递凭据。按 WatchTiming 分列发出与送达的实际时点、凭据或未知项，逐用途关联当时的排程版本、时效判断及后续处置。改期或换版不重置已发记录。通知记录只证明通知本身。
 - 接管请求的用途、前提、实际进度、本人日程、通知提前量或渠道时效变化，或出现送达风险时，在同一提交中停用受影响的旧展示、通知与安排，保留其余用途、历史和未决占用。送达风险须同次留存 WatchTiming 要求的剩余时间复核结果。其他变化按 CheckPlan 重核相交的行动与审阅时段或登记立即复核责任。重新展示为可办、调度和发出前核对请求、用途集合、最新决定、时点、材料及效果版本。本人自行办理按实际来源补证，不补造许可、工单或工具动作。

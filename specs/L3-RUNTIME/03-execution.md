@@ -1,18 +1,18 @@
 ---
-version: 1.41.0
+version: 1.45.0
 ---
 
 # L3 · 委派、资料与执行
 
-执行循环由 Ego 按有效办理决定指挥。交付和实际效果沿原依据返回 [ReconcileResponsibilities](01-affairs.md)，涉及目标或投入变化时经 AssessImpact 触发战略复核。Ego 持有完整的管理记录。工单只读取本次任务所需内容，按 RecordContracts 限定用途和交付范围。
+具体办理由 Ego 按有效办理决定指挥，直接响应统一反馈闭环的适用触发。交付和实际效果沿原依据返回 [ReconcileResponsibilities](01-affairs.md)，涉及目标或投入变化时经 AssessImpact 触发战略复核。Ego 持有完整的管理记录。工单只读取本次任务所需内容，按 RecordContracts 限定用途和交付范围。
 
 ## [decision] AssignWork · 选择最少必要的执行者
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ATTENTION.USER_ACTION, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.CONTINUITY.DIVISION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.CONTEXT
+> Covers L1: CONTRACTS.ATTENTION.USER_ACTION, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.CONTINUITY.DIVISION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.CONTEXT, CONTRACTS.ASSURANCE.ORGANIC_STRUCTURE
 
-**Rationale**: 分工要解决具体的目标、独立性或权限冲突。
+**Rationale**: 从最小可行办理方式出发，组织变化须解决实际职责、独立性、权限或接续需要，并有相称收益。
 
 Ego 先按目标辨明本人必须或值得亲自完成的部分。需要本人决定、补充信息或行动时按 [RequestTakeover](02-control.md) 协调。本人主动或应邀接管均不建立 Job，不赋予其他参与者额外资格。以下分工适用于自主推进的部分，包括可代办的准备与后续工作。与已生效的本人控制或已核准的本人办理安排冲突时不派工、不直调。
 
@@ -22,30 +22,31 @@ Ego 先按目标辨明本人必须或值得亲自完成的部分。需要本人�
 |---|---|
 | User 限定办理者的操作 | 仅由指定主体在核准的范围内办理，仍须符合下列执行条件。不能满足时暂停并报告 |
 | 参数和检查条件已确定的原子动作 | Ego 可直接调度获准的 Tool，按 ExecuteAction 核验。写入须有相应授权 |
-| 需要专业判断的执行工作 | 委派合格的 Bot 或 Worker，按以下条件选择 |
-| 需要持续积累领域独有的手艺、风格或外部惯例 | 按 PromoteRole 复用现有 Bot 或提请 User 批准设岗，身份和领域档案可跨任务保留 |
+| 需要专业判断的执行工作 | 委派合格的 Avatar 或 Worker，按以下条件选择 |
+| 需要持续积累领域独有的手艺、风格或外部惯例 | 按 Emanate 复用现有 Avatar 或提请 User 批准分身，身份和领域档案可跨任务保留 |
 | 其余一次性且无需拆分的认知任务 | 默认一个 Worker |
 | 目标、独立判断或权限边界无法兼顾 | 按冲突拆分职责。执行者不得兼任同一成果的独立验收者 |
 
-按 ReviewScope 核定验收需求，再按风险和复杂程度组织工作。简单事务的确定性动作可直接调 Tool，认知执行仍派一单，独立验收另派。复杂事务按需分阶段设门禁，各阶段无需都有外部动作。长期清单逐项跟踪，可直调 Tool 采证。多项证据按 MaintainBundle 核齐，现实等待另按 Transition 登记。
+按 ReviewScope 核定验收需求，再按风险和复杂程度组织工作。简单事务的确定性动作可直接调 Tool，认知执行默认一单，独立验收另派。只有独立交付、验收、权限边界或依赖接续要求使原组织不能相称地满足，或实际独立价值足以抵偿新增协调成本时才增加相应协作或阶段；各阶段无需都有外部动作。长期清单逐项跟踪，可直调 Tool 采证。多项证据按 MaintainBundle 核齐，能引用原记录即不另建包，现实等待另按 Transition 登记。
 
-Ego 在授权内安排检查，不重复请批、不代办认知执行。Ego 以取舍依据、委派目标、执行反馈和核实结果为线索复核规划，改进工期估计和安排。反馈不构成 User 意愿或偏好变更。禁止纯转派、传话或汇总的中间管理层，领衔 Bot 须承担专业工作。简化组织不降低授权和验收要求。
+Ego 在授权内安排检查，不重复请批、不代办认知执行。Ego 以取舍依据、委派目标、执行反馈和核实结果为线索复核规划，改进工期估计和安排。反馈不构成 User 意愿或偏好变更。禁止纯转派、传话或汇总的中间管理层，领衔 Avatar 须承担专业工作。简化组织不降低授权和验收要求。
 
 **协作范围。** 需要多方执行时，Ego 随委派标明各自交付责任、可协作的职责与事项、适用资料、依赖、适用的投入上限和须上报的条件。披露范围按 DecideAuthority 核定。执行者自行判断需要查阅的专业资料和待澄清的问题，不为传话增派人员。
 
 **派工与复验。** Ego 在派工前及职责、执行环境、工具或授权变化时，按实际操作核对现任职责版本、可验证的能力依据、处理位置、权限和独立性。登记或获批不能证明能力，读权限与读取成功均不能证明可写。State 记录验证范围、时点与依据。缺项或失效时停止依赖该项的派工、资料发放和执行，交 RecoverAffair。仍合格的工作可继续。复验通过后仍须核对原有授权和恢复条件。
 
-**阶段建立与恢复**
+**阶段建立、调整与恢复**
 
 1. 只有阶段成果能独立验收且关键背景可完整交代时才设阶段。Ego 从 SharedRecord 引用事务意图、有效约束、冻结约定和决策台账，核对相关的已选路线、否决理由及接管决定。
 2. 在继承的约束内确定阶段目标、完成标准、责任方和必要证据。存在冲突或缺少必要依据时先澄清，涉及冻结约定时按 RequestChange 处理。存在前序阶段时，还须通过 Handoff 才能启动。
 3. 恢复阶段或上层决定变化时，重新核对适用依据，按 ProjectView 更新受影响工单的只读资料。阶段只保留对上层记录的引用，不能将整份决策台账交给执行者。
+4. Ego 在实际协作条件、结果依赖或风险变化时仅调整受影响的结构。拟拆分、折叠阶段或结束无必要的委派时，沿用原目标、标准和已验收成果，核对在途工作、权限及仍需保障的独立验收和交接。涉及冻结约定按 RequestChange；涉及结束、接替、撤权或效果未明按 RunAssignment、RecoverAffair 等原流程核清。State 按 RecordContracts 同次核对旧新范围、引用、原决定及有效版本，停止已撤出结构的新派工并登记剩余接续依据，保留历史和限制。不得以折叠阶段跳过仍适用的 Handoff 或 ReviewGate；结构不变时无需额外决定、记录或复核。
 
 ## [workflow] RunAssignment · 委派、启动与结束
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Role: ROLES.Action.Worker]
-Implements: [Role: ROLES.Action.Bot]
+Implements: [Role: ROLES.Action.Avatar]
 
 > Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ATTENTION.FILTER
 
@@ -65,14 +66,14 @@ Implements: [Role: ROLES.Action.Bot]
 
 **同轮补核。** 原评审结束或按 RetryLimit 换版后，Ego 仅对正式验收的 ReviewGate 待核项提交满足补核条件的新依据。State 在派工时核对目标、轮次和待核项，确认本轮尚无正式结论，按项和成果、标准、补核依据版本查重。重复送达复用进度，新依据并入同项有效委派。须新派时仅补缺项，沿用原工作、轮次、重试引用与有效证据，启动时重核独立性与权限。
 
-**独立维护。** Ego 依据 RecordContracts 委派 Bot。State 按维护依据、身份、操作与版本查重，复用有效绑定。ProjectView 仅提供本项获准资料，不授予业务权限。待批可结束实例，获批后按新操作重新绑定。资格失效或中断按委派结束与中断规则处理，未生效变更保留原依据。
+**独立维护。** Ego 依据 RecordContracts 委派 Avatar。State 按维护依据、身份、操作与版本查重，复用有效绑定。ProjectView 仅提供本项获准资料，不授予业务权限。待批可结束实例，获批后按新操作重新绑定。资格失效或中断按委派结束与中断规则处理，未生效变更保留原依据。
 
-- 档案维护按 PromoteRole 核验领域标识、维护资格及版本或候任关系。现任按 DomainReflection、PreferenceWrite 或 TransferPreference 办理，候任仅核对并确认接收。
-- 事实维护按 ReconcileFact 核验登记的 Bot 及维护范围，以事实、归属版本和本次核实依据区分工作。经 SharedRecord 报告差异，事实值仅经 ReconcileFact 更新。事实维护与档案维护的资格不可互用。
+- 档案维护按 Emanate/Reabsorb 核验领域标识和当前维护资格及版本。Avatar 按 DomainReflection、PreferenceWrite 或 TransferPreference 办理。未生效的职责提案不提供维护或访问资格；必要的接收条件核验沿原获准活动办理。
+- 事实维护按 ReconcileFact 核验登记的 Avatar 及维护范围，以事实、归属版本和本次核实依据区分工作。经 SharedRecord 报告差异，事实值仅经 ReconcileFact 更新。事实维护与档案维护的资格不可互用。
 
 **无事务独立核验。** Ego 按 ReviewScope 另派未参与执行的 Worker。State 按 RecordContracts 的核验依据、核验项及实际补证或修正版本查重，复用有效进度或结论。待核须补齐所缺条件或有中断接续依据，未达标须有修正依据，换人或换编号不能重发相同核验。仅在 ReviewScope 确认继续投入后派发。按 ProjectView 发放资料，按 VerifyResult 核验，经 SharedRecord 回交。核验不继承原工单的业务或维护资格。
 
-**业务与分诊。** Worker 分诊仅向原信号提交归属或价值意见及依据，不立项、决策或执行业务动作。独立评审按 VerifyResult 办理。Worker 不反省或写偏好。领域档案修订另经维护委派和 DomainReflection，领衔阶段仍由 Ego 组织验收。
+**业务与分诊。** Worker 分诊仅向原信号提交归属或价值意见及依据，不立项、决策或执行业务动作。独立评审按 VerifyResult 办理。Worker 不反省或写偏好。Avatar 的领域档案修订另经维护委派和 DomainReflection，领衔阶段仍由 Ego 组织验收。
 
 - 经 ProjectView 取材，普通执行按 ResolveRules，机要处理按 CheckLocalExecution 的结论办理。专业问题按 HandleReport 在获准范围内直接澄清。
 - 事实冲突交 ReconcileFact，约定矛盾或不可行时暂停并交 RequestChange。动作经 ExecuteAction，缺口、异常、结果与求助按 HandleReport 反馈。
@@ -118,7 +119,7 @@ resolve(活动依据, 原生来源, 对象标识, 获准用途, 适用时点) �
 record(活动依据及适用的工单绑定, 有权者, 决定及依据, 产物或证据引用) → 更新后的记录 | 拒绝及原因
 ```
 
-**实体归属。** 仅供当次任务参考且不涉及共享、持续维护或受控操作的临时观察可直接引用出处，无需建立实体和事实档案。resolve 仅解析，不预留或登记。按 RecordContracts 仅接受与解析用途匹配的事务、信号、维护或核验依据。Bot、Worker 还须具备 RunAssignment 的当前绑定，解析结果经 ProjectView 裁剪。record 只允许下列各用途的提交，不授予实体登记权。
+**实体归属。** 仅供当次任务参考且不涉及共享、持续维护或受控操作的临时观察可直接引用出处，无需建立实体和事实档案。resolve 仅解析，不预留或登记。按 RecordContracts 仅接受与解析用途匹配的事务、信号、维护或核验依据。Avatar、Worker 还须具备 RunAssignment 的当前绑定，解析结果经 ProjectView 裁剪。record 只允许下列各用途的提交，不授予实体登记权。
 
 1. 可信原生标识在对应来源内唯一且无冲突时，State 可直接匹配已有对应关系。其余情形由 Ego 核对各来源、对象特征及适用时点，说明同一、不同或存疑的依据。文件名或哈希相同不足以合并。归属未明时保留来源，按 AssessImpact 暂停依赖该归属的使用、占用和一次性操作。
 2. 登记时按 RecordContracts 对所有可能对应的实体及来源关系查重，不能按入口分割候选。State 仅在归属明确后复用已有实体或登记唯一新实体，版本冲突退回重核。共享实体不合并目标或效果，不改变权限或事实维护者。
@@ -127,8 +128,8 @@ record(活动依据及适用的工单绑定, 有权者, 决定及依据, 产物�
 **提交与引用。**
 
 - 分诊、维护或无事务核验按 RecordContracts 向原依据追加意见、报告、证据或阻碍，缺口交 Ego 核实。无事务核验结论按 ReviewGate 关联实际核验工单。上述提交不改写源记录、事实或档案，不作业务交付，也不重开已归档事务。
-- 每件事务唯一保留意图与投入标准、约束与冻结约定引用、整体完成标准、关键决策及理由。关联授权、进展、阶段、工单、已排除做法和接管记录。Ego 统一提交事务决定，涉及 User 裁决时保留按 Takeover 处理的原始依据，Bot 与 Worker 提交成果和建议，不能代写决策。
-- Bot 和 Worker 经 State 提交实体引用与反馈，业务执行中的专业问答按 HandleReport 关联原工单。接收方通过 ProjectView 取得所需信息。同一阶段、换人或跨阶段均不得点对点传递管理上下文，包括片段、摘要和引用。跨阶段的执行成果只能经 Handoff 交接。
+- 每件事务唯一保留意图与投入标准、约束与冻结约定引用、整体完成标准、关键决策及理由。关联授权、进展、阶段、工单、已排除做法和接管记录。Ego 统一提交事务决定，涉及 User 裁决时保留按 Takeover 处理的原始依据，Avatar 与 Worker 提交成果和建议，不能代写决策。
+- Avatar 和 Worker 经 State 提交实体引用与反馈，业务执行中的专业问答按 HandleReport 关联原工单。接收方通过 ProjectView 取得所需信息。同一阶段、换人或跨阶段均不得点对点传递管理上下文，包括片段、摘要和引用。跨阶段的执行成果只能经 Handoff 交接。
 - 成果责任方随进展把影响接续的专业结论、适用前提、已排除做法及依据记入本工单或成果，区分待验证假设和未决问题。使用方标明实际采用的来源与版本。依赖集合时，Ego 按约定明确时点要求，执行者随结论提交 [TrackQuery](06-records.md) 的集合依据。依赖衍生证据时，按 CheckProvenance 保留各项主张实际采用的输入与变换依据。普通问答无需逐句写成决定。涉及共享事实或冻结约定的差异分别交 ReconcileFact 或 RequestChange，不能用对话改写。
 - 外部事实以原生来源为准，个人事实与正式制度按适用期间引用，不以旧凭证推定当前值。事实矛盾或缺证按 ReconcileFact 处理。实体当前状态、适用时点的事实和锁定版本分别可查。
 - 实体生命周期变化须对所有相关事务立即可见。对同一实体发起的一次性状态变更，即使来自不同事务也只能成功一次。历史凭据按当时的引用保留，不作为另一份可写状态。State 保留决定、证据、产物、交接与动作实际采用的来源版本、用途及适用期间，支持按来源反查。
@@ -137,7 +138,7 @@ record(活动依据及适用的工单绑定, 有权者, 决定及依据, 产物�
 
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
-Implements: [Role: ROLES.Action.Bot]
+Implements: [Role: ROLES.Action.Avatar]
 
 > Covers L1: CONTRACTS.CONTINUITY.FACT_OWNER, CONTRACTS.CONTINUITY.FACT_CONFLICT, CONTRACTS.CONTINUITY.FACT_REFERENCE
 
@@ -148,16 +149,16 @@ Implements: [Role: ROLES.Action.Bot]
 单次任务内的观察随原始依据留存。需要跨任务共享、持续维护或更新个人事实时，先核对已有记录，再按下列步骤办理。临时观察不得替代现行事实、跨来源查重或资源及一次性效果核验。
 
 1. Ego 核对事实所指的对象、属性、来源和适用期间，登记唯一内部维护者。个人事实只由 Ego 维护。外部事实和正式制度保留原生权威，登记和引用不转移维护权。
-2. Bot 或 Worker 发现不一致时经 SharedRecord 提交相互矛盾的资料引用、出处和受影响步骤，暂停依赖未决事实的工作，不另立副本。不同期间的记录按办理依据选取。同一期间无法判明时保留各方证据，不按到达时间覆盖。
+2. Avatar 或 Worker 发现不一致时经 SharedRecord 提交相互矛盾的资料引用、出处和受影响步骤，暂停依赖未决事实的工作，不另立副本。不同期间的记录按办理依据选取。同一期间无法判明时保留各方证据，不按到达时间覆盖。
 3. Ego 在授权内查验依据。确需 User 判断时按 DecideAuthority 上报，获得决定后仍须核实对应事实。未核实的差异保持待核，不用审批、推断或用户偏好代替事实依据。
-4. 采用专业判断前按 ReviewScope 确认核验要求。唯一维护者按 RecordContracts 提交核实依据、归属版本、基准版本和适用期间。State 在同一次提交中核对当前维护资格、归属及事实版本。提交者为 Bot 时，State 另核 RunAssignment 的有效绑定。拒绝越权、版本冲突及重复现行记录。变化同步交 AssessImpact 标记受影响引用并复核，冻结历史保持原貌。
+4. 采用专业判断前按 ReviewScope 确认核验要求。唯一维护者按 RecordContracts 提交核实依据、归属版本、基准版本和适用期间。State 在同一次提交中核对当前维护资格、归属及事实版本。提交者为 Avatar 时，State 另核 RunAssignment 的有效绑定。拒绝越权、版本冲突及重复现行记录。变化同步交 AssessImpact 标记受影响引用并复核，冻结历史保持原貌。
 5. 事实更新不触发长期偏好修订。若依据来自 User 接管，Ego 可另按 AttributeInput 判断是否反省。未决事实冲突同样交 AssessImpact。
 
-**无事务维护。** 关联事务全部归档后仍沿用有效归属，按 RecordContracts 核实维护依据。非个人共享事实由登记的 Ego 直接维护，或由登记且合格的 Bot 经 RunAssignment 独立维护，不沿用旧业务工单或另行立项。Worker 提交证据或差异不取得维护权。涉及已归档交付的纠正工作按 AssessImpact 另行处理。
+**无事务维护。** 关联事务全部归档后仍沿用有效归属，按 RecordContracts 核实维护依据。非个人共享事实由登记的 Ego 直接维护，或由登记且合格的 Avatar 经 RunAssignment 独立维护，不沿用旧业务工单或另行立项。Worker 提交证据或差异不取得维护权。涉及已归档交付的纠正工作按 AssessImpact 另行处理。
 
 **非个人共享事实的维护资格与执行绑定。** State 对二者分别核验。
 
-- 维护资格仍有效时，工单结束、中断或绑定失效按 RunAssignment 处置。拒绝旧绑定提交，保留维护者和归属版本。仍需办理时核实接续条件或另行委派，同一 Bot 须凭有效绑定提交。
+- 维护资格仍有效时，工单结束、中断或绑定失效按 RunAssignment 处置。拒绝旧绑定提交，保留维护者和归属版本。仍需办理时核实接续条件或另行委派，同一 Avatar 须凭有效绑定提交。
 - 维护资格失效时，即使工单仍在运行也立即拒绝原任写入。Ego 核对事实范围、来源与未决差异，指定有资格且获准访问必要依据的接任者。State 按 RecordContracts 核对事实版本、原归属版本和新资格，一次切换唯一写入权并更新归属版本。并发变化退回重核。缺位期间禁止代写，保留未决差异，暂停依赖待核事实的步骤。换任不改变事实值、适用期间、原生权威或资料权限，也不转移偏好维护权。
 
 ## [workflow] AssessImpact · 依赖变化与判断复核
@@ -196,17 +197,17 @@ project(工单, 任务身份, 已获授权的用途, 实际处理位置, 按 Run
 ```
 
 1. 按 RecordContracts 重核活动依据，核对实际职责、获派身份、接收者、处理位置、用途和资料来源。限本地任务在发放资料前须核实实际处理位置，无法确认时拒绝交付。同机或共用模型不继承 Ego 的权限。身份、用途、版本或处理位置变化时重新裁剪。独立验收和无事务独立核验均不得由原执行者承担。后者仅提供原依据中获准核验的材料，适用下述全部评审隔离要求。分诊工单仅按原信号、分诊用途和已获资料授权裁剪，不开放候选事务的完整记录，不签发业务动作许可。拒绝私下转交的上下文。跨阶段输入须来自通过门禁的交接封包。
-2. 开始与接续时，State 按委派主动提供职责必需的目标、完成标准、有效约束、禁止事项与成立前提。按需关联冻结约定、已排除做法、上游交接、进度、未决问题及有效偏好。合并工单与交接封包的禁传范围，任一方禁止的内容都必须排除。必需条件无法安全交代时暂停相关步骤并报告缺口。跨目标取舍只交代本工单获准且必需的安排和约束，不能展开其他目标、个人日程或完整规划。Bot 仅可按获准职责加载相应领域档案，其他获准规则仅供引用，Worker 不取得可写档案。按 ResolveRules 核验偏好效力。维护工单按 RunAssignment 另行裁剪，待审内容仅作维护依据。
+2. 开始与接续时，State 按委派主动提供职责必需的目标、完成标准、有效约束、禁止事项与成立前提。按需关联冻结约定、已排除做法、上游交接、进度、未决问题及有效偏好。合并工单与交接封包的禁传范围，任一方禁止的内容都必须排除。必需条件无法安全交代时暂停相关步骤并报告缺口。跨目标取舍只交代本工单获准且必需的安排和约束，不能展开其他目标、个人日程或完整规划。Avatar 仅可按获准职责加载相应领域档案，其他获准规则仅供引用，Worker 不取得可写档案。按 ResolveRules 核验偏好效力。维护工单按 RunAssignment 另行裁剪，待审内容仅作维护依据。
 3. State 按实际评审职责强制最低隔离。所有独立验收和独立核验均排除执行者偏好档案、自评和影响独立判断的内部说明，默认排除上游执行过程。仅对 ReviewScope 按已确认标准登记的过程核验范围，按对象、版本、用途和资料授权裁剪必要的可独立核实的客观事件、时点、实际动作及原始凭据。不得提供完整上下文；无法安全分离则报告该项缺口。合并额外禁传项，只能加严。省略配置、空配置或更名均不降低要求。
 4. 匿名或对抗评审仅提供匿名成果、已确认标准和必要的匿名证据。按 RedactMaterials 取得隔离与逐项保真依据，State 按 ReviewGate 的检查访问条件核对版本、用途和接收范围。缺证交 ReviewScope。
-5. 按 DecideAuthority 核实资料范围、办理者限制和适用的版本放行依据。不得通过检索、专业问答、附件或独立评审反查未获准的原件及映射。Bot 和 Worker 可经 RecordContracts 的 query 发现获准资料，以 read 按需取用。目录、命中数量、摘要、拒绝原因和通知均不得暴露视角外的信息。查询范围不随对话、转引或同一身份的其他工单扩大。
+5. 按 DecideAuthority 核实资料范围、办理者限制和适用的版本放行依据。不得通过检索、专业问答、附件或独立评审反查未获准的原件及映射。Avatar 和 Worker 可经 RecordContracts 的 query 发现获准资料，以 read 按需取用。目录、命中数量、摘要、拒绝原因和通知均不得暴露视角外的信息。查询范围不随对话、转引或同一身份的其他工单扩大。
 6. State 在发放视角、查询返回、每轮问答交付和每次读取（含后续解引用）前按 Takeover 重核，核对资格、依赖复核状态及适用的 ReviewGate 用途限制。按 DecideAuthority 核验裁剪后的字段、标签、累计禁传组合及适用的审查凭据。任一条件不满足或无法隔离时停交并报告缺口，不能开放原始管理记录补齐。远程认知调用另经 ExecuteAction。
 7. 依据变化时按 AssessImpact 暂停受影响的使用与提交，更新必需条件后再接续。先前已读不保证仍可使用。旧上下文无法隔离时按 RunAssignment 停止相关实例，交 RecoverAffair 处理。
 
 ## [workflow] HandleReport · 汇报与协调
 
 Implements: [Role: ROLES.Action.Ego]
-Implements: [Role: ROLES.Action.Bot]
+Implements: [Role: ROLES.Action.Avatar]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
@@ -224,52 +225,36 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **汇报与处置**
 
-1. Bot 或 Worker 经 SharedRecord 提交必要事实、依据、影响和所需协助。需要本人决定、提供信息或到场办理时，提交所缺内容、已备材料与时限，交 Ego 按 RequestTakeover 核对，不直接向 User 请批、派工或催办。常规进展按约定汇总，期限风险、阻碍及越权风险及时报告，停止受限动作。State 经 RecordEvent 核对实际来源、工单或原信号及版本，重复报告复用处理结果，关联不明时先核实。
+1. Avatar 或 Worker 经 SharedRecord 提交必要事实、依据、影响和所需协助。需要本人决定、提供信息或到场办理时，提交所缺内容、已备材料与时限，交 Ego 按 RequestTakeover 核对，不直接向 User 请批、派工或催办。常规进展按约定汇总，期限风险、阻碍及越权风险及时报告，停止受限动作。State 经 RecordEvent 核对实际来源、工单或原信号及版本，重复报告复用处理结果，关联不明时先核实。
 2. Ego 将知会并入进展，风险按 DecideAuthority 处理。记录实际耗用、偏差、已核实的结果和剩余前提。影响安排或方向时按 PlanPortfolio、ReviewGoals 复核，不因收到进展而重复派工。需协调的求助只依据本项获准信息经 State 答复并保留关联回执，不为答复调取未授权资料。跨事务协调仅返回 ProjectView 允许的结论。
 3. Ego 对照原委托核实实际交付人、接收对象、成果版本和交付凭据。身份或范围不符时保留原始回执并核查，不改派工归属。收件确认不能代替验收。独立新信号交 Triage。答复关联原问题，未解决的阻碍继续跟踪，重复回执不触发新工作。报告和答复均不授予权限。
 
-## [decision] PromoteRole · 判断是否需要具名 Bot
+## [workflow] Emanate · 分身与 Reabsorb（收回）
 
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.PROMOTION, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.CONTINUITY.SUCCESSION, CONTRACTS.CONTINUITY.DIVISION
+> Covers L1: CONTRACTS.CONTINUITY.EMANATE, CONTRACTS.CONTINUITY.REABSORB, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.CONTINUITY.DIVISION
 
-**Rationale**: 将可长期积累的专业职责与一次任务的执行身份分开。
+**Rationale**: Avatar 是 Ego 的专业分身，不是另一个数字自我。长期组织只需分化和收回两种基本操作；二者可联合提交，执行实例变化不改变身份。
 
-**职责归属核验。** 设岗、扩责及交替共用以下规则。
+**Steps**
 
-- 职责候选须覆盖可能重叠的职责及交替关系。Ego 按实际含义、范围和有效期间审查归属，说明重叠及排除依据。候任不占现任身份或写权。
-- State 按 RecordContracts 条件提交，核对归属审查、批准及变更条件，确保同一职责至多一个现任身份和一份生效档案。重审时按 DecideAuthority 复核批准。
+1. Ego 按领域偏好积累、长期职责及分工价值判断是否值得形成、扩大或收回专业分身，优先复用已有合格 Avatar。仅高频、耗时、名称、位置、保密或一次特殊要求不足以设立角色；执行反馈仅作分工依据，不触发 Ego 反省。Avatar 可报告分化建议，但不发起 Emanate、Reabsorb 或下级委派；嵌套领域不产生管理或权限继承。
+2. Ego 按实际变更形成一份提案，列明职责范围、稳定领域标识、新旧维护身份（含 Ego 或缺位）、当前资格版本、拟切换的具体条目集合及版本（可为空）、在途工作及待审提案的处置、所需且独立获准的访问条件。核对实际语义重叠及有效期间，重叠不明先厘清；同一适用域的档案保持唯一维护者，不能因部分职责调整新增第二写入者。真正改变条目适用域或内容分别按 TransferPreference 或 PreferenceWrite 逐条请批。
 
-**设岗判断。** Ego 从已有任务或明确的长期职责判断是否需持续积累领域独有的手艺、风格或惯例。通用经验、单纯高频、耗时或一次特殊要求均不足以设岗。Worker 反馈可供分工判断，不能触发全局反省。优先复用合格现任。名称、位置或保密要求不同不另设同责身份。环境不符时另选执行方式，保留维护权。重叠不明先厘清。
+   | 操作 | 长期分工 |
+   |---|---|
+   | Emanate（分身） | 形成新 Avatar 或扩大既有 Avatar 承担的专业职责及获准维护权；明确长期职责但尚无偏好的直接设岗亦适用 |
+   | Reabsorb（收回） | 收回部分或全部职责及获准维护权至 Ego，仍属原单域；无剩余职责则结束任职 |
 
-1. 仅对尚无归属的职责列明角色、范围及理由，直接设岗和预设岗位同样按 DecideAuthority 复用请求，经 RequestTakeover 邀请，由 User 经 Takeover 裁决。仅依赖设岗的事项按 Transition 等待。
-2. State 核对 Ego 按 Takeover 提交的决定与原始 User_Takeover 对本提案的明确批准，同次已批不重请，角色或范围改变须重批。沉默、任务授权、验收或偏好批准均无效。待批或驳回不登记、不建档、不派工。驳回后保留决定，不重复申请，Ego 另作安排。
-3. State 按职责归属唯一登记 RoleRegistration。按领域查重，已有 DomainPlaybook 时引用原档案，仅对新领域建立空档案。已有同责现任时返回原引用。关联原申请并更新待决条件。设岗不授予业务、资料、资源、自验或未获批准的维护权。首任维护资格须有对领域、身份与职责的明确批准，可与设岗同次核实。
-4. 申请与裁决均不自动改派。原 Worker 按原授权经 SharedRecord 交付后退出。后续按 AssignWork 优先复用合格新任，独立核权，经 ProjectView 引用版本与范围仍适用的成果，不重做、不移交私有记忆或权限。Ego 可经 RecordEvent 反馈，首条偏好仍经 DomainReflection 和 PreferenceWrite 逐条获批，无偏好也可承接。
+   同一提案可联合两种操作，将源 Avatar 的明确职责及维护资格移给另一个 Avatar；直接核验全部变更，原子切换，不产生中间维护身份或独立第三种操作。已撤权的领域可由获准 Emanate 或 Reabsorb 解除缺位。仅改变实例、模型、环境或执行绑定时按 RunAssignment，不发起上述操作。
+3. 按 DecideAuthority 复用申请，经 RequestTakeover 由 User 按 Takeover 对确切提案明确裁决。沉默、工单许可、验收、单项偏好批准或仅批准身份均不构成维护权移交。Ego 核实所需资料与接收条件，必要验证沿原获准核验或现有执行绑定，按 ProjectView 限定只读范围；未生效提案不登记新角色、不开启额外写权或业务权限。待批、驳回或取消不改变现有资格、不恢复已生效撤权，关闭仅由失效提案成立的用途。
+4. User 缩减或撤销职责经 Takeover 生效时按范围与时间独立停止相应新派工、旧视角使用及尚未发起的动作，逐单核对在途效果，必要时 RecoverAffair。仅撤业务权时保留独立获准的维护权；撤维护权时立即停用相应写权及绑定，不等待收回或联合变更。缺位期间仍引用有效偏好，保留新意见，不代写。
+5. State 按 RecordContracts 同次核对职责候选集合、原身份及资格版本、新旧范围、条目集合及版本、明确批准、接收条件和在途处置。登记必要角色，复用稳定 DomainPlaybook（确需且无档案时建立空档案），原子停用撤出的资格及绑定、推进资格版本、启用获准新资格；收回全部且无剩余职责的 Avatar 结束任职。并发仅一个符合原版本且无职责冲突的切换生效。内容、适用域、条目标识、版本、来源、历史、否决和引用保持不变，不重复批准未变内容。相关变更影响旧引用时按 AssessImpact 核对，单纯维护资格改变不使有效偏好失效。范围或版本变化重核相应批准；不夹带内容或域迁移，不恢复旧撤权。
+6. 申请与裁决不自动改派；旧工单按原授权交付或按已生效撤权处置，不转移业务、资料、资源、独立验收权或 Worker 私有记忆。后续工作按 AssignWork 和 RunAssignment 独立核权并引用已有有效成果，不重做。待审提案保留历史，由当前维护者依据合格来源重核，批准所指维护者或差异改变时重新请批。工单结束、休眠、执行绑定失效或模型环境变化不改变长期身份；未结义务沿原依据继续照管。
 
-**职责变化**
-
-| 变化 | 生效条件与范围 |
-|---|---|
-| 设岗 | 按上文核准身份和职责，复用原档案或为新领域登记空档案 |
-| 扩责 | 仅对 User 明确批准的新增范围更新原身份，按设岗的归属核验办理 |
-| 缩减或撤销 | 按 User 指定范围与时间独立生效 |
-| 交替 | 核实领域、原任、候任、本人批准与接收确认，切换维护资格 |
-
-1. Ego 列明现任身份、原版本、增减范围、生效时间及受影响工单。
-2. User 缩减或撤销职责的决定经 Takeover 落实时，State 按生效范围停止新派工、旧视角使用及尚未发起的动作。Ego 逐单复核在途效果，必要时交 RecoverAffair，保留历史与未变职责。同步更新归属集合，不等待扩责或交替。仅撤销业务资格时，原任仍可在保留的维护权限内处理档案。撤销全部职责包括维护资格，State 立即停止相应写入和访问。原档案保留，仍有效的偏好按原范围引用，User 可随时否决。
-3. 新范围按 AssignWork 验证。职责调整不新增资料、执行或偏好维护权限，涉及维护者变化按下述交替规则办理。真正改变条目所属领域或全局归属另经 TransferPreference。
-
-**同域维护资格交替**
-
-1. 更换环境沿用身份。Ego 核实稳定的领域标识、职责范围、档案、在途工作和待审提案。State 按现任资格版本建立唯一候任关系。无现任时核实最后有效登记及撤权依据。重复提案复用，冲突退回，不另建当前档案。
-2. User 经 Takeover 明确批准同一领域的原任、新任和切换范围。新设身份另须明确获批。候任经 RunAssignment 以独立绑定核对获准的必要依据并确认接收，不能写档案。撤权独立即时生效，不等待接收或交替。
-3. State 核对领域及资格版本、批准、接收与在途处置。原子停用原任维护资格及相关绑定、推进资格版本、启用新任并关闭候任关系。并发提交只允许一个匹配原版本的切换。旧工单权限不转移，迟到提交拒绝。User 取消或切换未完成时保留原归属与已生效的撤权，取消时关闭候任访问及相关请求。
-4. 同域换任不改条目、版本、历史、否决或引用，不逐条重批。待审提案保留历史，由新任在重新取得必要反馈后复核，批准所指维护者已改变时重新请批。内容或适用范围变动另按 PreferenceWrite 办理，不能夹带在换任中。
-
-**既有档案接入。** 按原职责、领域及历史登记把 BotPlaybook 映射到稳定 DomainPlaybook，保留原引用、版本、状态、来源和审计链。仅继承能证明仍有效的维护资格。重叠或归属不清时保留原件，限制冲突写入并交 Ego 核对。重复接入不复制规则、不重置否决。旧交替中的逐条批准不自动成为换任许可。
+**既有档案接入。** 旧名 Bot 的具名角色登记沿用原身份，按 Avatar 识别，命名调整本身不产生新角色、资格或工单。按原职责、领域及历史登记把旧版 BotPlaybook（历史对象名）映射到稳定 DomainPlaybook，保留原引用、版本、状态、来源和审计链。仅继承能证明仍有效的维护资格。重叠或归属不清时保留原件，限制冲突写入并交 Ego 核对。重复接入不复制规则、不重置否决；旧批准不自动成为 Emanate 许可。
 
 ## [workflow] MaintainBundle · 证据归集与核验
 

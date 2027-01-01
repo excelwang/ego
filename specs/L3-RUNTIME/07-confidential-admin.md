@@ -1,5 +1,5 @@
 ---
-version: 1.22.0
+version: 1.23.0
 ---
 
 # L3 · 本地机要处理
@@ -19,14 +19,14 @@ Implements: [Component: COMPONENTS.Infrastructure.Tool]
 各步先按 DecideAuthority 核对资料范围和办理者限制。限本地处理不扩大权限。
 
 1. Ego 标明各步原件版本、用途、接收者、位置及隔离条件。原件使用、专业处理、脱敏、还原与交付分别按 DecideAuthority 核权。限本地步骤须先核实本地环境和资料权限。直调 Tool 经 ExecuteAction，委派资料经 ProjectView。常设读取权限不能用于写入或交付。
-2. 向 AssignWork 返回各步可用的执行方式及缺口。本地 Tool 脱敏或还原须能完整检查该步要求，还原须有唯一映射。披露线索、内容保真或字段歧义需要专业判断时，仅可委派获准的本地 Bot 或 Worker。对获准且必须读取的限本地原件仅提供必要原文，否则可先脱敏，确认可交付且足以支持判断后再派专业任务。仅获准接收脱敏件者不得取得原件或对应关系。
+2. 向 AssignWork 返回各步可用的执行方式及缺口。本地 Tool 脱敏或还原须能完整检查该步要求，还原须有唯一映射。披露线索、内容保真或字段歧义需要专业判断时，仅可委派获准的本地 Avatar 或 Worker。对获准且必须读取的限本地原件仅提供必要原文，否则可先脱敏，确认可交付且足以支持判断后再派专业任务。仅获准接收脱敏件者不得取得原件或对应关系。
 3. 脱敏不足时复核本地专业执行条件。缺少必要能力、环境或权限时暂停相关步骤并报告，不自动转至远程或由 Ego 代办。仅供检查的版本按 ReviewGate 限定访问。各版本按 ReviewScope 区分原用途核验与业务验收，跨阶段经 Handoff，外发经 ExecuteAction。
 
-**脱敏与还原的共同要求。** Tool 返回实际动作及逐项检查凭据。受派 Bot 或 Worker 提交工单依据，工单内调用工具时两者均须保留。State 将结果版本、来源、适用范围和受限核验依据关联到 ConfidentialMaterial，按实际路径核对身份、位置、授权及动作或工单，不为直调补造工单。Tool 仅执行确定性检查。向执行者提供资料经 ProjectView，共享或外发经 ExecuteAction。两处均按 DecideAuthority 核验实际版本和接收范围。敏感资料脱敏后首次放行、跨域传递或外发须有本地 Ego 的审查凭据，保真依据不能替代该凭据。缺证或未通过时停交。
+**脱敏与还原的共同要求。** Tool 返回实际动作及逐项检查凭据。受派 Avatar 或 Worker 提交工单依据，工单内调用工具时两者均须保留。State 将结果版本、来源、适用范围和受限核验依据关联到 ConfidentialMaterial，按实际路径核对身份、位置、授权及动作或工单，不为直调补造工单。Tool 仅执行确定性检查。向执行者提供资料经 ProjectView，共享或外发经 ExecuteAction。两处均按 DecideAuthority 核验实际版本和接收范围。敏感资料脱敏后首次放行、跨域传递或外发须有本地 Ego 的审查凭据，保真依据不能替代该凭据。缺证或未通过时停交。
 
 ## [workflow] RedactMaterials · 脱敏与隔离核对
 
-Implements: [Role: ROLES.Action.Bot]
+Implements: [Role: ROLES.Action.Avatar]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 Implements: [Component: COMPONENTS.Infrastructure.State]
@@ -45,7 +45,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 ## [workflow] RestoreFields · 按版本还原与交付
 
-Implements: [Role: ROLES.Action.Bot]
+Implements: [Role: ROLES.Action.Avatar]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 Implements: [Component: COMPONENTS.Infrastructure.State]

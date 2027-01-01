@@ -1,5 +1,5 @@
 ---
-version: 1.37.0
+version: 1.39.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -19,7 +19,7 @@ protect(目标及版本, 当前冻结基准, 请求者, 拟议操作, 批准依�
   → 只读引用 | 获批新版本 | 完整性待核(缺口) | 拒绝并告警(目标, 原因, 受限范围与适用的阻塞)
 ```
 
-1. 事务约定与验收标准在确认时立即冻结，成果在通过验收时立即冻结。State 保存确认者、范围、版本、内容哈希和算法。Bot、Worker 只读，提交变更请求本身不改变冻结状态。
+1. 事务约定与验收标准在确认时立即冻结，成果在通过验收时立即冻结。State 保存确认者、范围、版本、内容哈希和算法。Avatar、Worker 只读，提交变更请求本身不改变冻结状态。
 2. 使用冻结版本或放行依赖它的结果前，State 按有效基准核实实际版本。已有证据足以证明内容未变时可复用，否则按冻结算法核对内容哈希。取证须遵守 DecideAuthority 的资料范围和办理者限制，限本地步骤另按 CheckLocalExecution 核实。
 3. 拒绝未经批准的覆盖、删除或弱化。保留原基准及尝试依据，隔离相关执行者与受影响的写入途径，通知 Ego 和 User。State 按观察时点核对实际版本、当时有效的基准和获批切换顺序，合法换版前的匹配回执仅证明旧版。按以下结果处置，已归档对象保持只读。
 
@@ -44,7 +44,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Steps**
 
-1. User 可在接管时主动提出修订，Ego 可在授权内主动提出局部修订，两者均无需等待执行者报告问题。Bot 或 Worker 发现矛盾或不可行时须暂停受影响的工作并提出申请。
+1. User 可在接管时主动提出修订，Ego 可在授权内主动提出局部修订，两者均无需等待执行者报告问题。Avatar 或 Worker 发现矛盾或不可行时须暂停受影响的工作并提出申请。
 2. 所有入口均建立 ChangeRequest，记录真实发起者、目标引用及版本、拟议差异、理由和影响范围。Ego 查明受影响的工单、证据与后续阶段。提案不改变冻结基准，也不能作为验收依据。
 3. Ego 核对冻结版本的确认者与变更影响。仅当局部约定由 Ego 在授权内制定，且本次修订仍在授权内、不影响上层约束、不涉及 User 保留的决定事项时，Ego 才能批准。其余均须 User 明确批准，包括修订 User 确认的核心约定或验收标准、间接影响它们的局部变更以及权属不明的申请。
 4. State 分别核对提案和批准依据。User 的批准或驳回均按 Takeover 核对原始输入和 Ego 提交的处理结果。同次接管已明确批准本次具体差异时无须重复请批。仅有提案或接管身份不能视作批准。仍缺本人决定时按 DecideAuthority 核定可裁决的请求，经 RequestTakeover 邀请。按 Transition 更新待决条件，已有硬阻塞时保留待批事项。
@@ -55,7 +55,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ATTENTION.QUALITY
+> Covers L1: CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.ASSURANCE.ORGANIC_STRUCTURE
 
 **Rationale**: 简化组织方式后，成果仍需满足相同的放行标准。
 
@@ -76,7 +76,7 @@ Implements: [Role: ROLES.Action.Ego]
 1. Ego 按 REVIEW_REQUIRED 说明用途、风险、价值、是否涉及重要专业判断或关键对外交付、纠正难度及检查对各项标准的覆盖情况，注明依据和不确定项。按 ReviewGate 返回的可选方式安排验收，可加严并记录原因。
 2. 派发前 Ego 在 ReviewPlan 中确定验收目标、轮次和各项标准的评审范围、必要证据类别及隔离依据。只核实成果的分项沿用成果盲评；标准需要核实过程的分项仅指定必要客观过程凭据，按 ProjectView 取得。分项不拆分原目标的重试额度。独立验收按 ProjectView 派发。对匿名或对抗评审，必要证据可匿名时随成果提供。无法匿名时，仅在约定允许分项验收且不违反匿名要求时，将可分离的核验项另派给有权查看证据的独立 Worker。原评审者只能就获派范围下结论。不可分离、缺少合格人选或无法隔离时保留缺口并报告。
 3. Ego 按当前轮次、成果和标准版本逐项核对已有依据，有确认未达标项时立即提交，独立验收采用 VerifyResult 的结论。逐项说明达标、已证实违反标准或证据不足的理由，未查、缺证和冲突未决的项列明补核条件。交 ReviewGate 汇总，需再次委派时按 RunAssignment 同轮补核。
-4. 无阶段事务和长期清单同样适用。用途、风险、约定或成果变化时，Ego 先重判并按 AssessImpact 复核受影响部分。例如内部草稿改作关键对外交付，必须先取得独立通过结论和相应交付授权。
+4. 无阶段事务和长期清单同样适用。拆分或折叠阶段、证据或验收记录时，按同一标准、版本、用途及独立性核对原结论；不得因此另起轮次、重置正式失败计数、消除待核项或降低门槛。用途、风险、约定或成果变化时，Ego 先重判并按 AssessImpact 复核受影响部分。例如内部草稿改作关键对外交付，必须先取得独立通过结论和相应交付授权。
 
 ## [algorithm] ReviewGate · 最低验收要求
 
@@ -151,7 +151,7 @@ Implements: [Role: ROLES.Action.Ego]
 4. 通过门禁后，Ego 才能将已验收里程碑与相关决定写入事务记录。State 按 TrackContinuation 在验收通过时保留待交接责任，交接通过时同步登记下一阶段安排或办结待办。交接封包是上游向下游交付成果的唯一通道。State 按 ProjectView 裁剪下游资料，执行者不得另行传递管理上下文或其片段。
 5. 下游发现上游事实冲突时先按 ReconcileFact 核实。涉及冻结内容变更时按 RequestChange 回到受影响的约定。最后阶段转入 CloseAffair。无分阶段的简单事务直接核验整体完成标准。
 
-交接及后续使用时由 State 核对封包所依赖的版本和 AssessImpact 复核结果。受影响部分暂停交付与使用，按原门禁重验后更新引用。
+仅在实际跨阶段交接时形成 HandoffPacket，可引用已有有效记录。经 AssignWork 获准调整阶段组织时仍按实际继承的约束与未结交接条件核对，已通过的有效交接沿用原凭据，必要而未通过的门禁不能被撤除。交接及后续使用时由 State 核对封包所依赖的版本和 AssessImpact 复核结果。受影响部分暂停交付与使用，按原门禁重验后更新引用。
 
 ## [algorithm] RetryLimit · 连续失败的计数与解除
 

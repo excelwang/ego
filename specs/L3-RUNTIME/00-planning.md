@@ -1,10 +1,10 @@
 ---
-version: 1.10.0
+version: 1.12.0
 ---
 
 # L3 · 目标复核、条件规划与只读推演
 
-战略循环由 Ego 定期审视方向和投入，也可因新机会、条件变化或执行反馈提前启动。Ego 经 [ReconcileResponsibilities](01-affairs.md) 核对受托目标和现实差距，按可用时间和资源滚动安排投入。战略、照管和执行共用 [Takeover](02-control.md) 的生效顺序和 [RecordContracts](06-records.md) 的提交规则。无新取舍的日常办理沿用仍有效的安排。
+战略审视是 [ReconcileResponsibilities](01-affairs.md) 的独立触发用途。Ego 定期审视方向和投入，也可因新机会、条件变化或执行反馈提前复核。只在需要取舍或落实共同投入时经 PlanPortfolio 滚动安排，无须另建独立规划实例或事务。各触发用途共用 [Takeover](02-control.md) 的生效顺序和 [RecordContracts](06-records.md) 的提交规则。无新取舍的日常办理沿用仍有效的安排，不省略已触发的战略比较。
 
 **接入边界。** 既有事务、Watch、事实、承诺和历史凭据均沿用原引用。曾由 Watch 保存的委托及各期历史按 [ManageMandate](01-affairs.md) 接入。仅有执行历史时不推定个人目标或意愿。独立的简单直办无须建立 Goal、重排全局或形成汇总，仍按 Triage、DecideAuthority 和原执行门禁处理。需要重新取舍的范围由 Prioritize 的投入核对确定。
 
@@ -35,7 +35,7 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
 同次决定涉及修改冻结约定时，只有该部分另经 [RequestChange](04-assurance.md)。关联事务的去留仍由 Transition 裁定，承诺按原决定核实履行或解除依据。在途效果和未结义务继续单独跟踪。仅调整授权内投入时按 PlanPortfolio 办理，保留个人目标。
 
-**反馈边界。** 执行反馈可以改变已知事实、工期估计和当前安排。判断用户意愿仍按 [AttributeInput](05-reflection.md)，规划复核不能触发全局反省或使待批偏好生效。涉及专业执行、独立核验或补证时沿用原活动依据和门禁。
+**反馈边界。** 执行反馈可以改变已知事实、工期估计和当前安排。判断用户意愿仍按 [AttributeInput](05-reflection.md)，规划复核不能触发 Ego 偏好反省或使待批偏好生效。涉及专业执行、独立核验或补证时沿用原活动依据和门禁。
 
 ## [decision] ExploreAlternatives · 从期望进展倒推替代方案
 
@@ -61,7 +61,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **Rationale**: 同一段可用时间可能被几项各自可行的计划反复使用。过早锁定远期安排还会排挤更重要的新工作。
 
-**战略与资源。** ReviewGoals 与 ExploreAlternatives 负责方向及路线比较。PlanPortfolio 按本次取舍安排资源。Ego 依据任务反馈修正耗时和投入估计，保留原判断和实际差异，不把执行经验转为用户偏好。已获分配的常规执行按 RecordContracts 的取舍时效局部核验，不进入新一轮战略复核。
+**战略与资源。** ReviewGoals 与 ExploreAlternatives 负责方向及路线比较。PlanPortfolio 按本次取舍安排资源。Ego 依据任务反馈修正耗时和投入估计，保留原判断和实际差异，不把执行经验转为用户偏好。已获分配的常规执行与符合 Prioritize 有限投入条件的工作按 RecordContracts 的取舍时效局部核验，不仅因普通软机会成本未知进入新一轮战略复核。
 
 **Steps**
 
@@ -74,7 +74,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
    将有依据的近期安排、复核时点和待办一次提交，保留旧版。条件未明时只落实各情况共用且已获准的部分。后续选项保留假设、适用范围和有效期，沿原责任按 TrackContinuation 登记分辨条件、选择时限与到期处置。候选路径不生成业务待办，不据此启用新监听或预留资源。
 
-   **投入边界。** 需要分批执行时，Ego 给出可共同核验的一组用途、最大用量、时间窗口及可接受的进度变化。State 仅对已证实整组相容的范围随决定留存 FeasibilityEvidence，取依赖时效、选择时限、资源窗口和复核条件中最早的失效边界。只核过单项时不得外推整组。实际分配另经 AllocateResource，分配与凭据绑定到同一组已保护的容量，留存分配后的适用边界。预算失效不取消实际消耗或履约预留。
+   **投入边界。** 确需分批执行或保护共同投入时，Ego 给出可共同核验的一组用途、最大用量、时间窗口及可接受的进度变化。State 仅对已证实整组相容的范围随决定留存 FeasibilityEvidence，取依赖时效、选择时限、资源窗口和复核条件中最早的失效边界。只核过单项时不得外推整组。确需实际分配时才经 AllocateResource 登记预算，分配与凭据绑定到同一组已保护的容量，留存分配后的适用边界。预算失效不取消实际消耗或履约预留。
 5. **落实与反馈。** 收到凭据、到达复核边界、接管改向或中断恢复时，按原依据核实当前可区分的情况、在途效果与剩余时间。部分排除时对其余情况继续联合核对，缺证、矛盾或出现未覆盖情况时停用受影响的旧结论并复核。不得按沉默选定路径。依据齐备后按近期安排的核验条件采纳调整，已完成的共同步骤沿用原结果。
 
    需要新办理时沿原信号交 Triage。由目标缺口派生建议时，State 在登记信号与分诊采纳时均按 ReviewGoals 重核来源资格及版本。按目标、范围和实际办理期次查重，不因滚动换版重复创建。分诊中发起的比较只将选择返回原办理步骤，不再发起同一轮分诊。已有事务按原决定和执行条件接续，撤出一项计划不自动撤销工单、承诺、授权或事务。Ego 将实际耗用、等待和结果与安排对照，按原验证条件核实是否取得预期进展。反证或重大偏差按 [AssessImpact](03-execution.md) 复核，执行完步骤不自动证明假设成立。只对影响取舍的变化重排，涉及方向或结果差距的交 ReviewGoals。仍有后续安排时按 TrackContinuation 登记下一窗口及提前触发条件。
