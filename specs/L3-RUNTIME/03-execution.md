@@ -1,5 +1,5 @@
 ---
-version: 1.38.0
+version: 1.39.0
 ---
 
 # L3 · 委派、资料与执行
@@ -10,9 +10,11 @@ version: 1.38.0
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.CONTINUITY.DIVISION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.CONTEXT
+> Covers L1: CONTRACTS.ATTENTION.USER_ACTION, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.CONTINUITY.DIVISION, CONTRACTS.CONTINUITY.SHAPE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.CONTINUITY.CONTEXT
 
 **Rationale**: 分工要解决具体的目标、独立性或权限冲突。
+
+Ego 先按目标辨明本人必须或值得亲自完成的部分。需要本人补充信息或行动时按 [RequestUserAction](02-control.md) 协调，仍按下列规则安排可代办的准备与后续工作。本人参与不建立 Job，也不赋予其他参与者额外资格。
 
 涉及限本地或受限资料时，先按 [CheckLocalExecution](07-confidential-admin.md) 核实条件。再按下表确定执行方式，核定实际位置、权限和独立性。
 
@@ -204,7 +206,7 @@ Implements: [Role: ROLES.Action.Bot]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.REPORT, CONTRACTS.CONTINUITY.CONTEXT_FLOW
+> Covers L1: CONTRACTS.ATTENTION.USER_ACTION, CONTRACTS.CONTINUITY.REPORT, CONTRACTS.CONTINUITY.CONTEXT_FLOW
 
 **Rationale**: 执行者可自行澄清专业问题。需要调整目标、授权、分工或投入时仍由 Ego 统筹。
 
@@ -218,7 +220,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **汇报与处置**
 
-1. Bot 或 Worker 经 SharedRecord 提交必要事实、依据、影响和所需协助。常规进展按约定汇总，期限风险、阻碍及越权风险及时报告，停止受限动作。State 经 RecordEvent 核对实际来源、工单或原信号及版本，重复报告复用处理结果，关联不明时先核实。
+1. Bot 或 Worker 经 SharedRecord 提交必要事实、依据、影响和所需协助。需要本人提供信息或到场办理时，提交所缺内容、已备材料与时限，交 Ego 按 RequestUserAction 核对，不直接向 User 催办。常规进展按约定汇总，期限风险、阻碍及越权风险及时报告，停止受限动作。State 经 RecordEvent 核对实际来源、工单或原信号及版本，重复报告复用处理结果，关联不明时先核实。
 2. Ego 将知会并入进展，风险按 DecideAuthority 处理。记录实际耗用、偏差、已核实的结果和剩余前提。影响安排或方向时按 PlanPortfolio、ReviewGoals 复核，不因收到进展而重复派工。需协调的求助只依据本项获准信息经 State 答复并保留关联回执，不为答复调取未授权资料。跨事务协调仅返回 ProjectView 允许的结论。
 3. Ego 对照原委托核实实际交付人、接收对象、成果版本和交付凭据。身份或范围不符时保留原始回执并核查，不改派工归属。收件确认不能代替验收。独立新信号交 Triage。答复关联原问题，未解决的阻碍继续跟踪，重复回执不触发新工作。报告和答复均不授予权限。
 

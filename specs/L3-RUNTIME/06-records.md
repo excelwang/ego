@@ -1,5 +1,5 @@
 ---
-version: 1.41.0
+version: 1.42.0
 ---
 
 # L3 · 逻辑对象与授权凭据
@@ -12,7 +12,7 @@ version: 1.41.0
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.ATTENTION.SIMULATION, CONTRACTS.ATTENTION.CONDITIONAL_PLAN, CONTRACTS.CONTINUITY.PARALLEL, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.CONTEXT_FLOW
+> Covers L1: CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.CONTINUITY.ACTION_FOLLOWUP, CONTRACTS.ATTENTION.ACTION_TIMING, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.ATTENTION.SIMULATION, CONTRACTS.ATTENTION.CONDITIONAL_PLAN, CONTRACTS.CONTINUITY.PARALLEL, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.CONTEXT_FLOW
 
 **Rationale**: 同一条记录可服务多个入口，任何入口都须遵守原写入边界。
 
@@ -44,6 +44,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | 事实维护 | Fact、归属版本及待核差异或新依据 | 按 ReconcileFact 核实和维护 |
 | 无事务独立核验 | 原信号或维护依据、对象与标准版本、用途及核验范围 | 按 ReviewScope 另派核验工单，仅向原依据提交结论 |
 | 委托与履行条件核对 | 拟议约定、接管决定、有效委托或原责任依据 | 仅核对履行条件、期次和接续。拟议约定本身不产生履行义务或行动资格 |
+| 请求本人补充信息或行动 | 原活动依据、当前用途与版本，涉及具体业务另核业务准入 | 按 [RequestUserAction](02-control.md) 协调、提醒和核实。通知另核渠道及发送权限，不能凭请求发起所提示的业务动作 |
 | 监听 | 有效 Watch 及对应的获准用途 | 主动查询和基础告警另按对应 Watch 核权，委托本身不授予监听权限 |
 | 本地 Ego 常设读取与分析 | 经核实的常设授权上下文 | 仅限 ActionGrant 允许的本地读取与计算 |
 
@@ -55,7 +56,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 
 请批、查阅与恢复沿用原依据及版本。后续关联事务保留原引用与用途，仅对关联事务按 Transition 重算。Bot 和 Worker 执行时另核 RunAssignment 的当前绑定。工具动作均经 ActionGrant 核权。除本地 Ego 的常设读取与计算外，以维护或无事务独立核验为依据调用工具须同时匹配获准工单与原依据。State 按实际操作核验身份、权限、版本、冻结及资源限制，保留处置依据。冻结违规按 ProtectAsset 拒绝并告警。
 
-**条件提交与查重（乐观并发控制，OCC）。** 适用于实体归属、委托及期次、观察用途、跨 Watch 的查询效果、目标、承诺、机会、安排、贡献关系、工作、职责、授权约束、请求、效果及各类预留。匹配范围和复用结果由各流程定义。
+**条件提交与查重（乐观并发控制，OCC）。** 适用于实体归属、本人参与请求及其通知、委托及期次、观察用途、跨 Watch 的查询效果、目标、承诺、机会、安排、贡献关系、工作、职责、授权约束、请求、效果及各类预留。匹配范围和复用结果由各流程定义。
 
 1. 需要判断时，State 按实际影响范围提供带版本的候选集合，空集也有版本，不按拟用编号缩小范围。Ego 提交管理判断及依据。委派内的专业判断由相应执行者按获准视角作出，不取得管理记录或额外写入权。相关记录变化与集合版本同步更新。
 2. State 在一次操作内核对当前权限、适用的集合和依赖版本、专有条件，查找并复用匹配记录或登记新记录。读取时取得的对象、集合和依赖版本构成本次读集，提交时一并比较。版本冲突不写入，退回重读。委派内的专业问题由相应执行者复核，涉及授权、披露、约定、归属或其他管理判断时由 Ego 重判。依赖失效仍按 AssessImpact 处理。多项预留须全部成立才登记。
@@ -79,6 +80,7 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 | Watch 监听 | 来源、观察条件、获准用途、期限、默认策略或专项时限版本、能力与授权依据、渠道、触发和回执、适用的心跳来源与故障区间、告警依赖及独立监测范围。关联实际覆盖期间、中断补查、适用的原委托和查询效果 | Ego 定范围，Daemon 按 ObserveSignal、WatchTiming 提交，State 登记。无权变更委托 |
 | RoleRegistration 具名角色登记 | 身份、职责、档案、版本、有效期间、提案及裁决、变更依据、归属审查依据与职责候选集合版本、候任关系、交替与替代撤出依据、接收确认及迁移集合版本 | State 按 PromoteRole 唯一登记 |
 | Job 工单 | 标识、活动依据、工作归属与职责、委派版本、执行绑定、权限及视角、启停、进度、交付和反馈。关联适用的轮次、接替、核验范围与补证结论 | State 按 RunAssignment 登记，核验结论按 ReviewGate 关联 |
+| UserActionRequest 本人参与请求 | 信息或行动类别、对象、范围与期次、各用途原依据及版本、本人参与理由、要求、准备、时段与用时、提醒条件、反馈及实际结果引用 | Ego 按 RequestUserAction 提交，State 统一查重并核对用途、业务效果与接续。本人决定沿用 Takeover，独立于工单和审批 |
 | Continuation 接续责任 | 原活动依据、分支、步骤、进度版本、责任方、接续依据及交接或结清记录，适用时含触发条件与期限 | State 按 TrackContinuation 随原记录提交，Daemon 按 WakeAgents 扫描和通知。可直接引用已有工作或等待记录 |
 | RecoveryReserve 恢复预留 | 原义务、必要步骤及单独授权依据、路径与能力版本、资源上界、时段、适用的安全顺序、已用和剩余量、结清依据 | State 按 AllocateResource 在原容量账内登记和核销 |
 | QueryView 集合依据 | 口径与范围、时点语义、覆盖依据、成员及相关值的版本、集合版本、使用方版本与用途 | State 按 TrackQuery 维护，可由原始记录重建 |
@@ -107,13 +109,15 @@ State 从可信入口取得身份与绑定。查询和读取使用同一视角�
 - 偏好保留稳定引用、唯一归属、适用范围、版本及效力，审计关联来源、反省、写入者、前后版本与用户决定。旧引用可查历史，当前使用按 ResolveRules 核验。审阅和维护可按权限查阅非生效项。效力变化与 AssessImpact 标记同步。
 - State 核实身份及位置。本地 Ego 直接读取和后续引用均享有全部用户信息的常设权限，无需工单或逐项审批。Bot、Worker 解析任何引用均经 ProjectView，候任访问须持续满足 RunAssignment 的绑定及交替范围。可读不改变冻结及写入边界。
 - 事件去重按 RecordEvent 处理。待决请求保留稳定引用、原始依据及适用的关联事务、对象、范围、版本、适用条件、期限及撤出依据。按 GroupDecisions 保留有效用途集合版本及各用途的硬期限、后续用时依据、最迟决策时点或缺口。请求级保留共同决策时限及其来源、审阅用时、请求集合与日程版本、审阅时段或缺口、提示时点及发出凭据。未关联事务或全局安排时沿用原请求。
+- 本人参与请求可嵌入原记录。逐用途保留有效条件、版本、完成与核实要求、期限和后续用时。关联共同投入、原安排与占用、适用的业务效果、材料版本、提醒时点及渠道、本人反馈、未结影响和下次跟进条件。按请求和实际提醒事由或约定时点查重，沿用各次通知的动作与投递凭据。改期或换版不重置已发记录。通知记录只证明通知本身。
+- 本人参与用途、前提、实际进度或本人日程变化时，在同一提交中停用受影响的旧展示、通知与安排，保留其余用途、历史和未决占用。按 CheckPlan 重核相交的行动与审阅时段或登记立即复核责任。重新展示为可办、调度和发出前核对请求、用途集合、最新决定、时点、材料及效果版本。本人自行办理按实际来源补证，不补造许可、工单或工具动作。
 - 实际依赖保留来源与使用方版本、适用时点、影响范围及复核依据。披露依据按 DecideAuthority 关联实际内容及来源版本、用途、接收范围、位置、隔离依据、相关可见历史版本及核验结果。需要语义审查时另关联本地 Ego 签发的凭据及其适用条件。
 
 ## [algorithm] EvaluateConstraints · 组合操作的适用判据
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.RISK, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.RESOURCE
+> Covers L1: CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.ASSURANCE.SIMPLICITY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.AUTHORITY.RISK, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.RESOURCE
 
 **Rationale**: 同一交付可能同时涉及资料披露、成果验收、外部承诺和资源消耗。各入口按同一组实际条件求值，才能在更换办理路径后仍执行全部限制。
 
@@ -133,6 +137,7 @@ evaluateConstraints(操作及生效时点, 可信主体与绑定, 原依据, 用
    | 采纳安排、派工、启动、追加投入或恢复 | 适用的 CheckPlan、Prioritize、RunAssignment、ClaimLocalWork、AllocateResource、RetryLimit 及恢复条件 |
    | 依赖证据、成果或约定结果 | 按用途核对 TrackQuery、AssessImpact、MaintainBundle、ReviewGate 及适用的 Handoff、CloseAffair 条件 |
    | 取得或传递资料 | DecideAuthority 的用途、来源、处理位置与披露要求，适用的 ProjectView、CheckLocalExecution 和评审隔离 |
+   | 安排本人参与、提醒或办理同一效果 | 按实际用途取 RequestUserAction 的可办条件、通知资格或效果互斥判据。实际发送另核工具动作条件 |
    | 工具动作、投递或重投 | DecideAuthority 的唯一授权结论、ActionGrant、ExecuteAction 及适用的 DeliveryPolicy、DispatchAttempt、ReconcileAction 条件 |
 
 3. **汇总。** 逐项保留明确禁止或已知不满足的条件、尚缺的依据及必须由 User 作出的决定。各项可并存，按获准视角说明原因。列出须本人决定的缺项本身不创建请批请求。是否请示由原流程按 DecideAuthority 的待决事项复核规则处理，不以请批消除禁止。场景只能加严。全部必要项满足才允许本次操作。不可拆分的后果一并核对，拆分后的独立操作按实际范围重新求值。某一操作受限不阻止另有依据的留证、接管输入保存或独立告警。
@@ -256,7 +261,7 @@ checkRecoveryCapacity(拟分配或追加用量, 容量与占用, 相关未结义
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONTINUITY.MONITOR
+> Covers L1: CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.PRIVACY, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONTINUITY.MONITOR
 
 **Rationale**: 把一次获准的动作限定到实际对象和用途，使授权范围可以复核。
 
@@ -269,5 +274,6 @@ check(令牌引用, 动作引用, 实际发起者, 对象与版本, 参数范围
 - check 仅供内部核验。执行身份与位置来自可信宿主，有工单时须与 RunAssignment 的当前绑定一致。Tool 从实际调用身份及 State 中本次动作与许可的记录取得核验依据，对照实际参数、接收者及处理位置逐项核实，不信任发起者自行声称已获批。核验只读取必要字段，不能展开事务背景。外部只接收 ExecuteAction 允许的动作参数。
 - **纯本地读取与计算。** 仅当操作限于本地读取或计算，无业务写入、共享、外发、计费或一次性许可消耗时，允许用可撤销的受控上下文引用表示等效令牌，并按 ExecuteAction 简化效果记账，资源仍按 AllocateResource 核验。仅经核实的本地 Ego 可单独以常设授权上下文为动作依据，无需另建事务、信号、工单或 Watch。其他调用者仍须原有动作依据和适用的执行绑定。逐次核实身份、实际位置、动作、参数、范围与当前限制，仅复用授权依据。条件不符或不明时拒绝使用此路径，须另按普通动作核权。
 - 对受保护资料，按 DecideAuthority 将实际来源、目标、操作和适用的办理者限制绑定到许可。读取或接收衍生资料的许可不能用于访问受限原件。旧工单令牌不得由接替者使用。
+- 本人提醒外发按 RequestUserAction 核对请求及用途版本、渠道、接收者、内容、触发依据与本次通知效果。更正或停止通知按变更依据核验，保留原请求引用。Daemon 仅凭匹配的预授权调度已核定的通知。通知与所提示的业务、监听查询、基础告警各自核权，许可不得互用。
 - Watch 可独立支持 ObserveSignal 的主动查询和 WatchTiming 的基础告警。State 核验 Daemon 身份、Watch 及预授权版本、实际触发和对应效果引用，仅对匹配约定的本次动作签发单次令牌。查询与告警不能互用许可，渠道或接收者变化须另核授权。缺证停发并留证。
 - 核验失败、许可消费和在途状态按 ExecuteAction 处理。许可变化不清除未决效果。主记录只保留授权引用，不向其他执行者散发可复用的令牌。
