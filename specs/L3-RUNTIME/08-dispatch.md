@@ -1,5 +1,5 @@
 ---
-version: 1.4.0
+version: 1.5.0
 ---
 
 # L3 · 动作投递与对账
@@ -44,7 +44,7 @@ deliveryPolicy(效果, 请求, 接口与能力依据, 授权, 参数版本, 次�
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.ASSURANCE.FAILURE_LIMIT
+> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.EVALUATION
 
 **Rationale**: 让最终核验和实际越界之间不能插入已生效的冲突操作，同时不持锁等待外部结果。
 
@@ -56,7 +56,7 @@ dispatchAttempt(请求及适用的尝试序号, 预留或既有占用, 出口代
 **顺序与互斥。** 以单机 State 写入者和唯一受控出口为基准。冲突的决定生效、撤权、限制更新、关闭和实际交付共用互斥临界区。接管提示入队不参与发起裁定。State 以 Ego 提交的接管决定通过核验并持久生效的时点作为该决定的线性化点，关闭请求以关闭记录持久提交为准。动作以首次脱离本地单方停止能力的时点为线性化点，同一事务内的动作以原子提交为准。可取消的排队、预留和写入发送意图都不算越界。Tool 须明确实际路径上首次不可撤回的交付操作，能在临界区内完成这一步才准入。
 
 1. **准备。** 在临界区外准备固定参数，不得提前执行会产生外部效果或披露的步骤。State 按 RecordContracts 核实原请求、效果预留或既有占用、版本和剩余次数，分配唯一尝试序号，绑定当前出口代次和本次投递许可。按 CommitHistory 确认 `DISPATCHING` 已提交后才允许进入实际发送路径。仅有本机预写或本地任务领取凭据时不得发送。并发执行者不能取得同一次尝试或并行启动下一次。
-2. **最终核验。** 在临界区内重新核对出口代次、当前尝试序号、预留或占用归属、未关闭状态、DeliveryPolicy 和 ExecuteAction 全部共用条件（含当前时限、Takeover、实际操作后果、披露历史及 RetryLimit）。拒绝已失效的尝试。不能证明核验仍覆盖实际越界时点时不得发起。若核验不通过，确认未越界且已阻止迟到执行后，作废该次尝试并保留历史。首次投递前可回到预留。重投被拦截时保留此前的越界依据与未决状态。需关闭时适用下文规则。
+2. **最终核验。** 在临界区内按 [EvaluateConstraints](06-records.md) 重新核对出口代次、当前尝试序号、预留或占用归属、未关闭状态、DeliveryPolicy 和 ExecuteAction 全部共用条件（含当前时限、Takeover、实际操作后果、披露历史及 RetryLimit）。拒绝已失效的尝试。不能证明核验仍覆盖实际越界时点时不得发起。若核验不通过，确认未越界且已阻止迟到执行后，作废该次尝试并保留历史。首次投递前可回到预留。重投被拦截时保留此前的越界依据与未决状态。需关闭时适用下文规则。
 3. **交付。** 在同一临界区内由 Tool 执行一次实际交付，禁止将核验结果交给稍后自行发送的实例。越界后 State 在释放互斥前一次提交发起顺序、许可消费、可能送达的披露和适用的 RetryLimit 首次启动计次，保留业务效果占用。若在临界区的时限内无法确认提交，转第 4 步隔离，禁止持锁等待存储恢复。远端响应在区外等待。共享事务的动作直接按 DeliveryPolicy 原子提交。
 4. **中断。** 无法确认越界或其记录未持久化时，按未结尝试冻结许可使用状态，保留效果、额度并将内容计入可能送达的披露。恢复后先按 ReconcileAction 核实，再开放依赖这些记录的操作。不能因为日志只写到尝试意图就重放外部调用。
 

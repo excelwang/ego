@@ -1,10 +1,12 @@
 ---
-version: 1.40.0
+version: 1.41.0
 ---
 
 # L3 · 持续协调、信号与事务生命周期
 
-本组规格承接 L0 v1.20.0、L1 v1.40.0 和 L2 v1.39.0。九份文件分别规定[目标复核与全局规划](00-planning.md)、持续协调与事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)、[本地机要处理](07-confidential-admin.md)和[动作投递与对账](08-dispatch.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.21.0、L1 v1.41.0 和 L2 v1.40.0。九份文件分别规定[目标复核与全局规划](00-planning.md)、持续协调与事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)、[本地机要处理](07-confidential-admin.md)和[动作投递与对账](08-dispatch.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+
+照管循环从原约定和实际义务出发。战略循环产生的安排和执行循环返回的凭据都可触发核对。三个循环分别保留触发依据，共用同一事实、决定和接续记录。
 
 ## [workflow] ReconcileResponsibilities · 核对受托责任与现实
 
@@ -12,35 +14,69 @@ Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ASSURANCE.JUDGMENT
+> Covers L1: CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ASSURANCE.JUDGMENT
 
 **Rationale**: 待办只说明已经安排的工作。核对是否漏接责任，需要从仍然有效的约定和已发生的事实出发。
 
 **Steps**
 
 1. **确定范围。** State 在依据、决定、现实凭据或处置变化时核对受影响的责任。Daemon 按 WakeAgents 在到期、重启和定期扫描时补核。按原依据、实际范围与期次、独立分支和应满足的条件归并，版本用于核实效力。多入口复用同一项，多个责任共用工作或证据时分别判断。原始提示只产生待处理责任，意图由 Ego 经 Takeover 按序落实。
-2. **从来源核对。** State 从下表各自的原记录枚举应照管的事项，即使没有待办、工单或事务也要检查。按 RecordContracts 核对来源集合及版本。缺失期间或覆盖不明时保留已知项和补查责任，不据空结果认定全部履行。
+2. **从来源核对。** State 从下表各自的原记录枚举应照管的事项，即使没有 Watch、待办、工单或事务也要检查。按 RecordContracts 核对来源集合及版本。缺失期间或覆盖不明时保留已知项和补查责任，不据空结果认定全部履行。
 
    | 来源 | 要核对的责任 | 处置依据 |
    |---|---|---|
    | 跟踪约定、承诺、待复核的机会与安排 | 结果差距、履行或解除、复核窗口及取舍时效 | ReviewGoals、PlanPortfolio、Prioritize |
-   | 长期委托、Watch 及实际期次 | 持续监测、覆盖缺口、到期办理与各期处置 | ObserveSignal、WatchTiming |
+   | 长期委托及实际期次 | 持续条件、应有期次、到期办理与各期处置 | ManageMandate |
+   | 各责任的观察要求、Watch 和来源凭据 | 内容及时间覆盖、独立监听、缺口和补查 | CheckFulfillment、ObserveSignal、WatchTiming |
    | 接管、信号、待决请求及无事务活动 | 待处理输入、有效用途、各用途最迟决策时点中的最早者、核验与维护 | Takeover、Triage、DecideAuthority 及原活动流程 |
    | 事务、分支、工单与上级交接点 | 办理、等待、验收、纠偏和整体结果 | Transition、Handoff、CloseAffair |
    | 判断及所用依据、未结动作、占用和归档后影响 | 到期核实、受限引用、现实效果与未结义务 | AssessImpact、RecoverAffair、AllocateResource |
 
-   暂停跟踪的目标仅保留恢复条件。暂停或终止的委托按 ObserveSignal 限制新期次。另有依据的承诺、已发动作和未结影响继续核对。
-3. **比对现实。** 对每项核对预期条件、已有证据及其时效、已确认的差距与未知项。State 主动发现缺证、已到时限、冲突或失效的依据以及接续遗漏。按 [AssessImpact](03-execution.md) 限制依赖失效前提的操作，按 TrackContinuation 核实后继或补回待办。到期、超期或预计失守时按 WatchTiming 核对上报和告警。到期未核不推定失败，普通缺口不自动形成硬阻塞。已获准且无需新判断的工作按原条件接续。
-4. **处置差距。** Ego 优先处理接管和紧急风险，按原流程核实需要判断的部分，补充遗漏的关联。可继续、等待、调整投入、请示或在满足退出条件时停止。需要新办理时经 Triage，效果不明先对账。没有变化的有效等待保留原触发条件，不重复唤醒 Ego 或请示 User。
+   暂停跟踪的目标仅保留恢复条件。暂停或终止的委托按 ManageMandate 限制新期次。另有依据的承诺、已发动作和未结影响继续核对。
+3. **比对现实。** 对每项核对预期条件、已有证据及其时效、已确认的差距与未知项。按 CheckFulfillment 核对适用的履行条件，不能以已安排下一步代替履行能力。State 主动发现缺证、已到时限、冲突或失效的依据以及接续遗漏。按 [AssessImpact](03-execution.md) 限制依赖失效前提的操作，按 TrackContinuation 核实后继或补回待办。到期、超期或预计失守时按 WatchTiming 核对上报和告警。到期未核不推定失败，普通缺口不自动形成硬阻塞。已获准且无需新判断的工作按原条件接续。
+4. **处置差距。** Ego 优先处理接管和紧急风险，按原流程核实需要判断的部分及新查明的关联。可继续、等待、调整投入、请示或在满足退出条件时停止。需要新办理时经 Triage，效果不明先对账。没有变化的有效等待保留原触发条件，不重复唤醒 Ego 或请示 User。
 5. **核对后继。** 原流程在提交处置时逐项引用履行、解除或交接依据。State 在同次提交中核对剩余差距、责任方、下一步或可发现的触发条件、适用期限与接续覆盖。接手只结清原步骤，持续条件满足一次后仍按约定监测。仅已满足原解除条件的责任退出当前视角。实际结果或新证据按影响触发下一次核对，单纯重建视角和重复通知不产生新一轮办理。
 
 以上核对嵌入各原流程的提交与扫描。一次简单办理可直接引用原输入、结果和结清依据，无需另建责任记录。
+
+## [workflow] ManageMandate · 长期委托与各期办理
+
+Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.GOAL
+
+**Rationale**: 提醒渠道更换后仍须知道原委托覆盖哪些日期、哪些期次已经办理。
+
+**Steps**
+
+1. **落实委托。** Ego 依据 [Takeover](02-control.md) 中 User 的明确决定，核实委托范围、有效期间、持续条件、周期或触发事件、例外、各期目标和授权边界。涉及重要责任时，按 CheckFulfillment 事前核对。State 按 RecordContracts 查重，在接管决定生效时一并登记 Mandate、版本和接续依据。监听授权或单次办理不能建立长期委托。已经生效的委托即使缺少观察方式也须保留，列出缺口。
+2. **关联观察。** Ego 按所需条件关联已获准的 Watch 和其他可核实依据。纯时间条件由 TrackContinuation 登记到点核对，无须外部来源。按 WatchTiming 保留适用的时效和告警要求，跟踪到期复核与审批失效。切换观察方式只更新相应用途的关联，复核覆盖和中间空档。撤出用途时停用仅靠该用途成立的查询和后续使用。仍有其他有效依据的用途各自核权。
+3. **核对期次。** State 从有效委托、已到时间和已核实事件推导应办范围，与已有期次对账。连续维持的条件持续核对，无约定周期时不虚设期次。周期或事件型委托按委托、约定目标和实际周期或事件查重，记录所用版本。来源、通知次数和版本号均不能另开一期。事件归属待核时保留信号和核实责任，不能推定没有发生。Ego 经 Triage 核对跨入口的同一办理目标，逐次核权，关联办理结果、跳过或未办原因。已立项的一期按 Transition 处理。批准仅适用于明确覆盖的范围，单期决定和结果不改变后续委托。
+4. **调整与接续。** 调整周期、日期、范围或合并委托时，Ego 按 Triage 比对新旧实际范围、目标和完成标准，按 DecideAuthority 核实已办、在途和线下效果。State 核对新旧委托、期次和效果版本，同次切换对应关系和后继。重叠部分沿用已有结果。在途或归属不明部分先交 RecoverAffair，仅对尚未履行的独立部分重新核权。暂停、到期或终止后按生效范围停止新期次，保留独立成立的事务、在途效果和必要观察。恢复时先核对期间缺口、时效、例外和实际结果，仅在委托覆盖、仍有价值且获授权时补办。迟到信号不能恢复失效委托。
+
+## [workflow] CheckFulfillment · 从结果倒推履行条件
+
+Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.TIMELINESS, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ATTENTION.FEASIBILITY, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.CONTINUITY.RESPONSIBILITIES
+
+**Rationale**: 邮箱可以持续在线，而财务系统已经停止发送到账通知。需要分别核实来源是否运行、所需变化能否及时获知和取得信号后是否来得及办妥。
+
+**Steps**
+
+1. **明确所需结果。** Ego 在拟承担重要责任、扩大范围或恢复履行前，按约定结果倒推所需事实、观察期间、最迟获知时间、执行与验收条件、现实凭据和必要补救。明确时效承诺、重大风险或不可错过的期限均适用。已成立的现实义务在查明时立即纳入。其他责任只核对所需的观察覆盖，简单事项可直接引用现有依据。
+2. **核实观察覆盖。** Ego 说明每项必要条件可由哪些来源共同证明，哪些可相互替代，依据包括来源提供的内容、适用范围、更新规则及授权。State 从每项责任的必要条件出发，按期间核对实际关联、来源能力、授权有效期、监听时效及中断记录。互补条件须全部覆盖，替代途径须独立满足所替代的要求。共用来源逐用途计算。没有关联仍返回所需条件。来源可连接、没有新消息或仅恢复监听均不能证明期间完整。历史缺口只能凭覆盖相应期间的证据补齐。来源能力可能失效时登记复核条件或时点。到期仍缺依据时不得以来源持续在线推定覆盖有效。
+3. **核实剩余路径。** 按 [CheckPlan](00-planning.md) 从截止时间倒推必要的本人审阅、办理、等待、验收和交接用时。按 WatchTiming 核对从现实变化到发现和上报的时限，计入来源更新延迟和查询间隔，不重复计时。最迟可保证的获知或上报时点晚于后续步骤最迟开始时间时，该途径不能保障按期履行。无硬期限时沿用约定的时效。按 AssignWork、DecideAuthority、ReviewScope 和 DeliveryPolicy 核对适用的执行资格、授权、结果查证及补救路径，按 CheckRecoveryCapacity 核对必要资源。仅复用上述判据试算，不派工、预留、发起动作或递归评估同一责任。待批条件和未核实的能力不能当作已经具备。
+4. **合并结论。** State 依据 Ego 确认的必要条件、可选路径和凭据核对联合可行性。有完整可行路径时记为可履行，仍保留个别失效来源及历史空档。能证明必要条件无法满足时记为存在缺口。其余记为依据不足，列明未知项。已知缺口和其他未知项同时保留。结论只说明当时条件，不证明结果已达成，不产生行动资格。
+5. **处置与复核。** 存在缺口或依据不足时，Ego 及时说明影响、剩余时间和可用替代途径。在授权内补证或调整，涉及全局取舍时交 PlanPortfolio，涉及新增权限、改变承诺或须本人取舍时按 DecideAuthority 上报。履行条件未核实时，不得确认已有保障或据此新增对外承诺。既有义务继续跟踪，保留获准的补救和无关办理。State 将依据版本、结论、缺口及下一次条件或时点随原记录提交。来源规则、可用路径、期限、权限或资源变化及证据到期时按 AssessImpact 停用受影响的旧结论，由 TrackContinuation 登记复核。相同依据和条件下复用仍有效的结论，不因核对本身触发新一轮办理。Ego 离线时仍标明可确定的缺口，按 Watchdog 的原有条件告警。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
 Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.RECURRING
+> Covers L1: CONTRACTS.CONTINUITY.MONITOR, CONTRACTS.CONTINUITY.FULFILLMENT
 
 **Rationale**: 外部事件要保留可核对的出处，后续的分诊不能改变来源。
 
@@ -52,16 +88,12 @@ observe(原生来源, 只读对象引用, 已设条件, 适用的默认策略或
 - Ego 在 User 授权内指定关注来源和条件，尚未立项的机会与风险也可产生新信号。已承担的事务另行登记等待条件和期限，登记后不随执行者退出而失效。Daemon 7×24 持续监听，不依赖 User 在线或工单存活。只做确定性过滤或比较，不代替 Ego 决定放弃事务。
 - 监听、校验或补查均须遵守资料范围和指定办理者限制。仅获准接收触发信号时不得据此读写原件。条件不足时保留待办和覆盖缺口，独立获准的监听继续。
 - **主动查询。** 外部来源需要轮询或主动补查时，Ego 预先按 DecideAuthority 核定只读来源、用途、接收者、位置、参数范围、触发条件、有效期及资源限制，按该流程的组合披露判据核定可外发内容，在 Watch 留存授权依据和审查凭据。Daemon 按约定生成确定性参数，以同一 Watch、来源、实际触发和查询范围标识一次查询，补查同一请求沿用原引用，独立期次分别核验。经 ActionGrant 和 ExecuteAction 发起，仅将结果作为观察依据。无需已有事务、信号或工单。Ego 无响应时仅继续无需新判断且条件可核验的查询。撤权、缺证或超出约定时停查并记录缺口，需改范围时交 Ego 重判。
-- 变化、约定反馈和期限事件进入 RecordEvent，经 Triage 评估。中断时记录最后可核实的时间、受影响对象和缺口，供 Ego 与 User 查阅。恢复后从最后已核实处补查，按原事件引用去重。补查不全时保留缺口，禁止把缺少结果判为校验通过。无法取得原始资料时返回异常，不以内部推断补写外部事实。
+- 变化、约定反馈和期限事件进入 RecordEvent。发现委托触发只提交信号，由 ManageMandate 核对期次，其他信号经 Triage 评估。仅目标或规划复核到期时沿原依据通知，不生成委托期次。中断时记录最后可核实的时间、受影响对象和缺口，供 Ego 与 User 查阅。恢复后从最后已核实处补查，按原事件引用去重。补查不全时保留缺口，禁止把缺少结果判为校验通过。无法取得原始资料时返回异常，不以内部推断补写外部事实。
 - 仅在已获授权的 Watch 覆盖冻结对象的变化时监听该变化。发现差异时将对象、版本、观察时点及相关凭据交 ProtectAsset 核实。
 - Daemon 为每次观察保留可核实的来源时间、首次发现时间和监听中断区间。发现即将或已经超限时输出时效告警，补查沿用原始时间。业务事件去重不丢弃延误证据。
 - Ego 无法响应时，Daemon 仅按 WatchTiming 预设条件经 Watchdog 向 User 发送基础告警。
 
-**长期委托与单次办理**
-
-1. Ego 依据 Takeover 中 User 的明确委托，在 Watch 记录范围、有效期间、周期或事件条件、例外、单次目标和授权依据。由 Daemon 按 WatchTiming 监听，包括到期复核和审批失效。发现触发只提交信号。目标复核或滚动规划到期只产生相应复核待办，不作为长期委托生成业务期次。
-2. State 以委托引用、约定目标引用及实际期次或事件查重，记录所用约定版本。补查、并发通知和调整版本时复用同一期记录。Ego 经 Triage 核对其他入口的相同目标，逐次复核有效授权，关联办理结果、跳过或未办原因。单次批准、线下办理或失败不改变后续各期。
-3. 调整按生效范围重核受影响事项。调整周期、日期或合并委托时，Ego 按 Triage 比对新旧期次的实际覆盖范围、目标和完成标准，按 DecideAuthority 核对已办、在途及线下效果。State 按 RecordContracts 核对新旧委托、期次和效果版本，一并登记对应关系。重叠部分引用已有结果，在途或归属不明部分暂停并交 RecoverAffair 核实，仅对尚未履行的独立部分重新核权。State 在暂停、到期或终止后禁止生成超出有效范围的新一期，保留既有事务、在途效果和必要监听。恢复时先核对遗漏、时效与已办凭据，仍有办理价值且获授权才补办。跳过已立项的一期须按 Transition 处理。
+**共用来源。** Daemon 按有效 Watch 的范围和版本观察。State 按 CheckFulfillment 分别核对每项用途，观察记录可共用，查询与披露权限不合并。来源能力、授权或连续性变化时保留原始凭据，通知受影响的照管分支。只剩部分用途时按当前范围重新核权。
 
 ## [algorithm] TrackContinuation · 未结工作的接续责任
 
@@ -76,7 +108,7 @@ trackContinuation(原活动依据, 分支与步骤, 进度版本, 本次处置, 
   → 待通知引用 | 已有工作或等待引用 | 已结清 | 版本冲突
 ```
 
-**覆盖条件。** 对 ReconcileResponsibilities 枚举的每项未结责任，逐一核对各独立分支是否具备下表所列的有效依据。每个非终态事务、无事务活动及归档后的未结义务均须覆盖。未分支时检查原事项本身。已结清全部子项但仍须整体验收或办结时，保留上级的接续责任。核对 CheckPlan、Prioritize 及关键判断登记的时间边界和 GroupDecisions 的提示时点，到点或恢复时补查遗漏，不能等到下一规划窗口。
+**覆盖条件。** 对 ReconcileResponsibilities 枚举的每项未结责任，逐一核对各独立分支是否具备下表所列的有效依据。每个非终态事务、无事务活动及归档后的未结义务均须覆盖。未分支时检查原事项本身。已结清全部子项但仍须整体验收或办结时，保留上级的接续责任。核对 ManageMandate、CheckFulfillment、CheckPlan、Prioritize 及关键判断登记的时间边界和 GroupDecisions 的提示时点，到点或恢复时补查遗漏，不能等到下一规划窗口。
 
 | 接续依据 | 可恢复的内容 |
 |---|---|
@@ -102,7 +134,7 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
 1. Daemon 根据已登记的输入、到期、异常和交付条件，从 State 取得待处理引用。按 HandleReport 登记的专业问答只通知目标工单当前有效的实例，内容由接收方按 ProjectView 读取。接管提示仅通知 Ego，由其按 Takeover 处理。其他事项仅在需 Ego 处置时唤醒或通知 Ego。重复通知可合并，未处理项保持可发现。有效派工按 RunAssignment 启动。
 2. Daemon 对 TrackContinuation 登记的就绪通知采用至少一次投递。通知丢失或接手未确认时沿用原引用退避补发。等待期间只跟踪触发条件。Daemon 启用时登记有限的全量扫描周期，日常按变更增量核对，每周期按 ReconcileResponsibilities 从全部责任来源核对并执行 TrackContinuation 对账。分批扫描保留游标和起始提交序号，完成时补查扫描期间的变更和到期条件。
-3. 重启时先按 [CommitHistory](06-records.md) 隔离旧出口并恢复可信历史。恢复可独立运行的监听，按 ObserveSignal 补查缺口与过期未办事项。按 RunAssignment 核对宿主实例，隔离身份或状态不明的执行。扫描未处理事件、待 Ego 处理的接管提示、未启动委派、中断工单（含维护工单）、待决事项和未结动作。立即按第 2 步全量对账。中断时保留错过的复核时点，目标与规划按 PlanPortfolio 合并补核。按原引用合并并发到达的通知。
+3. 重启时先按 [CommitHistory](06-records.md) 隔离旧出口并恢复可信历史。恢复可独立运行的监听，按 ObserveSignal 补查缺口与过期未办事项。从原委托补查期次和中断影响。需要 Ego 判断的部分在积压接管处理后按 ManageMandate、CheckFulfillment 复核。按 RunAssignment 核对宿主实例，隔离身份或状态不明的执行。扫描未处理事件、待 Ego 处理的接管提示、未启动委派、中断工单（含维护工单）、待决事项和未结动作。立即按第 2 步全量对账。中断时保留错过的复核时点，目标与规划按 PlanPortfolio 合并补核。按原引用合并并发到达的通知。
 4. 已核实且仍有效的未启动委派可继续启动。中断或效果不明的工作交 Ego 按 RecoverAffair 核实后决定接续。无法唤醒时保留待办，按 WatchTiming 告警。
 
 **工单内等待。** 需要异步等待专业答复时，State 将原问题、受限步骤、答复条件和最迟处理时间随工单登记，同时核对已有答复，避免遗漏先到事件。等待期间不空转，按 AllocateResource 释放已确认闲置的资源，继续前重核所需额度。通知送达不代表问题已解决。
@@ -190,9 +222,9 @@ Implements: [Role: ROLES.Action.Ego]
 1. Ego 主动评估 ObserveSignal 的信号、补查结果和 Takeover 的零散输入，按 WatchTiming 核对时效，识别机会、风险和期限变化，不等 User 在线或扩大监听。跟踪中的目标、承诺或机会需要复核时登记 [ReviewGoals](00-planning.md) 待办。无具体办理目标时沿原依据结束本次分诊。规划送来的近期选择沿用原依据进入以下步骤，不重复评估同版信号。对目标缺口派生的建议，按 ReviewGoals 在采纳、请批与立项提交时核实仍有效的来源，不能借换入口继续已停用的建议。
 2. 业务派工或请批前按 SharedRecord 核实相关实体，比对原生标识、目标、范围、周期和完成标准。共享实体或时间不足以合并。归属未明不建事务，暂停可能重复的业务派工、请批与执行。立项前按 RecordContracts 限定活动范围。State 按事件和目的复用工单或意见。资料授权缺项按 DecideAuthority 请批。采信前按 ReviewScope 核对用途。
 3. Ego 提交归属依据，State 按 RecordContracts 查重，同一具体办理目标共用事务及待办，关联各来源、意见和待决请求，按 Transition 重算，不转移权限。已归档目标仅独立留证。独立交付或不同周期分别管理并标明依赖。无需独立跟进且无已有办理目标的信号仅留处置，按放弃规则清理。
-4. 新办理目标经 Transition 初始化，可同时立项或放弃。首次投入前按 Prioritize 第 1 步核对影响，沿用已验证且仍适用的安排。前提未满足时保留分诊、核实与待决责任，不启动依赖该前提的工作。值得办理时，Ego 提交立项决定，明确目标、范围、约束、授权、投入及整体完成标准，可引用有效约定。列明适用的期限、投入上限、退出条件、现实结果与专项验收，按需准备替代路径，不推定期限。State 按 RecordContracts 核对决定权限、归属版本和以上依据，确认尚未放弃或归档后，将决定、版本与适用范围记入 Affair，按 Transition 同步重算。缺项不立项。简单直办时，Ego 确认办理并引用原输入、适用约定及拟用动作或委派作为依据。State 核实后将查重、立项和首次办理请求一并登记。无需另拟计划。输入本身不等于立项或执行许可，缺项仅补所缺。业务派工经 RunAssignment，直调经 ExecuteAction。消耗型达标即停止追加投入，复利型按已确认高标准核证。自主终止仅按 Transition 办理。
+4. 新办理目标经 Transition 初始化，可同时立项或放弃。首次投入前按 Prioritize 第 1 步核对影响，沿用已验证且仍适用的安排。前提未满足时保留分诊、核实与待决责任，不启动依赖该前提的工作。值得办理时，Ego 提交立项决定，明确目标、范围、约束、授权、投入及整体完成标准，可引用有效约定。承担重要责任前按 CheckFulfillment 核实履行条件，登记缺口和处置，未获保障的步骤不得按已满足推进。列明适用的期限、投入上限、退出条件、现实结果与专项验收，按需准备替代路径，不推定期限。State 按 RecordContracts 核对决定权限、归属版本和以上依据，确认尚未放弃或归档后，将决定、版本与适用范围记入 Affair，按 Transition 同步重算。缺项不立项。简单直办时，Ego 确认办理并引用原输入、适用约定及拟用动作或委派作为依据。State 核实后将查重、立项和首次办理请求一并登记。无需另拟计划。输入本身不等于立项或执行许可，缺项仅补所缺。业务派工经 RunAssignment，直调经 ExecuteAction。消耗型达标即停止追加投入，复利型按已确认高标准核证。自主终止仅按 Transition 办理。
 5. 新立项或成本、风险、期限变化时按 Prioritize 复核。已纳入本次取舍且没有新增影响的，仅关联办理进度。目标变更或取消时暂停冲突动作，核实在途效果，逐项复核下游目标和许可，不自动取消关联事务或撤销效果。无冲突且获准的工作继续。现实反馈按 Transition 核实，不能凭通知办结。
-6. 误合并或重复立项时暂停冲突工作，按 RecoverAffair 核清在途效果后重新核对归属。保留原记录与纠正依据，按目标关联证据，重核待决请求、授权和完成条件。重复事务按 Transition 终止，依据不足停派并请 User 裁决。
+6. 新证据表明原归属需拆分或已有重复事务时暂停冲突工作，按 RecoverAffair 核清在途效果后重新核对归属。保留原记录与纠正依据，按目标关联证据，重核待决请求、授权和完成条件。重复事务按 Transition 终止，依据不足停派并请 User 裁决。
 
 **放弃与撤出。** Ego 标明放弃范围、请求用途和相关委派。State 按 RecordContracts 核对归属及接管决定，仅对未立项目标一次登记放弃、按 DecideAuthority 撤出失效关联、按 RunAssignment 停用专属委派和绑定，并对已有事务按 Transition 重算。信号无需占位事务。已立项的改按终止规则办理。
 

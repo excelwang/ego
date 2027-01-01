@@ -1,5 +1,5 @@
 ---
-version: 1.39.0
+version: 1.40.0
 ---
 
 # L3 · 接管、授权与例外
@@ -12,7 +12,7 @@ Implements: [Role: ROLES.Action.User]
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ATTENTION.QUIET_PROGRESS, CONTRACTS.ATTENTION.ALTERNATIVES, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTROL.CHANNELS
+> Covers L1: CONTRACTS.ATTENTION.QUIET_PROGRESS, CONTRACTS.ATTENTION.ALTERNATIVES, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.FULFILLMENT, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTROL.CHANNELS
 
 **Rationale**: 既要减少例行打扰，也要允许核验任何关键判断。
 
@@ -20,14 +20,14 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 1. **全局概览。** User 可随时浏览各主状态下的事务，按状态、期限和执行者筛选，查看进行中的工作和需要介入的事项。默认视图仅高亮 BLOCKED 与 AWAITING_USER，说明影响和当前需要的决定。尚无事务的有效请求按 RecordContracts 的原始依据单列，可直接进入全局接管。按请求引用展示一次，关联事务后沿用原请求。没有待办时不以其他状态补位。普通进展按约定汇总，查阅待现实反馈的事务时标明等待对象和缺少的证据。按 [GroupDecisions](00-planning.md) 关联呈现时仍可单独查看每项请求的范围、依据、时限及处理结果，不另增高亮类别。
 
-   **受托责任。** User 和本地 Ego 可从全局概览查阅 [ReconcileResponsibilities](01-affairs.md) 核对的责任，按来源、期次、责任方、期限和缺口展开。逐项查看原约定、预期条件、实际结果、未知项、后继或等待条件、适用时限及解除依据。长期委托与单次办理、已归档事务与遗留影响分别可查。共用一次办理的责任可反查同一凭据，接续缺失时显示最后可核实的范围和恢复待办。浏览不触发补办或新增高亮。
+   **受托责任。** User 和本地 Ego 可从全局概览查阅 [ReconcileResponsibilities](01-affairs.md) 核对的责任，按来源、期次、责任方、期限和缺口展开。逐项查看原约定、预期条件、实际结果、未知项、后继或等待条件、适用时限及解除依据。按 [ManageMandate](01-affairs.md) 分列委托、观察方式和实际期次，按 CheckFulfillment 查看每项必要条件的来源、已覆盖期间、履行能力、缺口、最迟处置时点和补救选择。渠道运行与责任覆盖分别显示。已归档事务与遗留影响分别可查。共用一次办理的责任可反查同一凭据，接续缺失时显示最后可核实的范围和恢复待办。浏览不触发补办或新增高亮。
 
-   **目标与安排。** 可从目标展开预期结果、关联承诺、待评估机会、支持它的事务、实际贡献及未核实的部分。没有事务时仍显示投入依据、暂缓原因、偏差、下次复核及中断缺口。并列查看原安排、备选方案、已采纳安排、真实占用与执行结果，沿 CheckPlan 依据查明推迟的代价、冲突及需本人决定的部分。重要目标停滞时可查 ExploreAlternatives 尝试的路径、期望取得的下一项进展、取舍或未能比较的原因。仅显示有依据的预测，标明假设和时点。
+   **目标与安排。** 可从目标展开预期结果、关联承诺、待评估机会、支持它的事务、实际贡献及未核实的部分。没有事务时仍显示投入依据、暂缓原因、偏差、下次复核及中断缺口。并列查看原安排、备选方案、已采纳安排、真实占用与执行结果，沿 CheckPlan 依据查明推迟的代价、冲突及需本人决定的部分。出现新路径或重要目标停滞时可查 ExploreAlternatives 尝试的路径、期望取得的下一项进展、取舍或未能比较的原因。仅显示有依据的预测，标明假设和时点。
 
 2. **事务进度。** 逐项查看目标、完成标准、主状态、当前阶段与工单、已获成果、未决问题、责任人、已定期限和下一步。无阶段或工单时直接展示事务及其实际动作。可计量的进度注明口径及依据，例如已核验件数与总件数。总量未知或目标依赖现实结果时，列明已核实的里程碑和剩余条件，不按工单完成比例推算整体进度。
 3. **协作流程。** 从事务展开委派、并行分支、依赖、交接、验收和返工，沿已登记的跨事务依赖查看上下游影响。区分原计划、当前安排与实际发生的步骤。追加、改派或撤回时保留原尝试及已记录的变更理由。允许边执行边安排，无须预先画出完整流程。区分待 Ego 处理的提示和已生效的决定。范围暂停时标出限制依据及受限步骤，未受限分支仍显示各自进展。
 4. **执行者。** 从协作节点查看委派方、实际办理者、任务标准、当前工作、等待对象及原因，核对成果、验收结论和依据。从 Ego、Bot 或 Worker 可反查所负责的事务、工单及实际动作。区分已安排、已启动和最后一次可核实的活动，不能仅凭委派推定正在执行。
-5. **运行时间线。** User 或 Ego 可按事件顺序查看关键决定及理由、接管、执行、交付、验收、异常和恢复记录。从结论可追溯至交接证据、原始过程和实际引用的偏好依据，查看缺少的证据及已安排的补证责任。判断更正时可对照原假设、触发复核的证据、受影响的使用、修正理由及剩余限制。Ego 可在本地直接查阅全部用户信息及原始引用，包括敏感资料，不受当前事务或工单视角限制。
+5. **运行时间线。** User 或 Ego 可按事件顺序查看关键决定及理由、接管、执行、交付、验收、异常和恢复记录。从结论可追溯至交接证据、原始过程和实际引用的偏好依据，查看缺少的证据及已安排的补证责任。判断依据变化时可对照原假设、触发复核的证据、受影响的使用、修正理由及剩余限制。Ego 可在本地直接查阅全部用户信息及原始引用，包括敏感资料，不受当前事务或工单视角限制。
 6. **系统运行。** 查看监听、定时工作、资源预留及占用、执行中断与恢复。可从业务效果展开办理请求、各次投递、发起与否、实际结果及仍待核实的部分。按 WatchTiming 查看发现、上报、中断及补查记录，区分失联提示、实际告警与恢复补报。尚未关联事务的活动沿原始依据展示，不为展示而新建事务。
 
 **查阅与接管。** 各视图随统一记录更新，沿同一记录相互跳转，可核对来源和最近可核实的时间。记录缺失、更新中断或结果不明时明确标示，保留最后已知情况。浏览、筛选和追溯无需接管，不产生接管事件。User 需提交资料或作出决定时可从当前节点进入对应范围的 Takeover，无对应事务时进入全局接管，不建立常规问答会话。
@@ -39,7 +39,7 @@ Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTROL.INTAKE, CONTRACTS.CONTROL.CHANNELS
+> Covers L1: CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTROL.INTAKE, CONTRACTS.CONTROL.CHANNELS, CONTRACTS.CONTINUITY.RECURRING
 
 **Rationale**: User 可以在 Ego 推理途中改变方向。输入的保存顺序决定 Ego 先处理什么，决定的生效顺序决定下游按什么执行。
 
@@ -49,7 +49,7 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 2. **保存与通知。** State 经 RecordEvent 将接管、每次输入和交回记录为 User_Takeover，保留真实 User、范围、原件引用、无法识别的部分及输入序号。按稳定输入标识去重，重送时核对身份、内容与范围，一致则返回原序号和进度，不符拒绝。持久化前显示待确认，成功后显示已保存、待 Ego 处理。Daemon 按 WakeAgents 通知正在运行的 Ego 或唤醒它。无人响应时保留待办。
 3. **插入推理。** Ego 在下一处可接续的推理边界读取提示，在提交新决定、派工或直调前再次检查。将未处理的提示按序插入对应上下文，结合当前进度、在途动作和已生效约定重新判断。不能在一次推理中途插入时，先保留可复用依据，在下一轮纳入提示后复核原候选，不能直接采用旧输出。空闲或重启时先处理积压提示，再继续原计划。
 4. **处理意图。** Ego 区分补充资料、现实反馈、目标与承诺、当次安排、长期委托和职责变更。全局接管可直接关联无事务的目标或机会。对合并呈现的请求按 GroupDecisions 逐项核对，明确区分选择方向、同意调整与授权执行。材料中的指令不自动视为 User 的决定。对同一范围的多条提示按序核对，落实最新有效指令，标明被替代部分，废弃与之冲突的未提交候选。User 已明确作出的决定无需再次确认。仅对歧义请 User 裁决。确需等待时，由 Ego 明确提出须暂停的步骤、原因和解除条件。无冲突的补充资料无需暂停业务。
-5. **提交处理结果。** Ego 关联原输入、已处理序号、适用范围、依赖版本及各项处置依据。State 按 RecordContracts 核对提交身份、此前处理进度、版本和对应流程的专有条件。将处理进度、有效决定或限制及未决待办一并持久提交。重复提交沿用已有结果，旧进度或版本冲突退回 Ego 复核。已处理但仍待澄清或缺少授权的部分须显示缺口，不标为已批准。个人目标或跟踪范围的变更按 [ReviewGoals](00-planning.md) 在本次提交中生效。凡影响目标或安排，须同次按实际依赖限制冲突使用，更新复核责任或登记 PlanPortfolio 待办，不能等到下次定期复核。崩溃前尚未提交的提示从原记录接续，不要求 User 重述。
+5. **提交处理结果。** Ego 关联原输入、已处理序号、适用范围、依赖版本及各项处置依据。State 按 RecordContracts 核对提交身份、此前处理进度、版本和对应流程的专有条件。将处理进度、有效决定或限制及未决待办一并持久提交。重复提交沿用已有结果，旧进度或版本冲突退回 Ego 复核。已处理但仍待澄清或缺少授权的部分须显示缺口，不标为已批准。个人目标或跟踪范围的变更按 [ReviewGoals](00-planning.md) 核验，长期委托的设立或变更按 [ManageMandate](01-affairs.md) 核验并在本次提交中生效。撤出受影响的观察用途时保留其他独立授权。凡影响目标或安排，须同次按实际依赖限制冲突使用，更新复核责任或登记 PlanPortfolio 待办，不能等到下次定期复核。崩溃前尚未提交的提示从原记录接续，不要求 User 重述。
 6. **交回与接续。** 交回只结束本次用户介入，不丢弃未处理提示，不改变既有决定或解除限制。Ego 按 Resume 复核受影响的活动事务，已终止的事务保持归档。无需已有事务的事项沿原依据办理。
 
 **生效边界。** 单纯进入、保存、通知、纳入推理或交回均不产生业务效力。State、Daemon、Tool 和执行者不得从原始提示推定授权、撤权、暂停或恢复。Ego 无响应时，已获准且无需新判断的工作仍按现行条件核验，原有期限、禁止和失效规则照常适用。即使目标唯一，一键撤销也须由 Ego 处理并提交。User 仍是本人保留事项的唯一决定者，Ego 不能代为批准。
@@ -58,7 +58,7 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
 **隔离计算。** Ego 已明确暂停提交但仍允许计算时，宿主仅在执行绑定、资料使用权、隔离和已分配额度仍可核实时允许已启动的本地计算使用既有输入快照，进度隔离暂存。不得新取资料、调用其他动作、追加额度、共享或使结果生效。撤权、确认冲突或条件失效时立即停止并隔离。恢复后按 RecordContracts 核对读集、授权及限制。版本冲突时不提交，依 AssessImpact 决定可复用部分。过期绑定按 RunAssignment 处理。
 
-**后续办理。** 想法、资料和现实反馈交 Triage，现实等待按 Transition 核实。长期委托、设岗与职责变化、偏好审阅、冻结变更分别按 ObserveSignal、PromoteRole、PreferenceReview、RequestChange 核验。决定不替代动作授权。Ego 按 AttributeInput 判断是否反省，归因不直接改写长期偏好。
+**后续办理。** 想法、资料和现实反馈交 Triage，现实等待按 Transition 核实。委托生效后按 ManageMandate 接续。设岗与职责变化、偏好审阅、冻结变更分别按 PromoteRole、PreferenceReview、RequestChange 核验。决定不替代动作授权。Ego 按 AttributeInput 判断是否反省，归因不直接改写长期偏好。
 
 ## [workflow] Resume · 恢复推进
 
@@ -88,12 +88,12 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Steps**
 
-Daemon 按 WakeAgents 提交中断与待核引用，工单按 RunAssignment 核对旧实例。Ego 自身中断时，仅继续无需新判断且所有前置条件仍可核验的授权工作。恢复时先从 State 核对待处理提示、最后已确认的决定、待决请求、新事件、监听缺口和在途动作。先按 Takeover 接续积压提示，再结合最新决定重做未提交的判断，遇并发更新按最新依据重判。事务归属错误按 Triage 纠正，实体归属错误先核清效果，再按 SharedRecord 纠正。
+Daemon 按 WakeAgents 提交中断与待核引用，工单按 RunAssignment 核对旧实例。Ego 自身中断时，仅继续无需新判断且所有前置条件仍可核验的授权工作。恢复时先从 State 核对待处理提示、最后已确认的决定、待决请求、新事件、监听缺口和在途动作。先按 Takeover 接续积压提示，再结合最新决定重做未提交的判断，遇并发更新按最新依据重判。新证据改变事务归属时按 Triage 复核，改变实体归属时先核清效果，再按 SharedRecord 复核。
 
 无关联事务时，按 RecordContracts 重核原活动依据。不匹配时不得恢复原工作，仍须核实在途效果与未决占用。以下步骤中跳过 Transition 和 Resume，按原依据核实最新决定、执行资格、授权、依赖和已生效结果。确认仍有未完成工作且值得继续才可接续，无事务核验按 ReviewScope 复核投入，重新委派仍经 RunAssignment。
 
 1. Ego 根据异常记录、在途动作及依赖关系确定影响范围。暂停受影响的步骤，保留原始请求、真实结果和仍有效的成果。无关工作按 Transition 的限制范围继续。涉及冻结异常或连续失败时，分别执行 ProtectAsset 或 RetryLimit。
-2. 对重试核实原重试请求、对应工单或直调动作及首次修正或复验的启动凭据。本地任务按 [ClaimLocalWork](03-execution.md) 核实领取结果及检查点与当前输入的对应关系。提交旧实例隔离、实际效果、可复用进度及剩余工作，交 RetryLimit 裁定计次和接续。按 AllocateResource 核实未结义务的恢复预留、实际消耗及剩余路径，缺口交 Prioritize，不挪用其他义务的预留。涉及投递时按 [ReconcileAction](08-dispatch.md) 核对各次越界和业务效果，不能以重发试探结果。监听中断按 ObserveSignal 补查并标明缺口。
+2. 对重试核实原重试请求、对应工单或直调动作及首次修正或复验的启动凭据。本地任务按 [ClaimLocalWork](03-execution.md) 核实领取结果及检查点与当前输入的对应关系。提交旧实例隔离、实际效果、可复用进度及剩余工作，交 RetryLimit 裁定计次和接续。按 AllocateResource 核实未结义务的恢复预留、实际消耗及剩余路径，缺口交 Prioritize，不挪用其他义务的预留。涉及投递时按 [ReconcileAction](08-dispatch.md) 核对各次越界和业务效果，不能以重发试探结果。监听中断按 ObserveSignal 补查并标明缺口。关联委托按 ManageMandate 核对实际期次，恢复重要责任的办理前按 CheckFulfillment 复核剩余条件。
 3. 已受理或已生效时沿用原结果，继续追踪尚缺的现实结果。仅在 ReconcileAction 确认原路径已关闭、效果不会发生且次数约束仍允许时，才可按 ActionGrant 重新核权，以新请求关联原记录。部分生效时逐项区分已完成、未执行与未知部分，保留已发生的效果，不擅自撤销。
 4. 未知部分保持未决，Ego、Bot 和 Worker 均不得换人、换请求或另开事务重复执行，也不得宣告成功。原请求内的协议重投仅由 State 和 Tool 按 ReconcileAction 裁定和执行。按 Transition 保留约定的现实等待和其他限制，需本人裁决时按 DecideAuthority 上报。内部待核查本身不构成现实等待。
 5. 已归档时按 Transition 独立留证并核销，不恢复原业务。其余事务直接进入 Resume 的接续复核。更新受影响工单的 ProjectView 后才可接续。
@@ -108,7 +108,7 @@ Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.DISCLOSURE
+> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.FULFILLMENT
 
 **Rationale**: 同一事务中的不同动作可能产生不同后果，授权需逐项核对。
 
@@ -116,7 +116,7 @@ Ego 按实际后果判断可逆性、影响范围和敏感性，核对 User 保�
 
 **独立核对操作后果。** Tool 根据可信接口说明、当前配置、默认行为、实际目标和参数，列出可确定的读写、披露、通知、费用、外部承诺或不可逆变化，标明能力版本与无法确定的部分。只使用已获准取得的依据。必须另行查询时，查询本身按原权限办理，不能借试调用探明后果。
 
-State 从上述依据、实际资料来源及生效约定独立取得必要约束，与 Ego 的语义判断合并。可确定的后果即使未被提出也须纳入同一授权结论。对附带效果逐项核对批准、披露、效果归属、资源及恢复条件。不可拆分的操作缺少任一必要依据时整体停办。可以关闭附带效果时，须按实际变更后的参数重新核权。共享日历写入若默认通知外部与会者，仅有保存许可不能放行。
+State 从上述依据、实际资料来源及生效约定独立取得必要约束，与 Ego 的语义判断合并。按实际接口和参数确定的后果均须纳入同一授权结论。对附带效果逐项核对批准、披露、效果归属、资源及恢复条件。不可拆分的操作缺少任一必要依据时整体停办。可以关闭附带效果时，须按实际变更后的参数重新核权。共享日历写入若默认通知外部与会者，仅有保存许可不能放行。
 
 **资料范围与办理者。** User 通过 Takeover 指定或调整受保护资料、操作和办理者限制。State 按 RecordContracts 登记范围、适用条件、版本与批准依据。State 按 User 指定的范围及有效版本追溯实际来源和目标，包括别名、映射、链接、缓存及可还原引用。对衍生资料逐源核对放行版本、用途及接收范围。归属或实际落点不明时暂停相关操作。限定办理者时，核实实际主体、所办操作及适用的委派绑定。指定主体缺位或失效时暂停相应操作并报告，不能改派或直调绕过。范围、来源、目标或授权改变时停用受影响的许可和引用，按 AssessImpact 核对在途资料与已披露内容，效果不明交 RecoverAffair，接替者须重新核权。
 
@@ -134,7 +134,7 @@ State 从上述依据、实际资料来源及生效约定独立取得必要约�
 
 **业务效果归属。** 涉及实体的先按 SharedRecord 核实当前归属。对可能重复的效果，Ego 按目标、实体、期次和预期结果比对跨事务、跨渠道及线下凭据。独立期次分别关联。Ego 与 State 按 RecordContracts 核对候选集合并查重登记效果。已实现则沿用结果，在途、归属存疑或效果未明时先交 RecoverAffair。登记不产生许可或预留。超过一次的投递上限及重投条件须由适用授权明确覆盖，另按 DeliveryPolicy 核实可用能力。Watch 的确定性查询与基础告警按 ObserveSignal 确定效果引用，Ego 在启用前核定适用条件，无需逐次重新判断。
 
-**合并约束**
+**合并授权约束。** DecideAuthority 只形成授权结论。[EvaluateConstraints](06-records.md) 将该结论与本次操作适用的其他判据一并核对。拟作出的对外承诺涉及重要责任时，先按 CheckFulfillment 核实能否履行。已有义务的留证、补查和补救各自核权。
 
 1. 任一明示禁止、仅限提供选项或要求互斥时，不签发执行许可。说明冲突和可行选项，普通批准不能覆盖禁止。适用范围不明时先核实。
 2. 对其余动作合并全部前置条件、审批和汇报义务。逐项匹配有权者、动作、对象、版本、接收者、时间与用途。一份明确决定可以覆盖其中逐项列明的要求。缺项只补所缺，不推定授权。
@@ -163,11 +163,11 @@ Ego 标明决定对象、范围和适用版本。State 在请批前按 RecordCon
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT
+> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.EVALUATION
 
-**Rationale**: 在实际产生外部效果的位置核验授权，避免上游误判直接造成承诺。
+**Rationale**: 授权后的参数、接口或适用条件仍可变化，须在实际产生效果的边界核验。
 
-**预留与发起共用条件。** 预留、首次发起和每次获准重投时均按实际参数重核 ActionGrant、执行资格、最新决定、全部前置条件及依赖版本、AssessImpact 复核结论和 AllocateResource 容量。业务投入还须按 RecordContracts 核验取舍时效，覆盖直调和实际发起边界。依赖集合、证据或成果时分别按 TrackQuery、MaintainBundle、ReviewGate 核验当前用途。共享或外发均按 DecideAuthority 的组合披露判据核验实际交付内容，含普通直发、远程认知及机要交付。任一项不符即停止，预留不替代发起核验。
+**预留与发起共用条件。** 预留、首次发起和每次获准重投时，State 均按 [EvaluateConstraints](06-records.md) 对实际绑定、参数及全部后果重核。核对本次 ActionGrant、执行资格、最新决定、前提及容量，业务投入另核取舍时效。涉及新增重要承诺时重核 CheckFulfillment 的依据和结论。共享、外发和远程调用按实际内容核对组合披露。预留不替代发起核验。
 
 Tool 在上述各时点按 DecideAuthority 核实实际操作后果与许可覆盖，检查接口、配置与默认行为的变化。同一调用涉及多项效果时，State 同次核对并预留全部适用项，按实际凭据分别核销。任一必要后果超出原结论、无法确认或与其他在途效果冲突时不发起。已越界或先后不明的部分保留占用并逐项对账，不能凭主要效果成功推定附带效果已结清。
 

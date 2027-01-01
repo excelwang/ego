@@ -1,5 +1,5 @@
 ---
-version: 1.34.0
+version: 1.35.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -74,7 +74,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.BLIND_REVIEW
+> Covers L1: CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.BLIND_REVIEW, CONTRACTS.ASSURANCE.EVALUATION
 
 **Rationale**: 同一成果在派工、交付、交接及办结时适用一致的验收要求。
 
@@ -83,7 +83,7 @@ reviewGate(已确认约定或原核验依据, 成果与标准版本, 用途与�
   → 可选方式 | 仅限验收或纠偏访问 | 原用途可采信 | 未达标 | 本轮失败 | 待核(缺项) | 放行 | 拒绝(原因)
 ```
 
-**用途边界。** State 从原约定、任务绑定、接收范围及可核实的实际操作后果核对用途和最低要求。Ego 或执行者将对外交付误标为内部使用时，不能沿内部自检路径放行。检查、定位或修正可以访问尚未通过的成果，仍受授权、隔离、冻结及 RetryLimit 约束。检查衍生件须有对应原件、版本和范围的保真依据，匿名件另核下述匿名评审条件。工单按 ProjectView 核验，直调按 ActionGrant 核验，Tool 动作均经 ExecuteAction。用途不明或依据不全拒绝访问。检查凭据仅覆盖核实的版本与标准。业务使用、交接和办结均须另核放行。
+**用途边界。** State 从原约定、任务绑定、接收范围及可核实的实际操作后果核对用途和最低要求。内部成果改作对外交付时，原有内部自检依据不能直接放行。State 在采信、交接和交付时按 [EvaluateConstraints](06-records.md) 将本流程的判据与其他适用条件一并核对。检查、定位或修正可以访问尚未通过的成果，仍受授权、隔离、冻结及 RetryLimit 约束。检查衍生件须有对应原件、版本和范围的保真依据，匿名件另核下述匿名评审条件。工单按 ProjectView 核验，直调按 ActionGrant 核验，Tool 动作均经 ExecuteAction。用途不明或依据不全拒绝访问。检查凭据仅覆盖核实的版本与标准。业务使用、交接和办结均须另核放行。
 
 1. 独立验收始终可选。约定要求独立验收、重大风险、高价值、重要专业判断或关键对外交付任一成立，或必要判断不明时，只允许独立验收。
 2. 其余情形下，确定性检查覆盖全部标准时可选完整校验。仅供内部使用、风险低且易纠正时可选执行者自检加 Ego 复核。拟选方式须同时满足已确认约定和已登记的加严要求。

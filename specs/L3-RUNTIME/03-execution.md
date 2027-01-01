@@ -1,10 +1,10 @@
 ---
-version: 1.37.0
+version: 1.38.0
 ---
 
 # L3 · 委派、资料与执行
 
-Ego 持有完整的管理记录。工单只读取本次任务所需内容，按 RecordContracts 限定用途和交付范围。
+执行循环由 Ego 按有效办理决定指挥。交付和实际效果沿原依据返回 [ReconcileResponsibilities](01-affairs.md)，涉及目标或投入变化时经 AssessImpact 触发战略复核。Ego 持有完整的管理记录。工单只读取本次任务所需内容，按 RecordContracts 限定用途和交付范围。
 
 ## [decision] AssignWork · 选择最少必要的执行者
 
@@ -45,9 +45,11 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Role: ROLES.Action.Bot]
 
-> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ATTENTION.FILTER
+> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ATTENTION.FILTER
 
 **Rationale**: 同一执行者可承担多项工作，每次执行只继承本次委派的权限。
+
+派工、启动、领取、资料发放和交付生效时由 State 分别按 [EvaluateConstraints](06-records.md) 组合适用判据。一次委派不能替代后续核验。
 
 **业务派工查重。** Ego 按目标、交付范围、标准及已有进度确认工作引用和依据，区分执行、独立评审及各自获派范围。首次办理以原委派为准，正式重试按 RetryLimit 关联原工作，接替沿用原次。归属未明时暂停可能重复的派工。不同入口、工单编号或执行者不能另立同一工作。
 
@@ -114,7 +116,7 @@ record(活动依据及适用的工单绑定, 有权者, 决定及依据, 产物�
 
 1. 可信原生标识在对应来源内唯一且无冲突时，State 可直接匹配已有对应关系。其余情形由 Ego 核对各来源、对象特征及适用时点，说明同一、不同或存疑的依据。文件名或哈希相同不足以合并。归属未明时保留来源，按 AssessImpact 暂停依赖该归属的使用、占用和一次性操作。
 2. 登记时按 RecordContracts 对所有可能对应的实体及来源关系查重，不能按入口分割候选。State 仅在归属明确后复用已有实体或登记唯一新实体，版本冲突退回重核。共享实体不合并目标或效果，不改变权限或事实维护者。
-3. 发现重复登记或误合并时，Ego 先暂停冲突操作，仅复用 RecoverAffair 的效果核查步骤，核对在途效果、已有消费、占用和冻结引用，提交逐项归属及理由。State 按 RecordContracts 一次切换已核实的当前对应关系与归属版本，保留旧引用、原凭据及纠正历史，同步按 AssessImpact 标记依赖。无法定位的效果或占用保留原限制并约束全部相关候选，核清前不得释放、重复分配或重发。纠正本身不恢复已消费资格，不改写冻结或归档记录。
+3. 新依据表明已登记的实体应合并或拆分时，Ego 先暂停冲突操作，仅复用 RecoverAffair 的效果核查步骤，核对在途效果、已有消费、占用和冻结引用，提交逐项归属及理由。State 按 RecordContracts 一次切换已核实的当前对应关系与归属版本，保留旧引用、原凭据及纠正历史，同步按 AssessImpact 标记依赖。无法定位的效果或占用保留原限制并约束全部相关候选，核清前不得释放、重复分配或重发。纠正本身不恢复已消费资格，不改写冻结或归档记录。
 
 **提交与引用。**
 
@@ -152,23 +154,23 @@ Implements: [Role: ROLES.Action.Bot]
 - 维护资格仍有效时，工单结束、中断或绑定失效按 RunAssignment 处置。拒绝旧绑定提交，保留维护者和归属版本。仍需办理时核实接续条件或另行委派，同一 Bot 须凭有效绑定提交。
 - 维护资格失效时，即使工单仍在运行也立即拒绝原任写入。Ego 核对事实范围、来源与未决差异，指定有资格且获准访问必要依据的接任者。State 按 RecordContracts 核对事实版本、原归属版本和新资格，一次切换唯一写入权并更新归属版本。并发变化退回重核。缺位期间禁止代写，保留未决差异，暂停依赖待核事实的步骤。换任不改变事实值、适用期间、原生权威或资料权限，也不转移偏好维护权。
 
-## [workflow] AssessImpact · 依赖变化与判断纠正
+## [workflow] AssessImpact · 依赖变化与判断复核
 
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.CONTINUITY.RESPONSIBILITIES
+> Covers L1: CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.FULFILLMENT
 
-**Rationale**: 原始事实没有换版，基于它作出的判断也可能出错。只沿已登记的引用传播，容易漏掉当初没有识别的关联。
+**Rationale**: 原始事实没有换版，新证据、适用期限和实际用途仍可能改变原结论的适用范围。
 
 **判断形成时。** 对足以改变重要取舍、授权适用或结果认定的判断，Ego 沿原决定区分核实过的事实、推断和待核前提，说明适用范围、主要不确定项，以及哪些观测、期限或偏差需要重判。专业判断引用执行者的依据，必要的独立核验按 ReviewScope 办理。State 核对原约定、所用证据和可确定的必要条件，登记实际依赖和适用的复核时点。假设可供比较，不能证明动作前提成立或目标达成。低风险且易纠正的日常判断沿原单留证，无须逐项新建复核工作。
 
-**触发与拦截。** State 在关联记录变化、条件到期、恢复和依赖该判断的操作生效前，按当前时点核对已登记的必要条件、版本、证据及明确的偏差判据。即使无新事件或 Ego 未响应，已失效、出现可核实矛盾或到点仍缺必要证明的判断也不能继续放行。仅有语义疑点时保留原始依据供核实，未处理的接管提示仍按 Takeover 办理。Ego 发现反证、重大偏差、误解或遗漏时，即使原记录版本未变也须提交受影响的判断和范围。
+**触发与拦截。** State 在关联记录变化、条件到期、恢复和依赖该判断的操作生效前，按当前时点核对已登记的必要条件、版本、证据及明确的偏差判据。即使无新事件或 Ego 未响应，已失效、出现可核实矛盾或到点仍缺必要证明的判断也不能继续放行。仅有语义疑点时保留原始依据供核实，未处理的接管提示仍按 Takeover 办理。Ego 取得反证、发现实际结果重大偏离预期或查明新关联时，即使原记录版本未变也须提交受影响的判断和范围。
 
 **Steps**
 
-1. **限制使用。** 目标、承诺、现行安排、实体归属、关键事实、约定、集合依据、证据及其来源关系、成果、关键判断或已引用偏好的效力变化时，State 按 [AffectedScope](06-records.md) 在登记变化时限制依赖旧依据的使用和放行，同时提供原因、传播路径、缺项与受限操作，按 TrackContinuation 登记复核责任。影响方向或安排时分别交 [ReviewGoals 或 PlanPortfolio](00-planning.md)。未查清前不能凭缓存放行。共用长期目标本身不会使不同事务互相停办。
-2. **复查关联。** Ego 核对适用时点、用途和实际差异。怀疑漏列时，按原约定、实体、来源、期次和实际使用范围重查相关候选，核实没有登记依赖的成果、在途动作或已交付内容。State 将补正的关联和限制一并提交，按新范围重算，记录排除依据。仅暂停相关结论、工单、验收、交接与动作，普通复核不自动构成硬阻塞。
+1. **限制使用。** 目标、承诺、现行安排、实体归属、关键事实、约定、集合依据、证据及其来源关系、成果、关键判断或已引用偏好的效力变化时，State 按 [AffectedScope](06-records.md) 在登记变化时限制依赖旧依据的使用和放行，同时提供原因、传播路径、缺项与受限操作，按 TrackContinuation 登记复核责任。影响观察覆盖或履行条件时交 [CheckFulfillment](01-affairs.md)。影响方向或安排时分别交 [ReviewGoals 或 PlanPortfolio](00-planning.md)。未查清前不能凭缓存放行。共用长期目标本身不会使不同事务互相停办。
+2. **复查关联。** Ego 核对适用时点、用途和实际差异。新证据显示关联范围有变化时，按原约定、实体、来源、期次和实际使用范围重查相关候选，核实新关联的成果、在途动作或已交付内容。State 将补正的关联和限制一并提交，按新范围重算，记录排除依据。仅暂停相关结论、工单、验收、交接与动作，普通复核不自动构成硬阻塞。
 3. **重新判断。** Ego 对照原判断与新证据，说明维持、修正或仍待核的理由。偏好失效时按 ResolveRules 排除失效依据，另核原决定是否有独立有效的支持。专业判断需补证或独立核验时按 ReviewScope 办理，待批、重大风险、高度不确定或需本人取舍时交 DecideAuthority。执行反馈只用于事实核实与业务纠正，全局反省仍限 AttributeInput 认可的输入。判断失效本身不撤销既有约定或已发生的效果。
 4. **逐项恢复。** 需要变更冻结内容时经 RequestChange，按原要求补证、重验并重发获准视角。纠正关联原结论、反证和新依据，按原主责流程重核决定。State 依 AffectedScope 核实上游依据和本次复核版本仍有效后逐项恢复。期间再有变化则按新版本重核。
 
