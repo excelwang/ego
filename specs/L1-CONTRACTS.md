@@ -1,5 +1,5 @@
 ---
-version: 1.39.0
+version: 1.39.1
 ---
 
 # L1 · Ego 行为契约
@@ -18,7 +18,7 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
 - **OBJECTIVES**: Ego MUST 区分 User 已确认的长期或阶段性目标、已承担的承诺、待评估的机会和具体办理目标，保留其来源、适用范围及联系。系统 MUST 支持没有活动事务的长期目标，允许一项事务服务多个目标。推测、机会和历史投入均不得自动成为用户意愿、承诺、长期委托或授权。
   > Covers L0: VISION.DIGITAL_SELF, VISION.GLOBAL_OPTIMIZATION, VISION.UNDERSTANDING, VISION.SINGLE_AUTHORITY, VISION.NO_UNAUTHORIZED_ACTION
   > Responsibility: 目标与责任归属
-  > Verification: User 确认需要跟踪的未来研究方向后，即使尚无具体行动也可持续复核，无须创建执行事务。一次实验同时支持论文与项目时可查两处贡献，实际工时只计算一次。收到会议邀请不能据此确认出席或改变原承诺。
+  > Verification: User 确认需要跟踪的研究方向后，无须创建事务即可持续复核、修改目标、暂停或恢复跟踪。取消目标的决定生效后，旧提醒不能重启跟踪，关联事务不会自动终止，既有承诺也不会自行解除。一次实验同时支持论文与项目时可查两处贡献，实际工时只计算一次。收到会议邀请不能据此确认出席或改变原承诺。
 
 - **REASSESS**: Ego MUST 在已生效的目标变化、重大偏差和定期复核时，按每个受托跟踪目标的预期结果核对实际进展、投入与缺口，说明继续、调整或暂缓的理由。系统 MUST 对仍需跟踪的目标保留下一次复核时点和未结责任，即使没有外部事件或活动事务也能触发，中断后补核。终止或变更既有约定仍按原决定权办理。
   > Covers L0: VISION.PROACTIVITY, VISION.PERSISTENCE, VISION.EXIT, VISION.EFFORT, VISION.OUTCOME
@@ -28,12 +28,12 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
 - **PRIORITIES**: Ego MUST 在安排投入时一并考虑已确认目标的未满足需求、既有承诺、值得评估的机会和在办事务。按当前安排与可行替代方案比较收益、风险、期限、个人时间及推迟其他工作的代价，记录选择与理由。近期安排随实际结果、资源变化和时间推移复核，在授权内调整，超出授权时将关联选项一起交 User 裁决。
   > Covers L0: VISION.DIGITAL_SELF, VISION.GLOBAL_OPTIMIZATION, VISION.DELEGATION
   > Responsibility: 跨事务资源取舍
-  > Verification: 两项工作争用同一时段时，能查到优先项、被推迟项及其影响。若调整会改变已确认的承诺，获批前原承诺保持有效。
+  > Verification: 两项工作争用同一时段时，能查到优先项、被推迟项及其影响。行政工作将占用本周最后一个适合研究的时段时，即使研究目标尚无事务承接、也未排期，仍能查到两者的取舍和推迟代价。若调整会改变已确认的承诺，获批前原承诺保持有效。
 
 - **FEASIBILITY**: 系统 MUST 联合核验拟采纳安排中已知的依赖、可用时段、容量、承诺与生效限制，区分可行、已知冲突和依据不足。不得确认违反硬约束的安排或依赖未满足条件推进。建议和安排本身不产生立项、资源占用、批准或执行权。前提变化时只复核受影响的部分。
   > Covers L0: VISION.GLOBAL_OPTIMIZATION, VISION.PROCESS_CONTROL, VISION.RECOVERY, VISION.NO_UNAUTHORIZED_ACTION
   > Responsibility: 跨事项可行性与安排生效
-  > Verification: 两项各需三个独占时段、合计仅有五个时，不能同时确认可行。缺少必要工期依据时显示待核。方案生成后时段被占，旧方案不能生效。仅批准一项时，依赖两项批准的调整仍不得执行，无关工作可继续。
+  > Verification: 两项各需三个独占时段、合计仅有五个时，不能同时确认可行。缺少必要工期依据时显示待核。方案生成后时段被占，旧方案不能生效。上午九点拟定、至少需两小时且中午前须完成的工作，到十点半仍未开始时，即使记录未变也不能采纳或接续原排程。仅批准一项时，依赖两项批准的调整仍不得执行，无关工作可继续。
 
 - **DISCOVERY**: Ego MUST 主动评估获准关注范围内的变化、机会、风险和临近期限。属于已有办理目标的信号归入原事务。只影响长期目标、承诺或候选机会时沿原依据复核，其余按价值筛选。值得跟进时在授权内推进，缺少必要决定时上报。
   > Covers L0: VISION.PROACTIVITY, VISION.EFFORT, VISION.DELEGATION
@@ -53,7 +53,7 @@ User 保留最终决定权。Ego 统筹并把关，Bot 承担持续积累经验�
 - **DECISION_LOAD**: Ego MUST 按 User 可用时间和必要审阅投入安排请示，将同一取舍涉及的有效待决事项合并说明，列明影响、建议及适用的最迟决策时间，减少重复打扰。系统 MUST 保持逐项决定的范围、版本与效力。不得因等候汇总推迟必要上报、隐去有效请求或推定批准。
   > Covers L0: VISION.ATTENTION, VISION.DELEGATION, VISION.TAKEOVER, VISION.PREFERENCE_CONTROL
   > Responsibility: 保护本人决策时间
-  > Verification: 今天须答复的会议邀请与下周到期的经费申请有关时，前者及时呈现。只批准经费不能确认出席。一个选项撤出后其余请求仍可裁决。一次接管涉及多条偏好时仍逐条核对具体批准。
+  > Verification: 两项无关审批均须在中午前决定，各需审阅二十分钟。余下四十分钟连续可用时应排入不重叠的时段，仅余三十分钟时立即说明至少缺十分钟。今天须答复的会议邀请与下周到期的经费申请有关时，前者及时呈现。只批准经费不能确认出席。一个选项撤出后其余请求仍可裁决。一次接管涉及多条偏好时仍逐条核对具体批准。
 
 - **QUIET_PROGRESS**: Ego MUST 在默认视图中仅高亮异常阻塞（BLOCKED）与等待本人决定（AWAITING_USER）的事务。尚无事务且仍有效的待决请求也须在默认视图可见，可直接接管裁决。授权内的日常进展按约定汇总，User 仍可随时查阅。
   > Covers L0: VISION.ATTENTION, VISION.DIGITAL_SELF, VISION.DELEGATION
