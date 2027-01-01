@@ -1,17 +1,17 @@
 ---
-version: 1.7.0
+version: 1.8.0
 ---
 
 # L3 · 动作投递与对账
 
-[ExecuteAction](02-control.md) 负责准入和逐次核验。本册规定投递策略、实际发起和恢复。业务效果按 [ManageEffect](06-records.md) 跨办理方式核对。以下请求及投递尝试仅描述工具路径。办理请求绑定一条已核权路径。投递尝试记录这条路径上每次可能越界的操作。State 在 [ActionRecord](06-records.md) 中关联三者。投递进度不改变事务主状态。
+[ExecuteAction](02-control.md) 负责准入和逐次核验。本册规定投递策略、实际发起和恢复。业务效果按 [ManageEffect](06-records.md) 跨办理方式核对。以下请求及投递尝试仅描述工具路径。办理请求绑定一条已核权路径。投递尝试记录这条路径上每次可能越界的操作。State 在 [ActionRecord](06-records.md) 中关联三者。投递进度不改变事务生命周期。
 
 ## [algorithm] DeliveryPolicy · 按实际能力确定投递策略
 
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.ACTION_INPUT
+> Covers L1: CONTRACTS.CONTINUITY.UNRESOLVED, CONTRACTS.AUTHORITY.RISK, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.ACTION_INPUT
 
 **Rationale**: 本地请求去重只能约束本地提交。能否安全地再次投递取决于接收方如何处理重复请求。
 
@@ -20,7 +20,7 @@ deliveryPolicy(效果, 请求, 接口与能力依据, 授权, 参数版本, 次�
   → 策略与上限、适用窗口、对账依据及必要恢复需求 | 拒绝(保障缺口)
 ```
 
-1. Tool 在预留前核实实际接口、账户、接收端、版本、不可单方停止的边界、隐式重试、对账途径和有效期。不能控制出口、不能限制实际投递次数或无法满足本次动作的必要保障时拒绝。客户端、代理的自动重试均须关闭或纳入同一控制。
+1. Tool 在预留前核实实际接口、账户、接收端、版本、不可单方停止的边界、隐式重试、对账途径和有效期。不能控制出口、不能限制实际投递次数或无法满足本次动作的必要保障时拒绝。逐项注明保障范围。单次投递只限制受控出口的发起次数，无法保证接收端内部、本人或第三方不会重复办理。客户端、代理的自动重试均须关闭或纳入同一控制。
 2. State 按下表选择有依据支持的策略，将策略与适用授权、参数版本、能力依据及期限绑定。采用各项约束中最严格的上限。默认单次，明确限一次时即使接收端幂等也不得重投。一次调用有多项效果时，按 DecideAuthority 核实的实际后果逐项检查。只有全部效果均满足重投条件，才可允许原请求重投。主操作去重不能证明附带通知也会去重。能力变化先暂停重核，不能为在途请求更换接收端或补造幂等保障。
 
 | 可验证的能力 | 执行与恢复 |
@@ -35,7 +35,7 @@ deliveryPolicy(效果, 请求, 接口与能力依据, 授权, 参数版本, 次�
 
 **恢复路径。** Tool 在预留前对照 DecideAuthority 核定的恢复条件及上表策略，核实各条必要路径的端点、适用条件、期限、必要次数及单次最大用量。策略依赖权威查证时，不得省略取得该凭据所需的步骤。仅有付费查证时须计入查询消耗。免费、独立配额或人工途径须有相应能力依据，人工核实仍受上表限制。必要路径缺失、没有适用授权或需求上界无法核实时拒绝依赖它的新动作。State 将路径和版本交 AllocateResource 核对并关联原请求。
 
-恢复步骤自身可能产生的后续必要查证计入同一计划，按可核实的有限步骤展开。只读取状态且无后续查证义务的查询不递归预留。步骤用尽仍缺证时保留未决，按 RecoverAffair 报告和安排后续核实，不能自动续费或放宽标准。
+恢复步骤自身可能产生的后续必要查证计入同一计划，按可核实的有限步骤展开。只读取状态且无后续查证义务的查询不递归预留。步骤用尽仍缺证时保留未决，按 ManageEffect 保守结算，经 RecoverAffair 报告和安排后续核实，不能自动续费或放宽标准。
 
 只有参与同一事务协议的资源才能采用原子提交。若使用两阶段提交（2PC），各参与方须持久化准备结果，准备本身涉及的披露或外部占用另行核权。全部同意且仍满足发起条件时，协调者才可持久提交全局决定，否则决定中止。参与方按原事务查询并完成该决定，准备后决定不明时保留占用，不能因超时单方回滚。普通网络请求不得据本地提交推定远端结果。
 
@@ -44,7 +44,7 @@ deliveryPolicy(效果, 请求, 接口与能力依据, 授权, 参数版本, 次�
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.EVALUATION
+> Covers L1: CONTRACTS.CONTROL.EMERGENCY_STOP, CONTRACTS.CONTINUITY.DURABILITY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ASSURANCE.EVALUATION
 
 **Rationale**: 让最终核验和实际越界之间不能插入已生效的冲突操作，同时不持锁等待外部结果。
 
@@ -53,23 +53,23 @@ dispatchAttempt(请求及适用的尝试序号, 预留或既有占用, 出口代
   → 已越界(顺序, 凭据) | 已关闭 | 已原子提交 | 暂缓或拒绝(原因) | 待核(占用)
 ```
 
-**顺序与互斥。** 以单机 State 写入者和唯一受控出口为基准。冲突的决定生效、撤权、限制更新、关闭和实际交付共用互斥临界区。接管提示入队不参与发起裁定。State 以 Ego 提交的接管决定通过核验并持久生效的时点作为该决定的线性化点，关闭请求以关闭记录持久提交为准。动作以首次脱离本地单方停止能力的时点为线性化点，同一事务内的动作以原子提交为准。可取消的排队、预留和写入发送意图都不算越界。Tool 须明确实际路径上首次不可撤回的交付操作，能在临界区内完成这一步才准入。
+**顺序与互斥。** 以单机 State 写入者和唯一受控出口为基准。冲突的急停、决定生效、撤权、限制更新、关闭和实际交付共用互斥临界区。普通接管提示入队不参与发起裁定。显式急停按 EmergencyStop 的限制持久生效时点排序。State 以 Ego 提交的接管决定通过核验并持久生效的时点作为该决定的线性化点，关闭请求以关闭记录持久提交为准。动作以首次脱离本地单方停止能力的时点为线性化点，同一事务内的动作以原子提交为准。可取消的排队、预留和写入发送意图都不算越界。Tool 须明确实际路径上首次不可撤回的交付操作，能在临界区内完成这一步才准入。
 
 1. **准备。** 在临界区外准备固定参数，不得提前执行会产生外部效果或披露的步骤。State 按 RecordContracts 核实原请求、效果预留或既有占用、版本和剩余次数，分配唯一尝试序号，绑定当前出口代次和本次投递许可。按 CommitHistory 确认 `DISPATCHING` 已提交后才允许进入实际发送路径。仅有本机预写或本地任务领取凭据时不得发送。并发执行者不能取得同一次尝试或并行启动下一次。
-2. **最终核验。** 在临界区内按 [EvaluateConstraints](06-records.md) 重新核对适用的履约预留及其可行性、出口代次、当前尝试序号、预留或占用归属、未关闭状态、DeliveryPolicy 和 ExecuteAction 全部共用条件（含当前时限、Takeover、实际操作后果、披露历史及 RetryLimit）。拒绝已失效的尝试。不能证明核验仍覆盖实际越界时点时不得发起。若核验不通过，确认未越界且已阻止迟到执行后，作废该次尝试并保留历史。首次投递前可回到预留。重投被拦截时保留此前的越界依据与未决状态。需关闭时适用下文规则。
-3. **交付。** 在同一临界区内由 Tool 执行一次实际交付，禁止将核验结果交给稍后自行发送的实例。越界后 State 在释放互斥前一次提交发起顺序、许可消费、可能送达的披露和适用的 RetryLimit 首次启动计次，保留业务效果占用。若在临界区的时限内无法确认提交，转第 4 步隔离，禁止持锁等待存储恢复。远端响应在区外等待。共享事务的动作直接按 DeliveryPolicy 原子提交。
+2. **最终核验。** 在临界区内按 [EvaluateConstraints](09-rules.md) 重新核对适用的履约预留及其可行性、出口代次、当前尝试序号、预留或占用归属、未关闭状态、DeliveryPolicy 和 ExecuteAction 全部共用条件（含当前时限、急停及接管控制、实际操作后果、披露历史及 RetryLimit）。持有互斥时仅使用当前可证的适用结论与本地核验，不等待重新规划。结论不能覆盖实际越界时暂缓，退出互斥后重核。拒绝已失效的尝试。不能证明核验仍覆盖实际越界时点时不得发起。若核验不通过，确认未越界且已阻止迟到执行后，作废该次尝试并保留历史。首次投递前可回到预留。重投被拦截时保留此前的越界依据与未决状态。需关闭时适用下文规则。
+3. **交付。** 在同一临界区内由 Tool 执行一次实际交付，禁止将核验结果交给稍后自行发送的实例。越界后 State 在释放互斥前一次提交发起顺序、许可消费、可能送达的披露和适用的 RetryLimit 首次启动计次，保留业务效果占用。若在临界区的时限内无法确认提交，按中断规则隔离，禁止持锁等待存储恢复。远端响应在区外等待。共享事务的动作直接按 DeliveryPolicy 原子提交。
 4. **中断。** 无法确认越界或其记录未持久化时，按未结尝试冻结许可使用状态，保留效果、额度并将内容计入可能送达的披露。恢复后先按 ReconcileAction 核实，再开放依赖这些记录的操作。不能因为日志只写到尝试意图就重放外部调用。
 
 **发起前关闭。** 仅在证明所有尝试均未越界且已阻止此后发起时，State 才能在同一提交中关闭请求、停用启动资格并按 ManageEffect 和 AllocateResource 释放该请求独有的未用预留。关闭一条路径不能解除其他途径的占用与未结责任。未使用的许可不计消费，撤权不回退。关联正式重试时仍按 RetryLimit 核实全部启动依据。收到关闭要求时若已越界或先后不明，禁止后续投递并对账，不能按未发起释放。
 
-**出口失联。** 排队期间仍可保存提示和处理 Ego 提交的决定。临界区内仅允许有界的本地交付步骤。若出口卡住，先阻断接替并隔离旧出口，不能提前确认冲突的撤权已生效。恢复或换任前须确认旧进程及排队发送已无法继续越界，或由最终出口强制拒绝旧代次（fencing token）。仅在上游换代、心跳超时或租约到期均不足以证明隔离。已越界部分仍须核实，隔离不明时保持限制并告警。
+**出口失联。** 排队期间仍可保存提示和处理 Ego 提交的决定。临界区内仅允许有界的本地交付步骤。若出口卡住，先阻断接替并隔离旧出口，不能提前确认冲突的急停或撤权已生效。恢复或换任前须确认旧进程及排队发送已无法继续越界，或由最终出口强制拒绝旧代次（fencing token）。仅在上游换代、心跳超时或租约到期均不足以证明隔离。已越界部分仍须核实，隔离不明时保持限制并告警。
 
 ## [algorithm] ReconcileAction · 崩溃恢复与投递对账
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
-> Covers L1: CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.RESOURCE
+> Covers L1: CONTRACTS.CONTINUITY.UNRESOLVED, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.ACTION_BOUNDARY, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.RESOURCE
 
 **Rationale**: 写入意图后、越界前崩溃与远端已经生效但回执丢失可能留下相同的本地日志。
 
@@ -92,4 +92,4 @@ State 从未结记录恢复效果、请求和各次投递，按实际证据归�
 1. 按原引用归并回执和权威查询结果。State 将各项投递结论交 ManageEffect，与原效果、其他途径的凭据及 AllocateResource 的核销一并提交。能证明结果但不能归属到本次投递时，保留未核清的尝试和相应占用。仅证实投递成功不能直接认定承诺成立或释放预留。主动查询须有独立有效的查询授权，不能沿用写入许可。经 ExecuteAction 关联原义务，按 AllocateResource 使用匹配的恢复预留并核销，不能因业务余额为零重复申请已预留的用量。按原效果、端点、参数、外部键或原生凭据核对。缺证、冲突或仍可能迟到时不得推定未执行。需要语义判断或人工核实时，保留占用与跟踪条件，交 RecoverAffair。
 2. 确认越界时按投递序号补记发起、许可消费、披露和适用的首次启动计次，重复回执不重复核销。只能证明业务效果时，不推断是哪次尝试越界。确认所有尝试未越界时仅可按 DispatchAttempt 的关闭或预留规则办理。已受理、已生效、明确失败、部分生效或已改向时不得整单重投。实际结果与原记录矛盾时保留双方证据并暂停相关使用。
 3. 仅在查证后仍无法确定受理结果、原出口已完成交付或已隔离，且 DeliveryPolicy 仍允许幂等重投时，才核对原请求、同一外部键、端点、账户、参数、去重窗口、授权及全部未决限制。按原效果和授权范围累计已越界及不能排除越界的尝试，换请求或执行者不重置上限。原许可状态不明时继续冻结。正式重试首次启动仍不明时遵守 RetryLimit，禁止重投。
-4. 具备剩余授权时，State 仅为原请求分配下一次投递资格，经 ActionGrant 取得新的单次许可，返回 ExecuteAction 第 5 步。按 DispatchAttempt 串行发起。在临界区内重核未决状态、剩余次数和去重窗口，若原结果已到则停止。沿用原效果占用，实际新增的费用和披露逐次核验，越界前按 AllocateResource 预留增量，不新增验收轮次。任一条件缺失或次数耗尽时保持待核，登记后续查证条件和责任，不能自动解除占用或宣告失败。
+4. 具备剩余授权时，State 仅为原请求分配下一次投递资格，经 ActionGrant 取得新的单次许可，返回 ExecuteAction 的发起核验。按 DispatchAttempt 串行发起。在临界区内重核未决状态、剩余次数和去重窗口，若原结果已到则停止。沿用原效果占用，实际新增的费用和披露逐次核验，越界前按 AllocateResource 预留增量，不新增验收轮次。任一条件缺失或次数耗尽时保持待核，登记后续查证条件和责任，查证途径耗尽时按 ManageEffect 的长期未决规则处理，不能自动解除占用或宣告失败。
