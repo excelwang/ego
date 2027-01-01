@@ -1,10 +1,10 @@
 ---
-version: 1.25.0
+version: 1.26.0
 ---
 
 # L2 · 业务场景分工
 
-Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。ROLES.Demo 表示 [Root 角色 v1.33.0](../specs/L2-ARCHITECTURE.md)在本场景中的职责。所有场景共用同一 User、Ego 和 Root 运行时。机要秘书及其他具名岗位须先获 User 批准。
+Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。ROLES.Demo 表示 [Root 角色 v1.34.0](../specs/L2-ARCHITECTURE.md)在本场景中的职责。所有场景共用同一 User、Ego 和 Root 运行时。机要秘书及其他具名岗位须先获 User 批准。
 
 ## DEMO_ROLES
 
@@ -61,7 +61,7 @@ Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。RO
 | 改期、付款或交单的业务对象、期次、预期结果与线下凭据 | DecideAuthority、ExecuteAction | 经核对的效果引用、已有结果或须重判的归属 |
 | 持续委托、例外、新旧期次覆盖范围、已办凭据 | ObserveSignal、WatchTiming | 对应期次、遗漏与补办依据 |
 | 票据来源、账期、查询参数范围与触发条件 | DecideAuthority、ObserveSignal、ActionGrant、ExecuteAction | 获准的只读观察结果或缺口，独立于关账告警和交单批准 |
-| 关账预警点、告警字段组合、获准渠道和故障区间 | DecideAuthority、WatchTiming、Takeover、ExecuteAction | 同一告警的渠道切换依据、发出凭据或缺口 |
+| 关账预警点、告警字段组合、获准渠道和故障区间 | DecideAuthority、WatchTiming、Watchdog、Takeover、ExecuteAction | 独立告警的渠道切换依据、发出凭据或缺口 |
 | 时段、经费、设备、机时、并发名额与工单已预留用量 | AllocateResource、Prioritize | 实际余量、需追加的额度与冲突安排 |
 | 事实来源、统计窗口与观测、维护资格、归属版本、工单绑定、未决差异和下游引用 | ReconcileFact、RunAssignment、AssessImpact | 唯一维护者、本次提交效力、受影响版本及复验与纠正依据 |
 | 原委托、实际交付、问题及回执 | HandleReport、SharedRecord | 原单关联、答复与验收依据 |
