@@ -1,10 +1,10 @@
 ---
-version: 1.27.0
+version: 1.27.1
 ---
 
 # L2 · 业务场景分工
 
-Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。ROLES.Demo 表示 [Root 角色 v1.35.0](../specs/L2-ARCHITECTURE.md)在本场景中的职责。所有场景共用同一 User、Ego 和 Root 运行时。机要秘书及其他具名岗位须先获 User 批准。
+Demo 只规定[业务契约](L1-CONTRACTS.md)、角色分工和任务流程。ROLES.Demo 表示 [Root 角色 v1.36.0](../specs/L2-ARCHITECTURE.md)在本场景中的职责。所有场景共用同一 User、Ego 和 Root 运行时。机要秘书及其他具名岗位须先获 User 批准。
 
 ## DEMO_ROLES
 

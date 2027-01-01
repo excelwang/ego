@@ -1,5 +1,5 @@
 ---
-version: 1.35.0
+version: 1.36.0
 ---
 
 # L3 · 接管、授权与例外
@@ -88,7 +88,7 @@ Daemon 按 WakeAgents 提交中断与待核引用，工单按 RunAssignment 核�
 无关联事务时，按 RecordContracts 重核原活动依据。不匹配时不得恢复原工作，仍须核实在途效果与未决占用。以下步骤中跳过 Transition 和 Resume，按原依据核实最新决定、执行资格、授权、依赖和已生效结果。确认仍有未完成工作且值得继续才可接续，无事务核验按 ReviewScope 复核投入，重新委派仍经 RunAssignment。
 
 1. Ego 根据异常记录、在途动作及依赖关系确定影响范围。暂停受影响的步骤，保留原始请求、真实结果和仍有效的成果。无关工作按 Transition 的限制范围继续。涉及冻结异常或连续失败时，分别执行 ProtectAsset 或 RetryLimit。
-2. 对重试核实原重试请求、对应工单或直调动作及首次修正或复验的启动凭据，提交旧实例隔离、实际效果、可复用进度及剩余工作，交 RetryLimit 裁定计次和接续。涉及动作时按 [ReconcileAction](08-dispatch.md) 核对各次越界和业务效果，不能以重发试探结果。监听中断按 ObserveSignal 补查并标明缺口。
+2. 对重试核实原重试请求、对应工单或直调动作及首次修正或复验的启动凭据。本地任务按 [ClaimLocalWork](03-execution.md) 核实领取结果及检查点与当前输入的对应关系。提交旧实例隔离、实际效果、可复用进度及剩余工作，交 RetryLimit 裁定计次和接续。涉及投递时按 [ReconcileAction](08-dispatch.md) 核对各次越界和业务效果，不能以重发试探结果。监听中断按 ObserveSignal 补查并标明缺口。
 3. 已受理或已生效时沿用原结果，继续追踪尚缺的现实结果。仅在 ReconcileAction 确认原路径已关闭、效果不会发生且次数约束仍允许时，才可按 ActionGrant 重新核权，以新请求关联原记录。部分生效时逐项区分已完成、未执行与未知部分，保留已发生的效果，不擅自撤销。
 4. 未知部分保持未决，Ego、Bot 和 Worker 均不得换人、换请求或另开事务重复执行，也不得宣告成功。原请求内的协议重投仅由 State 和 Tool 按 ReconcileAction 裁定和执行。按 Transition 保留约定的现实等待和其他限制，需本人裁决时按 DecideAuthority 上报。内部待核查本身不构成现实等待。
 5. 已归档时按 Transition 独立留证并核销，不恢复原业务。其余事务直接进入 Resume 的接续复核。更新受影响工单的 ProjectView 后才可接续。
@@ -159,7 +159,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **受保护资料。** 预留与每次投递均按 DecideAuthority 核对实际源、目标及办理身份，读取返回和写入前重核。临时文件、导出、还原、重试和纯本地路径同受限制。保留 User 查阅及本地 Ego 的常设只读分析，禁止以内部计算名义另存或转交结果。
 
-**正式重试。** State 按实际目标、轮次和工作核对 RetryLimit 是否适用。适用时按其第 3 步关联动作与重试请求，每次启动按第 4 步核验，仅首次启动计次。纯本地路径同样适用。缺少必要关联或启动被拒时不得执行，启动不明时交 RecoverAffair。核验依据由 State 内部取得。
+**正式重试。** State 按实际目标、轮次和工作核对 RetryLimit 是否适用。适用时按其第 3 步关联动作与重试请求，每次启动按第 4 步核验，仅首次启动计次。直调本地计算在 ClaimLocalWork 领取时执行该核验，直调外部服务在 DispatchAttempt 核验。缺少必要关联或启动被拒时不得执行，启动不明时交 RecoverAffair。核验依据由 State 内部取得。
 
 ```text
 execute(必需的确定性参数〔含动作引用〕, 授权令牌)
@@ -170,7 +170,7 @@ execute(必需的确定性参数〔含动作引用〕, 授权令牌)
 2. 按 RecordContracts 处理重复调用，只返回已有进度或结果。原请求的受控重投仅由 ReconcileAction 按下述第 7 步安排。Tool 按 ActionGrant 核实每次新调用，包括 Ego 直调。远程模型按外部服务核验，另遵守下述远程认知输入限制。脱敏检查通过不能代替外发许可。
 3. ActionGrant 核验未通过时拦截并记录原因，不泄露资料。Tool 依据实际访问路径与后果核实必要的停止、防重和结果核对能力，除下述纯本地路径外，按 [DeliveryPolicy](08-dispatch.md) 确定投递策略。必要保障缺失或不明时拒绝执行，仅可另行办理获准的准备工作。令牌缺失、失效或范围不符时交 DecideAuthority 复核。仅对可补授权的缺项请批，禁止项只报告限制和可行替代方案。待决和阻塞条件交 Transition。涉及锁定资产越权时按 ProtectAsset 处理。
 
-   **纯本地路径。** 通过 ActionGrant 简化核验时，仅免业务效果预留与核销。计算或读取开始前重核 Takeover 及上述共用条件，适用时按本节正式重试要求办理。无法满足时停止。返回前重核限制、访问范围、依赖版本、资源上限和适用的 MaintainBundle、ReviewGate 条件。无论能否返回都保留审计并核销实际资源，未明部分交 RecoverAffair。内部记录变更经 RecordContracts。其他调用继续以下步骤。
+   **纯本地路径。** 通过 ActionGrant 简化核验时，仅免业务效果预留与核销。计算或读取开始前重核 Takeover 及上述共用条件。直调本地计算由就绪的 Tool 按 ClaimLocalWork 领取，正式重试不得跳过计次。无法满足时停止。返回前重核限制、访问范围、依赖版本、资源上限和适用的 MaintainBundle、ReviewGate 条件。无论能否返回都保留审计并核销实际资源，未明部分交 RecoverAffair。内部记录变更经 RecordContracts。其他调用继续以下步骤。
 
 4. State 按 RecordContracts 重核共用条件，按 DecideAuthority 关联的效果、实体及业务轮次查重，在同一次操作中按 AllocateResource 预留必要的实体、效果、容量和许可。需要效果引用但缺失或关联依据已变时退回 DecideAuthority。相同效果已预留、在途、未知或一次性变更已完成时拦截重复请求。任一条件失败均不新增占用、不消费许可、不释放已有占用。预留仅供本请求使用，仍可停止。记录已核定的投递策略、额度和对账依据。
 5. State 和 Tool 按 [DispatchAttempt](08-dispatch.md) 排序发起、接管决定生效与请求关闭。在实际边界核实本请求的预留或既有占用归属、Takeover 及全部共用条件。命中已生效的暂停限制时保留预留，解除后只接续未关闭且复核通过的请求。依据变化时先停止，交 DecideAuthority 复判。受限或许可失效时，State 可依处置依据或原发起者申请按 DispatchAttempt 关闭未发起请求。

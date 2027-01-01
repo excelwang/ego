@@ -1,5 +1,5 @@
 ---
-version: 1.33.0
+version: 1.34.0
 ---
 
 # L3 · 委派、资料与执行
@@ -54,9 +54,9 @@ Implements: [Role: ROLES.Action.Bot]
 **Steps**
 
 1. State 按 RecordContracts 核对活动依据，业务派工另核业务准入，对工作集合执行条件提交。按工作引用、职责、适用轮次与重试引用查重。分诊按 Triage，维护、核验和同轮补核按下文查重。核验 AssignWork 确认的委派版本、能力、授权及适用的事务和交接限制。正式重试按 RetryLimit 关联请求，首次启动前须有有效预留。按 AllocateResource 预留所需资源，与工作及唯一有效执行引用一并登记。
-2. State 按 RecordContracts 重核活动依据及适用的业务准入条件，确认委派有效并按 Takeover 核准启动，Daemon 才按执行引用向宿主请求一次启动。进入任务前 State 再核上述条件、实际身份、位置与隔离，绑定工单、执行引用、ProjectView 和权限。正式重试按 RetryLimit 核验启动与计次。重复实例或任一核验失败均不得进入任务。
+2. State 按 RecordContracts 重核活动依据及适用的业务准入条件，确认委派有效并按 Takeover 核准启动，Daemon 才按执行引用向宿主请求一次启动。进入任务前 State 再核上述条件、实际身份、位置与隔离，绑定工单、执行引用、ProjectView 和权限。本地实例在 ClaimLocalWork 领取时完成绑定。正式重试按 RetryLimit 核验启动与计次。重复实例或任一核验失败均不得进入任务。
 3. State 和 Tool 每次访问、提交和动作发起均核验当前绑定与适用版本。宿主隔离上下文、文件和网络，禁止跨工单读取或绕过受控入口。命中已生效的提交暂停时仅按 Takeover 的隔离计算条件保留进度。授权或隔离失效时立即阻断相关访问与执行。
-4. State 核对交付者、范围与版本后留存交付依据，生效前按 Takeover 和 RecordContracts 重核，Ego 按原委派核实内容。结束、中止、撤权、接替或按 Transition 归档时，State 同时停用对应委派、启动凭据和执行绑定。Daemon 取消排队启动、停止运行实例并清理临时环境。按 AllocateResource 核销实际用量并释放已确认未用的部分。迟到结果只留证，真实外部效果仍须核实。
+4. State 核对交付者、范围与版本后留存交付依据，生效前按 Takeover 和 RecordContracts 重核，Ego 按原委派核实内容。结束、中止、撤权、接替或按 Transition 归档时，State 同时停用对应委派、启动资格和执行绑定，保留历史启动凭据，按 TrackContinuation 移交未结责任。Daemon 取消排队启动、停止运行实例并清理临时环境。按 AllocateResource 核销实际用量并释放已确认未用的部分。迟到结果只留证，真实外部效果仍须核实。
 5. 启动回执丢失、停止未确认或执行中断时保留占用，交 RecoverAffair。确认原工作仍获准继续、旧执行已隔离且影响已核清后，Ego 方可安排接替。State 核对原进度和接替依据，沿用原工作与适用轮次，另建执行绑定。已结束的委派不得重启。执行进度随 Job 保存，事务状态仍按 Transition 裁定。
 
 **同轮补核。** 原评审结束或按 RetryLimit 换版后，Ego 仅对正式验收的 ReviewGate 待核项提交满足补核条件的新依据。State 在第 1 步核对目标、轮次和待核项，确认本轮尚无正式结论，按项和成果、标准、补核依据版本查重。重复送达复用进度，新依据并入同项有效委派。须新派时仅补缺项，沿用原工作、轮次、重试引用与有效证据，按第 2 步重核独立性与权限。
@@ -73,6 +73,28 @@ Implements: [Role: ROLES.Action.Bot]
 - 经 ProjectView 取材，普通执行按 ResolveRules，机要处理按 CheckLocalExecution 的结论办理。专业问题按 HandleReport 在获准范围内直接澄清。
 - 事实冲突交 ReconcileFact，约定矛盾或不可行时暂停并交 RequestChange。动作经 ExecuteAction，缺口、异常、结果与求助按 HandleReport 反馈。
 - 经 SharedRecord 提交成果引用、证据、阻碍及已排除做法，交付或中止时附用量、占用和停止依据。原始过程留证，未验收尝试不作里程碑，结束后不保留私有过程记忆。
+
+## [algorithm] ClaimLocalWork · 本地任务的事务性领取
+
+Implements: [Component: COMPONENTS.Infrastructure.State]
+Implements: [Component: COMPONENTS.Infrastructure.Tool]
+
+> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.RECOVERY, CONTRACTS.ASSURANCE.FAILURE_LIMIT
+
+**Rationale**: 本地进程可能在返回启动回执前退出。以执行体进入任务的持久转换为启动点，恢复时可以查证，无需猜测进程执行过多少指令。
+
+```text
+claimLocalWork(工单或动作引用, 工作与步骤, 输入版本, 执行代次, 就绪实例, 适用的重试请求)
+  → 已进入(启动凭据) | 已有进度 | 拒绝(原因) | 待核(提交标识)
+```
+
+1. **就绪。** 由已到达任务入口的本地实例或直调本地计算的 Tool 领取。Daemon 不代领。排队、拉起进程、核权、准备输入和预留均不算启动。就绪与运行只描述本次执行，不改变事务主状态。
+2. **条件领取。** State 按实际工作和步骤查重，核对当前执行代次、实例身份、输入版本和未关闭状态。委派重核 RunAssignment 第 2 步的准入、位置和隔离条件，直调重核 ExecuteAction 的共用条件。同步核实有效限制和 AllocateResource 额度。换实例或换入口不产生另一份工作。
+3. **原子进入。** 对当前工作版本做比较并交换（CAS）。在同一提交中将就绪转为运行、绑定执行实例、登记启动凭据并更新接续责任。正式重试同时执行 RetryLimit 第 4 步，任一条件失败均不进入。以 [CommitHistory](06-records.md) 的提交点为启动时点。实例须确认本次提交及绑定仍有效才可计算。重送仅返回当前有权查看的原凭据与进度，禁止再次启动或恢复过期绑定。
+4. **中断查证。** 回执丢失先按提交标识核对可信历史。已提交则保留启动事实，即使尚无产出。仅当该工作从一开始就受领取协议约束、确认未提交且已阻止迟到领取时，才能据此判定未启动。旧协议遗留的启动疑点仍须单独查证。无法核实时保留占用和查证待办。
+5. **接续。** 可复用进度按工作、步骤、输入版本和执行代次留存检查点。RecoverAffair 核实旧执行已隔离、实际影响和检查点适用性后，新实例按第 2、3 步重核并绑定新代次，关联原启动凭据。无可复用进度且必须重来时，正式重试按 RetryLimit 第 6 步结清。实际机时和费用按凭据单独核销。
+
+本地领取只证明进入任务。工单内的工具调用仍按 ExecuteAction 核验。使用外部服务或产生业务效果时，实际发起与结果仍分别由 DispatchAttempt 和 ReconcileAction 核实。
 
 ## [interface] SharedRecord · 事务记录与实体引用
 
