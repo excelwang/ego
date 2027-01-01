@@ -1,10 +1,40 @@
 ---
-version: 1.39.2
+version: 1.40.0
 ---
 
-# L3 · 信号与事务生命周期
+# L3 · 持续协调、信号与事务生命周期
 
-本组规格承接 L0 v1.20.0、L1 v1.39.2 和 L2 v1.38.2。九份文件分别规定[目标复核与全局规划](00-planning.md)、事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)、[本地机要处理](07-confidential-admin.md)和[动作投递与对账](08-dispatch.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.20.0、L1 v1.40.0 和 L2 v1.39.0。九份文件分别规定[目标复核与全局规划](00-planning.md)、持续协调与事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)、[本地机要处理](07-confidential-admin.md)和[动作投递与对账](08-dispatch.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+
+## [workflow] ReconcileResponsibilities · 核对受托责任与现实
+
+Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
+Implements: [Component: COMPONENTS.Infrastructure.Daemon]
+
+> Covers L1: CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.RECURRING, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ASSURANCE.JUDGMENT
+
+**Rationale**: 待办只说明已经安排的工作。核对是否漏接责任，需要从仍然有效的约定和已发生的事实出发。
+
+**Steps**
+
+1. **确定范围。** State 在依据、决定、现实凭据或处置变化时核对受影响的责任。Daemon 按 WakeAgents 在到期、重启和定期扫描时补核。按原依据、实际范围与期次、独立分支和应满足的条件归并，版本用于核实效力。多入口复用同一项，多个责任共用工作或证据时分别判断。原始提示只产生待处理责任，意图由 Ego 经 Takeover 按序落实。
+2. **从来源核对。** State 从下表各自的原记录枚举应照管的事项，即使没有待办、工单或事务也要检查。按 RecordContracts 核对来源集合及版本。缺失期间或覆盖不明时保留已知项和补查责任，不据空结果认定全部履行。
+
+   | 来源 | 要核对的责任 | 处置依据 |
+   |---|---|---|
+   | 跟踪约定、承诺、待复核的机会与安排 | 结果差距、履行或解除、复核窗口及取舍时效 | ReviewGoals、PlanPortfolio、Prioritize |
+   | 长期委托、Watch 及实际期次 | 持续监测、覆盖缺口、到期办理与各期处置 | ObserveSignal、WatchTiming |
+   | 接管、信号、待决请求及无事务活动 | 待处理输入、有效用途、各用途最迟决策时点中的最早者、核验与维护 | Takeover、Triage、DecideAuthority 及原活动流程 |
+   | 事务、分支、工单与上级交接点 | 办理、等待、验收、纠偏和整体结果 | Transition、Handoff、CloseAffair |
+   | 判断及所用依据、未结动作、占用和归档后影响 | 到期核实、受限引用、现实效果与未结义务 | AssessImpact、RecoverAffair、AllocateResource |
+
+   暂停跟踪的目标仅保留恢复条件。暂停或终止的委托按 ObserveSignal 限制新期次。另有依据的承诺、已发动作和未结影响继续核对。
+3. **比对现实。** 对每项核对预期条件、已有证据及其时效、已确认的差距与未知项。State 主动发现缺证、已到时限、冲突或失效的依据以及接续遗漏。按 [AssessImpact](03-execution.md) 限制依赖失效前提的操作，按 TrackContinuation 核实后继或补回待办。到期、超期或预计失守时按 WatchTiming 核对上报和告警。到期未核不推定失败，普通缺口不自动形成硬阻塞。已获准且无需新判断的工作按原条件接续。
+4. **处置差距。** Ego 优先处理接管和紧急风险，按原流程核实需要判断的部分，补充遗漏的关联。可继续、等待、调整投入、请示或在满足退出条件时停止。需要新办理时经 Triage，效果不明先对账。没有变化的有效等待保留原触发条件，不重复唤醒 Ego 或请示 User。
+5. **核对后继。** 原流程在提交处置时逐项引用履行、解除或交接依据。State 在同次提交中核对剩余差距、责任方、下一步或可发现的触发条件、适用期限与接续覆盖。接手只结清原步骤，持续条件满足一次后仍按约定监测。仅已满足原解除条件的责任退出当前视角。实际结果或新证据按影响触发下一次核对，单纯重建视角和重复通知不产生新一轮办理。
+
+以上核对嵌入各原流程的提交与扫描。一次简单办理可直接引用原输入、结果和结清依据，无需另建责任记录。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
@@ -37,7 +67,7 @@ observe(原生来源, 只读对象引用, 已设条件, 适用的默认策略或
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.RECOVERY
+> Covers L1: CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.CONTINUITY.STATUS, CONTRACTS.CONTINUITY.CLOSURE, CONTRACTS.CONTINUITY.RECOVERY
 
 **Rationale**: 立项或阶段验收已经提交，下一张工单可能尚未建立。重启后仍须能从记录找到下一步的责任方和处理条件。
 
@@ -46,7 +76,7 @@ trackContinuation(原活动依据, 分支与步骤, 进度版本, 本次处置, 
   → 待通知引用 | 已有工作或等待引用 | 已结清 | 版本冲突
 ```
 
-**覆盖条件。** 每个非终态事务及其每条独立未结分支都须有下表所列的有效依据。未分支时检查事务本身。无事务活动和归档后未结义务沿原依据单独检查。对照仍需跟踪的 Goal、待复核的承诺与机会及现行安排核实触发条件和下一复核时点。暂停跟踪的目标仅检查约定的恢复条件，按 ReviewGoals 排除已停用的派生待办。核对 CheckPlan 和 Prioritize 登记的时间边界及 GroupDecisions 的提示时点，到点或恢复时补查遗漏，不能等到下一规划窗口。即使没有对应事务也要补齐遗漏的复核责任。已结清全部子项但仍须整体验收或办结时，保留上级的接续责任。
+**覆盖条件。** 对 ReconcileResponsibilities 枚举的每项未结责任，逐一核对各独立分支是否具备下表所列的有效依据。每个非终态事务、无事务活动及归档后的未结义务均须覆盖。未分支时检查原事项本身。已结清全部子项但仍须整体验收或办结时，保留上级的接续责任。核对 CheckPlan、Prioritize 及关键判断登记的时间边界和 GroupDecisions 的提示时点，到点或恢复时补查遗漏，不能等到下一规划窗口。
 
 | 接续依据 | 可恢复的内容 |
 |---|---|
@@ -58,7 +88,7 @@ trackContinuation(原活动依据, 分支与步骤, 进度版本, 本次处置, 
 1. **原子交接。** State 采用事务发件箱（Transactional Outbox）。按 RecordContracts 核对原进度，在同一提交中保存处置和各后继依据、登记就绪通知、结清被接替的责任并推进事件进度。仍需安排且缺少后继时，保留一项待 Ego 安排的工作。已有工单、动作、监听、待决或阻塞记录可直接引用。仅在结清或后继已持久接手时移除原待办。
 2. **分支与等待。** 分拆时逐支登记。汇合时按汇合点与版本合并已到结果，全部必要前提满足后只生成一项后继。登记等待时一并核对先到的事件。触发、失效或到期时提交相应复核待办，待决和限制仍由原流程解除。归档时停用业务待办，将未结义务及在途核实责任一并转入独立跟踪。
 3. **通知去重。** 以原活动依据、分支、步骤和进度版本唯一标识通知。接手方提交时重核版本和当前绑定，重复只返回已有进度，已失效的通知不启动工作。通知送达不结清待办，通知重发不授权重投业务动作。
-4. **对账。** 从事务、原活动依据和未结义务枚举应检查的分支，逐项核对上表。发现漏项、绑定中断或无有效触发途径的等待时，按原分支和版本查重登记恢复待办。并发变化时重读，已结束的分支不重开。涉及多个分支的循环等待若无独立解除途径，则合并为一项阻碍交 Ego 处理。补漏只恢复处置责任，不代替业务决定或改变主状态。
+4. **对账。** 对照应检查的分支与实际后继。发现漏项、绑定中断或无有效触发途径的等待时，按原分支和版本查重登记恢复待办。发现失去有效依据的待办时停止该用途，保留其他有效用途。并发变化时重读，已结束的分支不重开。涉及多个分支的循环等待若无独立解除途径，则合并为一项阻碍交 Ego 处理。补漏只恢复处置责任，不代替业务决定或改变主状态。
 
 ## [workflow] WakeAgents · 唤醒与重启接续
 
@@ -71,8 +101,8 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 **Steps**
 
 1. Daemon 根据已登记的输入、到期、异常和交付条件，从 State 取得待处理引用。按 HandleReport 登记的专业问答只通知目标工单当前有效的实例，内容由接收方按 ProjectView 读取。接管提示仅通知 Ego，由其按 Takeover 处理。其他事项仅在需 Ego 处置时唤醒或通知 Ego。重复通知可合并，未处理项保持可发现。有效派工按 RunAssignment 启动。
-2. Daemon 对 TrackContinuation 登记的就绪通知采用至少一次投递。通知丢失或接手未确认时沿用原引用退避补发。等待期间只跟踪触发条件。Daemon 启用时登记有限的全量扫描周期，日常按变更增量核对，每周期对全部分支和独立义务执行 TrackContinuation 对账。分批扫描保留游标和起始提交序号，完成时补查扫描期间的变更。
-3. 重启时先按 [CommitHistory](06-records.md) 隔离旧出口并恢复可信历史。恢复可独立运行的监听，按 ObserveSignal 补查缺口与过期未办事项。按 RunAssignment 核对宿主实例，隔离身份或状态不明的执行。扫描未处理事件、待 Ego 处理的接管提示、未启动委派、中断工单（含维护工单）、待决事项和未结动作。立即按 TrackContinuation 全量对账，即使没有事件或工单也检查非终态事务、应复核的目标与规划窗口。中断时保留错过的复核时点，按 PlanPortfolio 合并补核。按原引用合并并发到达的通知。
+2. Daemon 对 TrackContinuation 登记的就绪通知采用至少一次投递。通知丢失或接手未确认时沿用原引用退避补发。等待期间只跟踪触发条件。Daemon 启用时登记有限的全量扫描周期，日常按变更增量核对，每周期按 ReconcileResponsibilities 从全部责任来源核对并执行 TrackContinuation 对账。分批扫描保留游标和起始提交序号，完成时补查扫描期间的变更和到期条件。
+3. 重启时先按 [CommitHistory](06-records.md) 隔离旧出口并恢复可信历史。恢复可独立运行的监听，按 ObserveSignal 补查缺口与过期未办事项。按 RunAssignment 核对宿主实例，隔离身份或状态不明的执行。扫描未处理事件、待 Ego 处理的接管提示、未启动委派、中断工单（含维护工单）、待决事项和未结动作。立即按第 2 步全量对账。中断时保留错过的复核时点，目标与规划按 PlanPortfolio 合并补核。按原引用合并并发到达的通知。
 4. 已核实且仍有效的未启动委派可继续启动。中断或效果不明的工作交 Ego 按 RecoverAffair 核实后决定接续。无法唤醒时保留待办，按 WatchTiming 告警。
 
 **工单内等待。** 需要异步等待专业答复时，State 将原问题、受限步骤、答复条件和最迟处理时间随工单登记，同时核对已有答复，避免遗漏先到事件。等待期间不空转，按 AllocateResource 释放已确认闲置的资源，继续前重核所需额度。通知送达不代表问题已解决。

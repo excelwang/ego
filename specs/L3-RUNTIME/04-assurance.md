@@ -1,5 +1,5 @@
 ---
-version: 1.33.0
+version: 1.34.0
 ---
 
 # L3 · 冻结、变更与验收
@@ -47,11 +47,13 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ATTENTION.QUALITY
+> Covers L1: CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ATTENTION.QUALITY
 
 **Rationale**: 简化组织方式后，成果仍需满足相同的放行标准。
 
 **适用范围。** 仅执行参数已确定的动作且不产生或依赖待验收成果时，按 ExecuteAction 核验动作和回执，按 CloseAffair 核实约定结果，无需 ReviewPlan。确定性检查产生的凭据直接供 ReviewGate 核验，不递归验收。动作生成待交付成果或使用已有成果时，对相应成果执行下列规则。
+
+**判断复核。** [AssessImpact](03-execution.md) 发现关键假设有疑问时，Ego 先分清需核实的专业结论和保留给本人或 Ego 的取舍。对拟采信的专业结论按实际用途适用下述门槛。独立 Worker 仅核实获派的证据和标准，不决定用户意愿、授权或全局优先级。原验收或核验已独立覆盖相同版本、用途和疑点时，可在重核后复用。
 
 **无事务采信。** Ego 按实际用途区分原流程依据与业务交付。普通分诊意见由 Triage 核对，事实由 ReconcileFact 核实，偏好提案由 ReviewOwnership 和 PreferenceWrite 审查。Ego 对拟采信的判断按下文正式验收的风险判断要求说明依据，State 按 ReviewGate 的独立验收条件判定是否必须独立核验。无此要求时仍按原流程核实。缺少用途或判断依据时不得直接采信。
 
@@ -72,7 +74,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.BLIND_REVIEW
+> Covers L1: CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.ASSURANCE.BLIND_REVIEW
 
 **Rationale**: 同一成果在派工、交付、交接及办结时适用一致的验收要求。
 
@@ -81,7 +83,7 @@ reviewGate(已确认约定或原核验依据, 成果与标准版本, 用途与�
   → 可选方式 | 仅限验收或纠偏访问 | 原用途可采信 | 未达标 | 本轮失败 | 待核(缺项) | 放行 | 拒绝(原因)
 ```
 
-**用途边界。** State 按登记的任务或动作核实实际用途。检查、定位或修正可以访问尚未通过的成果，仍受授权、隔离、冻结及 RetryLimit 约束。检查衍生件须有对应原件、版本和范围的保真依据，匿名件另核下述匿名评审条件。工单按 ProjectView 核验，直调按 ActionGrant 核验，Tool 动作均经 ExecuteAction。用途不明或依据不全拒绝访问。检查凭据仅覆盖核实的版本与标准。业务使用、交接和办结均须另核放行。
+**用途边界。** State 从原约定、任务绑定、接收范围及可核实的实际操作后果核对用途和最低要求。Ego 或执行者将对外交付误标为内部使用时，不能沿内部自检路径放行。检查、定位或修正可以访问尚未通过的成果，仍受授权、隔离、冻结及 RetryLimit 约束。检查衍生件须有对应原件、版本和范围的保真依据，匿名件另核下述匿名评审条件。工单按 ProjectView 核验，直调按 ActionGrant 核验，Tool 动作均经 ExecuteAction。用途不明或依据不全拒绝访问。检查凭据仅覆盖核实的版本与标准。业务使用、交接和办结均须另核放行。
 
 1. 独立验收始终可选。约定要求独立验收、重大风险、高价值、重要专业判断或关键对外交付任一成立，或必要判断不明时，只允许独立验收。
 2. 其余情形下，确定性检查覆盖全部标准时可选完整校验。仅供内部使用、风险低且易纠正时可选执行者自检加 Ego 复核。拟选方式须同时满足已确认约定和已登记的加严要求。

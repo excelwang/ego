@@ -1,10 +1,10 @@
 ---
-version: 1.0.2
+version: 1.1.0
 ---
 
 # L3 · 目标复核与全局规划
 
-Ego 按预期结果核对方向，按可用时间和资源滚动安排投入。方向变化、规划窗口推进与事务执行可以分别触发复核。三者共用 [Takeover](02-control.md) 的生效顺序和 [RecordContracts](06-records.md) 的提交规则。无新取舍的日常办理沿用仍有效的安排。
+Ego 从 [ReconcileResponsibilities](01-affairs.md) 提供的责任与现实差距核对方向，主动寻找值得评估的机会，按可用时间和资源滚动安排投入。方向变化、规划窗口推进与事务执行可以分别触发复核。三者共用 [Takeover](02-control.md) 的生效顺序和 [RecordContracts](06-records.md) 的提交规则。无新取舍的日常办理沿用仍有效的安排。
 
 **接入边界。** 既有事务、Watch、事实、承诺和历史凭据均沿用原引用。仅有执行历史时不推定个人目标或意愿。独立的简单直办无须建立 Goal、重排全局或形成汇总，仍按 Triage、DecideAuthority 和原执行门禁处理。需要重新取舍的范围由 Prioritize 第 1 步确定。
 
@@ -14,7 +14,7 @@ Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
-> Covers L1: CONTRACTS.ATTENTION.OBJECTIVES, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.REFLECTION.APPLICATION
+> Covers L1: CONTRACTS.ATTENTION.OBJECTIVES, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ATTENTION.ALTERNATIVES, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.CONTROL.TAKEOVER, CONTRACTS.CONTINUITY.WAKE, CONTRACTS.REFLECTION.APPLICATION
 
 **Rationale**: 没有外部催促的目标容易长期得不到投入。某件工作按约交付，也可能只排除了一条路线。
 
@@ -24,7 +24,9 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 2. **分别归属。** 通过 SharedRecord 核实实体。State 按范围、期次及预期结果核对目标和关系的候选集合。相同目标复用原引用。阶段性目标可关联其支持的长期目标，分别保留达成依据，不能按下级完成比例折算上级进度。承诺按原决定、实际义务和履行范围核对，保留到期、履行或解除依据。承诺存在争议时保留原占用并核实，不据此新增外部承诺。待评估的机会按来源、可选行动及有效窗口归并，记录采纳、暂缓或排除的理由。有时限的机会在错过窗口前复核。独立承诺和暂缓的机会沿原依据登记责任及复核条件。需要投入的新机会交 PlanPortfolio 比较，经 Triage 才能办理。共同服务一个方向不会合并不同交付。
 3. **保持复核。** 对每个仍受托跟踪的目标，Ego 按约定、风险和改变安排所需时间确定下一复核时点。无固定期限时可沿用 WatchTiming 的默认策略，登记明确的下一次时间，不虚构完成期限。State 将目标版本、复核责任和触发条件按 TrackContinuation 一并登记。无关事件和普通进展不能推迟已到期的复核。Daemon 到点通知。开始或恢复跟踪时立即登记复核。跟踪期间目标改变、出现重大偏差或关键前提失效时同样办理。定时复核使用已有获准依据，不扩大监听范围。
 4. **核对结果。** Ego 从各关联事务、实体和现实凭据分别核对预期与实际，说明已达部分、差距、原因、可信范围和仍需核实的结果。多项目标可分别引用同一成果，按各自标准判断贡献。汇总按原工作、资源占用及消耗凭据去重。依赖完整集合时经 TrackQuery，证据不足时标明未知，区分确无投入、有投入但未达预期和有意暂缓。不得以工单数量、工时或归档代替结果。
-5. **决定下一步。** 对仍有差距的目标提出继续、换路径、暂缓、停止追加投入或请本人取舍的理由。比较新增投入能改变的结果。重要目标即使没有办理请求，也要核对按现状继续是否会失去机会。连续无进展时重新核对阻碍和原假设，提出能改变现状的措施或说明暂缓代价。需调整安排的交 PlanPortfolio。只缺本人决定时沿原目标或承诺经 DecideAuthority 请示，不为等待答复立项。无调整时保留依据，仍需跟踪的同时登记下一时点。目标达成或取消后结清相应复核责任，独立保留未解除承诺、在途动作和原事务的退出条件。
+5. **决定下一步。** 对仍有差距的目标提出继续、换路径、暂缓、停止追加投入或请本人取舍的理由。比较新增投入能改变的结果。即使没有办理请求，也要从获准资料中查找可复用的成果、新出现的条件及继续按现状可能错过的机会。连续无进展时重新核对阻碍和原假设。重要目标持续停滞时执行 ExploreAlternatives，不能只沿用既有暂缓理由。需要比较或调整安排的交 PlanPortfolio。只缺本人决定时沿原目标或承诺经 DecideAuthority 请示，不为等待答复立项。无调整时保留依据，仍需跟踪的同时登记下一时点。目标达成或取消后结清相应复核责任，独立保留未解除承诺、在途动作和原事务的退出条件。
+
+**复核覆盖。** State 在主动规划范围内按目标版本、原约定和各期已核实的进展核对复核结论。已登记的重要目标达到可核实的停滞条件，或 Ego 已认定须探索时，本次复核须提供新方案与现状的比较、复用既有比较的依据，或 ExploreAlternatives 所列的限制与再评估条件。遗漏时保留复核待办，不能只靠续记下次时间结清本次复核。重要性或进展含义仍需判断时交 Ego 核实。
 
 **目标变更。** Ego 按第 2 步核对归属，在 Takeover 第 5 步提交目标、原版本、变更范围和决定依据。State 通过核验后同次更新目标版本，按 AssessImpact 限制冲突使用，登记受影响安排的复核责任，并按 TrackContinuation 交接或结清原复核责任。暂停时停用主动复核和周期提醒，仅保留恢复条件。User 的恢复决定生效后，按新版本核对暂停期间的变化。旧版通知和迟到的复核结论不得恢复跟踪或覆盖新决定。
 
@@ -34,22 +36,37 @@ Implements: [Component: COMPONENTS.Infrastructure.Daemon]
 
 **反馈边界。** 执行反馈可以改变已知事实、工期估计和当前安排。判断用户意愿仍按 [AttributeInput](05-reflection.md)，规划复核不能触发全局反省或使待批偏好生效。涉及专业执行、独立核验或补证时沿用原活动依据和门禁。
 
+## [decision] ExploreAlternatives · 从期望进展倒推替代方案
+
+Implements: [Role: ROLES.Action.Ego]
+
+> Covers L1: CONTRACTS.ATTENTION.ALTERNATIVES, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ATTENTION.PRIORITIES, CONTRACTS.ATTENTION.QUALITY, CONTRACTS.ASSURANCE.JUDGMENT
+
+**Rationale**: 现行安排可以按时完成全部工作，却持续挤占一个尚未立项的重要方向。只调整原清单的顺序容易遗漏其他路径。
+
+1. **识别停滞。** 在 ReviewGoals 的主动规划范围内，Ego 依据 User 已确认的方向、有效取舍与目标约定说明重要性。按约定的进展尺度与观察区间判断停滞。没有专项约定时，比较相邻有效复核所覆盖的不同期间，有依据确认连续未取得实质进展时启动。重复通知不算新期间。记录不足时先列核实办法与复核条件，不能推定无投入或排除停滞。本人已明确暂缓时遵守其条件，未到允许复议的时点不借替代方案提前办理。
+2. **倒推路径。** 先说明下一项能改变判断或推进目标的可观察结果、如何验证、最少必要投入和关键假设。保留已确认的目标和标准、硬约束、承诺、实际占用、待核效果与恢复预留，暂不沿用可调整工作的原先顺序和投入方式。从结果倒推前提，尝试复用成果、改变方法、减少非必要投入、移动可调工作或在授权内分工。不得将尚未取得的批准、未释放的资源或预计成果当成现有条件。
+3. **形成对照。** 保留延续现状的基准，提出至少一项能改变上述结果或验证关键假设的不同做法。说明改变了什么、可能挤占什么、预计收益和风险、适用的行动时限，以及哪些证据会推翻预期。仅更名、换序而不改变阻碍或重复已否决路线均不算替代。需本人决定的条件单列。把候选与基准交 PlanPortfolio 同轮比较，即使基准可行也须核对。
+4. **处理局限。** 在获准投入内未能提出不同做法，或比较后没有可采纳方案时，列明已检查的路径、可证明的限制、缺失依据和已用投入。用尽投入只能说明此次未找到，不能推断目标不可达。沿目标保留补证、改向、请示或暂缓的理由、代价与再评估条件。后续复核检查这些条件和新机会，仍适用的比较可以引用。没有新依据不反复派工或请批。
+
+本判断随目标复核留存，按目标、跟踪版本和复核期间关联后续比较。候选遵守 ReviewGoals 的来源失效规则。探索本身不立项、不预留、不扩展监听，也不改变目标、承诺、授权或偏好。
+
 ## [workflow] PlanPortfolio · 滚动安排投入
 
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ATTENTION.PRIORITIES, CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.ATTENTION.FEASIBILITY, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.CONTINUITY.RESOURCE
+> Covers L1: CONTRACTS.ATTENTION.PRIORITIES, CONTRACTS.ATTENTION.DISCOVERY, CONTRACTS.ATTENTION.FEASIBILITY, CONTRACTS.ATTENTION.REASSESS, CONTRACTS.ATTENTION.ALTERNATIVES, CONTRACTS.CONTINUITY.RESOURCE
 
 **Rationale**: 同一段可用时间可能被几项各自可行的计划反复使用。过早锁定远期安排还会排挤更重要的新工作。
 
 **Steps**
 
-1. **确定窗口。** 在目标复核提出调整、重要机会或承诺出现、期限或可用资源变化、实际进展显著偏离以及原窗口到期时，Ego 确定本次范围、近期需落实的区间和下一次滚动时点。向前考虑窗口外承诺必须提前开始的准备、验收和等待。先按 WatchTiming 与 DecideAuthority 处置紧急风险和到期决定，不等待全局重算。
+1. **确定窗口。** 在目标复核提出调整、ExploreAlternatives 提交候选、重要机会或承诺出现、期限或可用资源变化、实际进展显著偏离以及原窗口到期时，Ego 确定本次范围、近期需落实的区间和下一次滚动时点。向前考虑窗口外承诺必须提前开始的准备、验收和等待。先按 WatchTiming 与 DecideAuthority 处置紧急风险和到期决定，不等待全局重算。
 2. **建立基准。** 以当前有效安排为起点，按 ReviewGoals 的主动规划范围筛选目标缺口和派生选项，另列有独立依据的承诺、待评估机会、在办工作和归档后未结义务。沿共享资源、可用时段和实际前提扩展到可能互相挤占的事项，包括尚无事务或排期的需求、即将失效的机会和须提前准备的承诺。按 TrackQuery 核实集合版本。标明 User 必须亲自投入的时间、不可移动的时段、可委派部分、已占资源和需要保留的恢复能力。同一投入只列一次。未排期的需求参与比较，不自动预留资源。定期滚动时核对全部跟踪中的方向，日常重排采用同一筛选规则，只更新相交部分。
-3. **比较选项。** Ego 对基准和可行替代安排分别说明先后关系、预计投入、必要审批、预期改善及被推迟事项的代价。优先满足硬约束，再考虑为长期目标安排可用时段、减少低价值投入、复用成果、委派或暂缓。无法提出替代时列明限制。State 逐案执行 CheckPlan。由 [Prioritize](01-affairs.md) 统一取舍，不能把不同领域的价值强制折成一个分数。
+3. **比较选项。** Ego 对基准和候选分别说明先后关系、预计投入、必要审批、预期改善及被推迟事项的代价。纳入 ExploreAlternatives 返回的路径和验证条件，按同一窗口与约束比较。优先满足硬约束，再考虑为长期目标安排可用时段、减少低价值投入、复用成果、委派或暂缓。无法提出替代时列明限制。State 逐案执行 CheckPlan。由 [Prioritize](01-affairs.md) 统一取舍，不能把不同领域的价值强制折成一个分数。将选择、未采用原因和待核项返回原复核，沿原依据登记关键假设的复核条件，不再触发同一轮探索。
 4. **采纳近期安排。** Ego 提交所选范围、理由、依赖及仍待本人决定的部分。State 按 CheckPlan 重核，以原安排版本为条件，在一次提交中更新相容的近期安排、受影响的复核时点和待办。首次采纳时同样核实影响范围内的候选集合，防止并发安排挤占同一时段。远期选项保留假设与有效期。冲突或缺证时保留既有承诺及仍有效的安排，登记缺口和重新核对的条件。调整中的无关工作照常进行。
-5. **落实与反馈。** 需要新办理时沿原信号交 Triage。由目标缺口派生建议时，State 在登记信号与分诊采纳时均按 ReviewGoals 重核来源资格及版本。按目标、范围和实际办理期次查重，不因滚动换版重复创建。分诊中发起的比较只将选择返回原办理步骤，不再发起同一轮分诊。已有事务按原决定和执行条件接续，撤出一项计划不自动撤销工单、承诺、授权或事务。Ego 将实际耗用、等待、结果和偏差与安排对照。只对影响取舍的变化重排，涉及方向或结果差距的交 ReviewGoals。仍有后续安排时按 TrackContinuation 登记下一窗口及提前触发条件。
+5. **落实与反馈。** 需要新办理时沿原信号交 Triage。由目标缺口派生建议时，State 在登记信号与分诊采纳时均按 ReviewGoals 重核来源资格及版本。按目标、范围和实际办理期次查重，不因滚动换版重复创建。分诊中发起的比较只将选择返回原办理步骤，不再发起同一轮分诊。已有事务按原决定和执行条件接续，撤出一项计划不自动撤销工单、承诺、授权或事务。Ego 将实际耗用、等待和结果与安排对照，按原验证条件核实是否取得预期进展。反证或重大偏差按 [AssessImpact](03-execution.md) 复核，执行完步骤不自动证明假设成立。只对影响取舍的变化重排，涉及方向或结果差距的交 ReviewGoals。仍有后续安排时按 TrackContinuation 登记下一窗口及提前触发条件。
 
 **中断与并发。** State 按复核对象、依据版本、触发事件或计划时点查重。原时点到期后，复核结论与下一时点或结清依据一并提交。并发触发可合并于一次复核，须逐项记录所覆盖的原因和时段。未覆盖的新变化保留待办。Ego 恢复后先处理积压接管，再按 WakeAgents 补查错过的复核，保留延误和缺口，依据当前条件决定后续工作。不得按过期方案补发业务动作。已核过的同一变化或仅续记下次时点不再次触发自身。
 

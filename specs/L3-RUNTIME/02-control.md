@@ -1,5 +1,5 @@
 ---
-version: 1.38.2
+version: 1.39.0
 ---
 
 # L3 · 接管、授权与例外
@@ -12,7 +12,7 @@ Implements: [Role: ROLES.Action.User]
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.ATTENTION.QUIET_PROGRESS, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTROL.CHANNELS
+> Covers L1: CONTRACTS.ATTENTION.QUIET_PROGRESS, CONTRACTS.ATTENTION.ALTERNATIVES, CONTRACTS.CONTINUITY.RESPONSIBILITIES, CONTRACTS.ASSURANCE.JUDGMENT, CONTRACTS.CONTROL.PROGRESS, CONTRACTS.CONTROL.EVIDENCE, CONTRACTS.CONTROL.CHANNELS
 
 **Rationale**: 既要减少例行打扰，也要允许核验任何关键判断。
 
@@ -20,12 +20,14 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 1. **全局概览。** User 可随时浏览各主状态下的事务，按状态、期限和执行者筛选，查看进行中的工作和需要介入的事项。默认视图仅高亮 BLOCKED 与 AWAITING_USER，说明影响和当前需要的决定。尚无事务的有效请求按 RecordContracts 的原始依据单列，可直接进入全局接管。按请求引用展示一次，关联事务后沿用原请求。没有待办时不以其他状态补位。普通进展按约定汇总，查阅待现实反馈的事务时标明等待对象和缺少的证据。按 [GroupDecisions](00-planning.md) 关联呈现时仍可单独查看每项请求的范围、依据、时限及处理结果，不另增高亮类别。
 
-   **目标与安排。** 可从目标展开预期结果、关联承诺、待评估机会、支持它的事务、实际贡献及未核实的部分。没有事务时仍显示投入依据、暂缓原因、偏差、下次复核及中断缺口。并列查看原安排、备选方案、已采纳安排、真实占用与执行结果，沿 CheckPlan 依据查明推迟的代价、冲突及需本人决定的部分。仅显示有依据的预测，标明假设和时点。
+   **受托责任。** User 和本地 Ego 可从全局概览查阅 [ReconcileResponsibilities](01-affairs.md) 核对的责任，按来源、期次、责任方、期限和缺口展开。逐项查看原约定、预期条件、实际结果、未知项、后继或等待条件、适用时限及解除依据。长期委托与单次办理、已归档事务与遗留影响分别可查。共用一次办理的责任可反查同一凭据，接续缺失时显示最后可核实的范围和恢复待办。浏览不触发补办或新增高亮。
+
+   **目标与安排。** 可从目标展开预期结果、关联承诺、待评估机会、支持它的事务、实际贡献及未核实的部分。没有事务时仍显示投入依据、暂缓原因、偏差、下次复核及中断缺口。并列查看原安排、备选方案、已采纳安排、真实占用与执行结果，沿 CheckPlan 依据查明推迟的代价、冲突及需本人决定的部分。重要目标停滞时可查 ExploreAlternatives 尝试的路径、期望取得的下一项进展、取舍或未能比较的原因。仅显示有依据的预测，标明假设和时点。
 
 2. **事务进度。** 逐项查看目标、完成标准、主状态、当前阶段与工单、已获成果、未决问题、责任人、已定期限和下一步。无阶段或工单时直接展示事务及其实际动作。可计量的进度注明口径及依据，例如已核验件数与总件数。总量未知或目标依赖现实结果时，列明已核实的里程碑和剩余条件，不按工单完成比例推算整体进度。
 3. **协作流程。** 从事务展开委派、并行分支、依赖、交接、验收和返工，沿已登记的跨事务依赖查看上下游影响。区分原计划、当前安排与实际发生的步骤。追加、改派或撤回时保留原尝试及已记录的变更理由。允许边执行边安排，无须预先画出完整流程。区分待 Ego 处理的提示和已生效的决定。范围暂停时标出限制依据及受限步骤，未受限分支仍显示各自进展。
 4. **执行者。** 从协作节点查看委派方、实际办理者、任务标准、当前工作、等待对象及原因，核对成果、验收结论和依据。从 Ego、Bot 或 Worker 可反查所负责的事务、工单及实际动作。区分已安排、已启动和最后一次可核实的活动，不能仅凭委派推定正在执行。
-5. **运行时间线。** User 或 Ego 可按事件顺序查看关键决定及理由、接管、执行、交付、验收、异常和恢复记录。从结论可追溯至交接证据、原始过程和实际引用的偏好依据，查看缺少的证据及已安排的补证责任。Ego 可在本地直接查阅全部用户信息及原始引用，包括敏感资料，不受当前事务或工单视角限制。
+5. **运行时间线。** User 或 Ego 可按事件顺序查看关键决定及理由、接管、执行、交付、验收、异常和恢复记录。从结论可追溯至交接证据、原始过程和实际引用的偏好依据，查看缺少的证据及已安排的补证责任。判断更正时可对照原假设、触发复核的证据、受影响的使用、修正理由及剩余限制。Ego 可在本地直接查阅全部用户信息及原始引用，包括敏感资料，不受当前事务或工单视角限制。
 6. **系统运行。** 查看监听、定时工作、资源预留及占用、执行中断与恢复。可从业务效果展开办理请求、各次投递、发起与否、实际结果及仍待核实的部分。按 WatchTiming 查看发现、上报、中断及补查记录，区分失联提示、实际告警与恢复补报。尚未关联事务的活动沿原始依据展示，不为展示而新建事务。
 
 **查阅与接管。** 各视图随统一记录更新，沿同一记录相互跳转，可核对来源和最近可核实的时间。记录缺失、更新中断或结果不明时明确标示，保留最后已知情况。浏览、筛选和追溯无需接管，不产生接管事件。User 需提交资料或作出决定时可从当前节点进入对应范围的 Takeover，无对应事务时进入全局接管，不建立常规问答会话。
@@ -104,12 +106,17 @@ Daemon 按 WakeAgents 提交中断与待核引用，工单按 RunAssignment 核�
 
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
+Implements: [Component: COMPONENTS.Infrastructure.Tool]
 
 > Covers L1: CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.LIMITS, CONTRACTS.AUTHORITY.RESERVED, CONTRACTS.AUTHORITY.ESCALATE, CONTRACTS.AUTHORITY.COMPOSITION, CONTRACTS.CONFIDENTIAL_ADMIN.ACCESS, CONTRACTS.AUTHORITY.EXPIRY, CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.DISCLOSURE
 
 **Rationale**: 同一事务中的不同动作可能产生不同后果，授权需逐项核对。
 
 Ego 按实际后果判断可逆性、影响范围和敏感性，核对 User 保留事项、冻结约定确认者及授权范围。只有 User 能改变授权范围。委派不能扩大授权，动作可撤回也不能绕过保留决定。
+
+**独立核对操作后果。** Tool 根据可信接口说明、当前配置、默认行为、实际目标和参数，列出可确定的读写、披露、通知、费用、外部承诺或不可逆变化，标明能力版本与无法确定的部分。只使用已获准取得的依据。必须另行查询时，查询本身按原权限办理，不能借试调用探明后果。
+
+State 从上述依据、实际资料来源及生效约定独立取得必要约束，与 Ego 的语义判断合并。可确定的后果即使未被提出也须纳入同一授权结论。对附带效果逐项核对批准、披露、效果归属、资源及恢复条件。不可拆分的操作缺少任一必要依据时整体停办。可以关闭附带效果时，须按实际变更后的参数重新核权。共享日历写入若默认通知外部与会者，仅有保存许可不能放行。
 
 **资料范围与办理者。** User 通过 Takeover 指定或调整受保护资料、操作和办理者限制。State 按 RecordContracts 登记范围、适用条件、版本与批准依据。State 按 User 指定的范围及有效版本追溯实际来源和目标，包括别名、映射、链接、缓存及可还原引用。对衍生资料逐源核对放行版本、用途及接收范围。归属或实际落点不明时暂停相关操作。限定办理者时，核实实际主体、所办操作及适用的委派绑定。指定主体缺位或失效时暂停相应操作并报告，不能改派或直调绕过。范围、来源、目标或授权改变时停用受影响的许可和引用，按 AssessImpact 核对在途资料与已披露内容，效果不明交 RecoverAffair，接替者须重新核权。
 
@@ -156,11 +163,13 @@ Ego 标明决定对象、范围和适用版本。State 在请批前按 RecordCon
 Implements: [Component: COMPONENTS.Infrastructure.Tool]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT
+> Covers L1: CONTRACTS.AUTHORITY.DISPATCH, CONTRACTS.AUTHORITY.STOP, CONTRACTS.AUTHORITY.RISK, CONTRACTS.AUTHORITY.ACTION_INPUT, CONTRACTS.AUTHORITY.DISCLOSURE, CONTRACTS.CONTINUITY.RESOURCE, CONTRACTS.CONTINUITY.FITNESS, CONTRACTS.ASSURANCE.FAILURE_LIMIT
 
 **Rationale**: 在实际产生外部效果的位置核验授权，避免上游误判直接造成承诺。
 
 **预留与发起共用条件。** 预留、首次发起和每次获准重投时均按实际参数重核 ActionGrant、执行资格、最新决定、全部前置条件及依赖版本、AssessImpact 复核结论和 AllocateResource 容量。业务投入还须按 RecordContracts 核验取舍时效，覆盖直调和实际发起边界。依赖集合、证据或成果时分别按 TrackQuery、MaintainBundle、ReviewGate 核验当前用途。共享或外发均按 DecideAuthority 的组合披露判据核验实际交付内容，含普通直发、远程认知及机要交付。任一项不符即停止，预留不替代发起核验。
+
+Tool 在上述各时点按 DecideAuthority 核实实际操作后果与许可覆盖，检查接口、配置与默认行为的变化。同一调用涉及多项效果时，State 同次核对并预留全部适用项，按实际凭据分别核销。任一必要后果超出原结论、无法确认或与其他在途效果冲突时不发起。已越界或先后不明的部分保留占用并逐项对账，不能凭主要效果成功推定附带效果已结清。
 
 **受保护资料。** 预留与每次投递均按 DecideAuthority 核对实际源、目标及办理身份，读取返回和写入前重核。临时文件、导出、还原、重试和纯本地路径同受限制。保留 User 查阅及本地 Ego 的常设只读分析，禁止以内部计算名义另存或转交结果。
 
