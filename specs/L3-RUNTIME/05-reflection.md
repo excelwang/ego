@@ -1,10 +1,10 @@
 ---
-version: 1.28.0
+version: 1.31.0
 ---
 
-# L3 · 反省、偏好与当次裁决
+# L3 · 反省、偏好、当次裁决与专业经验
 
-原始事件提供依据，长期偏好按稳定归属保存，由当前获准的唯一维护者修订，当次裁决决定本次采用哪条规则。三者分别记录。
+偏好反映本人意愿，当次裁决决定本次适用规则。专业方法依据执行与验证结果积累。三者可引用同一事件，效力分别核实。
 
 ## [decision] AttributeInput · 反省资格与归属
 
@@ -16,24 +16,27 @@ Implements: [Role: ROLES.Action.Ego]
 
 1. 核对 RecordEvent 的原始来源。仅 User_Takeover 中本人表达的内容可触发 Ego 反省。接管邀请、送达、浏览及外部核实的本人办理事实均不构成本人意愿。Ego 自主识别值得反省的意愿补充、重复纠偏或长期取舍变化，全局接管同样适用。仅补充资料或作出一次性决定时可直接处理，不另记无须反省的结论。外部消息、执行结果和异常可用于核实事实、复核目标进展、估计工期、重排工作或上报，不得据此反省。重复采纳同一安排也不产生长期意愿依据。重新检索不产生新的反省资格。
 2. 把可独立判断的意图拆开。仅补充事实或提交资料时，记录事实用途，无意愿依据则不调整偏好。接管中明确表达的取舍是最高权重的反省示范。仅为本次情况作出的取舍记为当次决定，证据不足以支持长期变化时保持原偏好。
-3. 逐项判断有长期意义的意图的适用域，再核对当前维护资格。跨领域的及尚未分身（或已收回）的单域意图交 GlobalReflection，单域不得全局化。已分身领域由 Ego 形成有明确对象的验收或纠偏反馈交对应 Avatar。撤权后尚无维护者时保留原输入及待处理范围，不自动设岗或代写。已生效且未被否决的条目继续适用；经 Emanate 或 Reabsorb 恢复维护后按接任者合格来源与权限处理，不重复采用同一依据。
+3. 按去领域判断确定归属。单域意图（含单域特化）按 DomainPlaybook 中的当前维护资格分派。业务分工不参与判断。
+   - 全局或由 Ego 维护的单域交 EgoReflection。新域尚无指定维护者且无撤权历史时，Ego 可按 PreferenceWrite 提出首条建议。
+   - 由 Avatar 维护的单域，Ego 向该维护者发出针对本域的验收或纠偏反馈，再由其按 DomainReflection 办理。
+   - 撤权后缺位或资格不明时保留原输入和待处理范围，不自动建立 Avatar 或代写。已生效且未被否决的条目继续适用。确认或恢复资格后按当前维护者的合格来源重核，不重复采用同一依据。
 4. 开展反省时关联原输入，记录用户表达与原有依据的差异、适用范围和归属依据。同一次输入可有不同归属，不能把整段输入同时写入两份档案。归档不要求补做归因或重复发起修订。
 
-## [workflow] GlobalReflection · Ego 反省
+## [workflow] EgoReflection · 全局与 Ego 维护的单域反省
 
 Implements: [Role: ROLES.Action.Ego]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.SPECIALIZATION, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_SCOPE
 
 **Rationale**: Ego 直接反省的依据均为 User 接管输入，适用范围并不必然跨领域。
 
 **Steps**
 
 1. 根据 AttributeInput 确认 User 接管输入、偏差及适用范围，区分用户画像、显式元治理原则与 Ego 维护的单域偏好。推断的画像不得冒充明确授权。
-2. 按 ReviewOwnership 核对归属，需迁移时交 TransferPreference。
-3. Ego 将受影响的原偏好、修订内容、适用范围和 User 依据交给 PreferenceWrite。Ego 仅写自身具有当前资格的范围，不代写分身或缺位档案。
+2. 按 ReviewOwnership 核对归属。单域特化只提议本域独有差异，需迁移时交 TransferPreference。
+3. Ego 将受影响的原偏好、修订内容、适用范围和 User 依据交给 PreferenceWrite。首条提案须明示由 Ego 维护，获批建档前不取得写权。
 
-## [workflow] DomainReflection · 单域反省
+## [workflow] DomainReflection · Avatar 维护的单域反省
 
 Implements: [Role: ROLES.Action.Avatar]
 
@@ -43,9 +46,9 @@ Implements: [Role: ROLES.Action.Avatar]
 
 **Steps**
 
-1. 按 RunAssignment 核验 DomainPlaybook 的领域标识、当前维护资格版本与执行绑定，维护绑定独立于业务工单。核实输入为 Ego 针对本 Avatar 及本领域发出的验收或纠偏反馈。外部反馈、Worker 建议、其他 Avatar 的经验或 User 原始输入均不能直接触发本 Avatar 反省。
+1. 按 DomainPlaybook 核对领域标识、当前维护者和资格版本，再按 RunAssignment 核验本次维护绑定，维护绑定独立于业务工单。核实输入为 Ego 针对本 Avatar 及本领域发出的验收或纠偏反馈（Ego_Feedback）。外部反馈、Worker 建议、其他 Avatar 的经验或 User 原始输入均不能直接触发本 Avatar 反省。
 2. 判断所述做法是否只能在本领域成立。通用问题作为反馈交回 Ego，不复制全局规则，不自行改变优先级或授权。该反馈仍不能替代 User 接管输入触发 Ego 反省。
-3. 按 SPECIALIZATION 仅提议本领域独有的细化，按 DOMAIN_SCOPE 核对长期职责。个人事实按适用时点经 SharedRecord 引用，正式制度查原生来源，披露范围按 User 授权，不写入领域偏好或模板默认值。
+3. 按 SPECIALIZATION 仅提议本领域独有的细化，按 DOMAIN_SCOPE 核对当前维护资格。个人事实按适用时点经 SharedRecord 引用，正式制度查原生来源，披露范围按 User 授权，不写入领域偏好或模板默认值。
 4. Avatar 核对本档案中的同义项，将本域修订和对应 Ego 反馈交 PreferenceWrite。跨档案比对由 Ego 按 ReviewOwnership 完成。
 
 ## [decision] ReviewOwnership · 跨档案核对归属
@@ -57,8 +60,8 @@ Implements: [Role: ROLES.Action.Ego]
 **Rationale**: 单个维护者未必可见其他档案中的同义规则。
 
 1. 请批前按 ReviewScope 核对所依赖的专业判断，由本地 Ego 比对全局和各领域的有效项、待审项及否决记录。比较适用对象、条件、实际约束与预期效果。待审项仅用于发现冲突，不参加事务决策。
-2. 同义项指向唯一原项，重复提案合并为一个待审目标，由有权者提案。条件交叠且效果冲突时先厘清范围，无法判断则暂缓请批。领域特化只保留引用及独有差异。仅维护者变化按 Emanate/Reabsorb 核对资格切换条件，条目实际适用域迁移按 TransferPreference 整体检查。
-3. 记录归属结论、对应差异、职责登记及相关条目版本。Ego 依次复核上次审查后的变化，重叠时重审归属，范围不清时全面比对。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
+2. 同义项指向唯一原项，重复提案合并为一个待审目标，由有权者提案。条件交叠且效果冲突时先厘清范围，无法判断则暂缓请批。领域特化只保留引用及独有差异。同一领域不得按条目分配写权。仅维护者变化按 Emanate/Reabsorb 核对资格切换条件，条目实际适用域迁移按 TransferPreference 整体检查。
+3. 记录归属结论、对应差异、所涉领域档案的维护资格版本及相关条目版本。Ego 依次复核上次审查后的变化，重叠时重审归属，范围不清时全面比对。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
 
 ## [algorithm] PreferenceWrite · 唯一写入权校验
 
@@ -68,22 +71,24 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **Rationale**: 审阅、指挥、引用与持久修订具有不同权限。
 
-State 在 RecordContracts 提交时一并核验以下偏好专有条件。User 的当次裁决和否决经 Takeover 生效后按 PreferenceReview 与 ResolveRules 即时适用，无需等待档案修订。
+State 在 RecordContracts 提交时一并核验以下偏好专有条件。反省与拟订建议直接沿用合格来源，无须已有提案。User 的当次裁决和否决经 Takeover 生效后按 PreferenceReview 与 ResolveRules 即时适用，无需等待档案修订。
 
 ```text
-write(维护者, 偏好归属, 目标与原版本, 反省依据, 拟议变更, 逐项审批依据)
+write(维护者, 偏好归属, 目标与原版本或新建标记, 反省依据, 拟议变更, 逐项审批依据)
   → 已生效版本或删除记录 | 保留待批建议 | 拒绝(原因)
 ```
 
-1. 核对来源与维护者。全局与 Ego 当前维护的单域仅接受 Ego 基于 User 接管输入的反省；Avatar 维护的单域仅接受对应 Avatar 基于 Ego 对其反馈的反省。拒绝 Worker、跨域代写和直接以历史事件为规则。维护资格变化只由 Emanate/Reabsorb 核对；语义适用域迁移按 TransferPreference 核对撤出和接收。未分身领域首条获批偏好可建立以领域为标识、Ego 为维护者的 DomainPlaybook，不建立具名 Avatar；已撤权形成缺位时不得以此取得资格。
+1. 核对来源与维护者。GlobalPreferences 与 Ego 当前维护的单域仅接受 Ego 基于 User 接管输入的反省。Avatar 维护的单域仅接受对应 Avatar 基于 Ego 对其反馈的反省。拒绝 Worker、跨域代写和直接以历史事件为规则。新域无指定维护者且无撤权历史时，可接受 Ego 依据 User 接管输入提出的首条建议。存在业务 Avatar 不改变该条件。后续资格切换按 Emanate/Reabsorb，撤权按 Takeover，语义适用域迁移按 TransferPreference。
 2. 采用无事务核验依据时按 ReviewGate 重核。核对修订目标、现有归属和 ReviewOwnership 的结论。未审查时先交 Ego 核对。执行环境、工单归属或原文访问权都不能代替偏好维护权。已有归属的规则不能另建可写副本。归属不明、基准变化或与 User 的有效否决冲突时不写入，退回相应维护者重新判断。
-3. **逐条审批。** 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。缺少明确批准时仅保留待批建议。Ego 按 DecideAuthority 核实待决项，经 RequestTakeover 邀请本人按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
+3. **逐条审批。** 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。按实际差异形成或复用提案，缺少明确批准时仅保留待批建议。Ego 按 DecideAuthority 核实待决项，经 RequestTakeover 邀请本人按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
 4. State 依据 Ego 按 Takeover 提交的处理结果及真实 User_Takeover 记录核对逐条审批所列具体变更。按 APPROVAL 和 PENDING 区分明确批准与其他输入。同次接管已明确批准完全匹配的变更时无需重复请批。
-5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。生效变化涉及旧引用时同步按 AssessImpact 标记。待生效提案只有在所批基准、维护者、范围或差异改变时才须重新请批。Emanate/Reabsorb 仅切换维护资格不改变已生效条目的批准和版本。普通变更由唯一维护者提交，Avatar 的维护资格版本及绑定按 RunAssignment 重核。State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
+5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。生效变化涉及旧引用时同步按 AssessImpact 标记。待生效提案只有在所批基准、维护者、范围或差异改变时才须重新请批。Emanate/Reabsorb 仅切换维护资格不改变已生效条目的批准和版本。普通变更由唯一维护者提交。已有领域档案时，按 DomainPlaybook 重核维护者、资格版本及有效期间，缺位时停写。Avatar 另按 RunAssignment 重核绑定。由 Ego 按首条偏好建档时重核该域仍无指定维护者及撤权历史，确认本人对首条偏好及 Ego 维护的明确批准，与条目同次建立唯一 DomainPlaybook 和初始资格。State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
 
 ## [workflow] PreferenceReview · 审阅、纠正与否决
 
 Implements: [Role: ROLES.Action.User]
+Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
 
 > Covers L1: CONTRACTS.CONTROL.CHANNELS, CONTRACTS.REFLECTION.CONTROL, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING
 
@@ -92,9 +97,12 @@ Implements: [Role: ROLES.Action.User]
 **Steps**
 
 1. User 可在统一视图浏览所有全局偏好与领域档案，含暂时无人维护的档案和本次决定未引用的条目。区分生效项、待批建议、已驳回或否决项和历史版本。可按决定查看实际引用、维护者及变更依据。只读审阅无需接管。
-2. User 可从选中条目直接接管，确认、手动提交纠正内容或一键否决，也可在接管时补充新的依据。一键否决同样作为提示插入 Ego 推理。State 在 Ego 提交的否决决定生效时保留对象与依据，立即排除该项并按 AssessImpact 同步标记受影响引用，等待长期修订期间也不得继续支配新决定。
+2. User 可从选中条目直接接管，确认、手动提交纠正内容或一键否决，也可在接管时补充新的依据。Ego 按 Takeover 区分否决现行项、驳回提案和提出替代内容。否决按本人所见条目及版本核对，不将旧版否决自动套用到另一版本。单纯保存或送达提示不改变偏好效力。
+
+   **否决现行项。** State 在本人否决决定生效的同次提交中关联原输入、条目与版本，按 ResolveRules 立即排除该项并按 AssessImpact 限制受影响的引用。无须待审提案、维护者在任或提交档案修订。保留原文和历史，不转移写权。更换或恢复维护者不恢复已否决项。
+
 3. 按 PreferenceWrite 的逐条审批要求展示建议和依据。每项批准或驳回均经 Takeover 核实生效，未表态项保持待批。驳回替代建议不改变原项效力，也不恢复已否决项。
-4. 涉及长期修订时，全局及 Ego 当前维护的单域由 Ego 反省；已分身领域由 Ego 提供纠偏反馈后交对应 Avatar 反省；缺位按 AttributeInput 保留依据。用户纠正涉及的新内容仍须按 PreferenceWrite 核验批准。确认不转移写入权，旧记录再次出现也不能撤销否决。
+4. 长期修订按 AttributeInput 归属与分派。只提出替代内容不自动否决原项。维护者缺位时保留纠正依据，后续写入仍须按 PreferenceWrite 核实合格来源、当前维护资格和逐条批准。确认不转移写入权，旧记录再次出现也不能撤销否决。
 
 ## [decision] ResolveRules · 本次适用规则
 
@@ -122,8 +130,26 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **Steps**
 
-1. 仅在单域与全局之间或不同领域间改变条目归属时使用本流程。Ego 重做去领域判断，记录原归属、目标归属、相关版本、证据和引用范围。仅属单域特化时按 DomainReflection 办理。仅 Emanate、Reabsorb 或联合变更造成维护者变化而适用域不变时按共同规则办理。
-2. 领域转全局必须有 User 接管输入支撑全局反省。Avatar 反馈或多个领域相似不能代替这一依据。全局转领域时，Ego 须依据 User 接管输入反省；已有分身时向目标 Avatar 给出明确反馈，未分身时由 Ego 按合格来源处理。已撤权且无人维护时保留依据，待获准接任后重新核对。
-3. 原维护者提出撤出，目标维护者提出接收，均须提供 PreferenceWrite 要求的合格来源。State 核实双方维护资格和 Avatar 的独立维护绑定。尚未分身且暂无档案的目标领域，可在迁移获批时由 Ego 按唯一归属登记档案，不另设岗。合并同一条目的撤出与接收，列明新旧归属、范围、版本与差异，经 ReviewOwnership 核对后由 User 按 PreferenceReview 逐条批准。仅批准 Emanate/Reabsorb 的维护资格切换不能改变条目适用域。
+1. 仅在单域与全局之间或不同领域间实际改变条目适用域时迁移。Ego 重做去领域判断，记录原归属、目标归属、相关版本、证据和引用范围。仅属单域特化时按 AttributeInput 分派，域不变而维护者变化时按 Emanate/Reabsorb 办理。
+2. 涉及全局时须有 User 接管输入支撑 Ego 反省，Avatar 反馈或多个领域相似不能代替。涉及单域的撤出与接收均按该域当前维护资格分别核实来源，缺位按 AttributeInput 保留依据。
+3. 原维护者提出撤出，目标维护者提出接收，均须提供 PreferenceWrite 要求的合格来源。State 核实双方维护资格和 Avatar 的独立维护绑定。接收方需由 Ego 按首条偏好建档时，以 PreferenceWrite 的建档条件核验接收资格，随迁移同次生效。合并同一条目的撤出与接收，列明新旧归属、范围、版本与差异，经 ReviewOwnership 核对后由 User 按 PreferenceReview 逐条批准。仅批准 Emanate/Reabsorb 的维护资格切换不能改变条目适用域。
 4. State 按 PreferenceWrite 核对批准、来源、双方资格、原版本、唯一归属、范围及最新否决。将该条目的撤出、接收和当前引用一次切换。保留历史及否决，仅在新范围内解析引用，不改变历史决定或扩大授权。
 5. 依据不全、资格失效或版本过期时保留原归属与已生效的撤权，待重新核实。否决不受迁移进度影响。
+
+## [workflow] MaintainExperience · 专业方法的验证、复用与收回
+
+Implements: [Role: ROLES.Action.Avatar]
+Implements: [Role: ROLES.Action.Ego]
+Implements: [Component: COMPONENTS.Infrastructure.State]
+
+> Covers L1: CONTRACTS.CONTINUITY.PROFESSIONAL_EXPERIENCE, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.CONTINUITY.REABSORB, CONTRACTS.CONTINUITY.IMPACT, CONTRACTS.ASSURANCE.REVIEW_REQUIRED
+
+**Rationale**: 执行结果能检验一种做法在什么条件下有效。本人愿意采纳何种取舍仍须有合格的意愿依据。
+
+**Steps**
+
+1. 提炼方法。获准负责该项专业工作的 Avatar 在有效委派内引用实际执行、结果与验收依据，说明方法、适用条件、限制和失效条件。Worker 可经 HandleReport 报告观察，不提交长期方法。Ego 据反馈调整规划与验收安排，专业判断仍交执行者。涉及本人偏好、授权或冻结约定的部分分开交 AttributeInput、DecideAuthority 或 RequestChange，不能随方法生效。
+2. 验证版本。Avatar 按适用条件给出可复核的样例、检查标准与实测结果。Ego 按 ReviewScope 确认覆盖，须独立核验时另派合格 Worker，按 ReviewGate 核实结论。State 按 RecordContracts 核对相应验证结论、职责版本、执行绑定及方法基准，条件齐备才登记该版本的已验证范围。未验证的候选仅供获准验证。纯方法改进无需逐条请批，不改变既定标准，也不替代实际成果的验收。
+3. 按需引用。后续执行者按本次任务核对适用条件。State 经 ProjectView 仅提供获准的必要内容，保留方法版本与使用方的依赖。跨工单引用不开放原件、私有上下文或评审禁传信息。引用不授予写权、业务权限或资源。依据不足、条件不符时不得沿用。
+4. 复核影响。来源、适用条件、权限或验证依据变化时，State 按 AssessImpact 限制受影响的使用，沿引用标明待核结论。Ego 组织复核，必要时按 TrackContinuation 接续。以新证据核清前不恢复依赖，修订后重新验证相应版本，历史据实保留。
+5. 收回与移交。职责缩减、移交或撤销生效时立即终止相应写权，保留获准留存的方法版本、来源和限制。仍有效的方法可由另获授权的执行者只读复用。只有获准负责该方法且具备有效委派的 Avatar 可提交后续版本。无人接任时保留历史，Ego 继续按 AssignWork 委派认知执行。
