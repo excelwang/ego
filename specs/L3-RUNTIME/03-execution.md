@@ -1,5 +1,5 @@
 ---
-version: 1.51.0
+version: 1.53.0
 ---
 
 # L3 · 委派、资料与执行
@@ -23,6 +23,7 @@ Ego 先按目标辨明本人必须或值得亲自完成的部分。需要本人�
 | 本人限定办理者 | 只在指定范围内选择。仍须满足下述条件，无法兼顾时暂停受限部分并报告 |
 | 参数和检查条件均确定的原子动作 | 允许直调时 Ego 可按 ExecuteAction 调度获准 Tool。写入另核授权 |
 | 独立验收或无事务独立核验 | 另派未参与相应执行、符合资格与隔离要求的 Worker。无合格人选时保留待核项，不以业务专属职责或代办资格替代 |
+| 原活动所需的认知取证 | 复用已覆盖取证的有效委派，否则沿原活动依据单独委派。适用专属职责时按下述专属与代办规则办理，其余可复用合格 Avatar，默认委派一个 Worker |
 | 业务认知执行落入已生效的专属职责 | 即使只办一次也交对应 Avatar。职责归属冲突先厘清 |
 | 无专属限制的业务认知执行 | 可复用职责匹配的合格 Avatar，其余一次性任务默认一个 Worker |
 | 目标、独立判断或权限边界无法兼顾 | 只拆分冲突部分。执行者不得兼任同一成果的独立验收者 |
@@ -50,7 +51,7 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Role: ROLES.Action.Worker]
 Implements: [Role: ROLES.Action.Avatar]
 
-> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.PROFESSIONAL_EXPERIENCE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.ASSURANCE.HANDOFF
+> Covers L1: CONTRACTS.CONTINUITY.JOB_EXECUTION, CONTRACTS.ASSURANCE.EVALUATION, CONTRACTS.CONTINUITY.GOAL, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY, CONTRACTS.ASSURANCE.FAILURE_LIMIT, CONTRACTS.ATTENTION.FILTER, CONTRACTS.CONTINUITY.PROFESSIONAL_EXPERIENCE, CONTRACTS.ASSURANCE.VERIFY, CONTRACTS.CONTINUITY.ROLE_SCOPE, CONTRACTS.ASSURANCE.HANDOFF, CONTRACTS.CONTINUITY.FACT_OWNER, CONTRACTS.CONTINUITY.COMMAND, CONTRACTS.CONTINUITY.BUNDLE
 
 **Rationale**: 同一执行者可承担多项工作，每次执行只继承本次委派的权限。
 
@@ -60,7 +61,7 @@ Implements: [Role: ROLES.Action.Avatar]
 
 **Steps**
 
-1. State 按 RecordContracts 核对活动依据，业务派工另核业务准入，对工作集合执行条件提交。按工作引用、职责、适用轮次与重试引用查重。分诊按 Triage，维护、核验和同轮补核按下文查重。核验 AssignWork 确认的委派和相应资格版本、适用的代办条件、能力、授权及适用的事务和交接限制。独立评审及补核另核实际评审者为符合 ReviewScope 的 Worker。正式重试按 RetryLimit 关联请求，首次启动前须有有效预留。按 AllocateResource 预留所需资源，与工作及唯一有效执行引用一并登记。
+1. State 按 RecordContracts 核对活动依据，业务派工另核业务准入，对工作集合执行条件提交。按工作引用、职责、适用轮次与重试引用查重。分诊按 Triage，维护、取证、核验和同轮补核按下文查重。核验 AssignWork 确认的委派和相应资格版本、适用的代办条件、能力、授权及适用的事务和交接限制。独立评审及补核另核实际评审者为符合 ReviewScope 的 Worker。正式重试按 RetryLimit 关联请求，首次启动前须有有效预留。按 AllocateResource 预留所需资源，与工作及唯一有效执行引用一并登记。
 2. State 按 RecordContracts 重核活动依据及适用的业务准入条件，确认委派有效且符合生效的急停与接管限制，Daemon 才按执行引用向宿主请求一次启动。进入或接续任务前 State 再核上述条件、实际身份、位置与隔离，按 Handoff 核齐当前步骤依赖的成果及适用的交接条件，绑定工单、执行引用、ProjectView 和权限。本地实例在 ClaimLocalWork 领取时完成绑定。正式重试按 RetryLimit 核验启动与计次。重复实例或任一核验失败均不得进入任务。
 3. State 和 Tool 每次访问、提交和动作发起均核验当前绑定与适用版本，使用上游成果时重核本步骤、接收者及用途对应的放行版本。宿主隔离上下文、文件和网络，禁止跨工单读取或绕过受控入口。命中已生效的提交暂停时仅按 Takeover 的隔离计算条件保留进度。授权或隔离失效时立即阻断相关访问与执行。
 4. State 核对交付者、范围与版本后留存交付依据，生效前按 Takeover 和 RecordContracts 重核，Ego 按原委派核实内容。结束、中止、撤权、接替或按 Transition 归档时，State 同时停用对应委派、启动资格和执行绑定，保留历史启动凭据，按 TrackContinuation 移交未结责任。Daemon 取消排队启动、停止运行实例并清理临时环境。按 AllocateResource 核销实际用量并释放已确认未用的部分。迟到结果只留证，真实外部效果仍须核实。
@@ -73,6 +74,10 @@ Implements: [Role: ROLES.Action.Avatar]
 - 偏好维护以 DomainPlaybook 的领域标识、当前维护者和资格版本为准，另核本次 Job 绑定。Avatar 按 DomainReflection、PreferenceWrite 或 TransferPreference 办理。未生效的职责提案不提供维护或访问资格；必要的接收条件核验沿原获准活动办理。
 - 事实维护按 ReconcileFact 核验登记的 Avatar、有效任职与维护范围，以事实、归属版本和本次核实依据区分工作。经 SharedRecord 报告差异，事实值仅经 ReconcileFact 更新。事实维护与档案维护的资格不可互用。
 - 专业方法按 MaintainExperience 核对获准负责的专业职责、方法与验证依据版本。已有业务委派覆盖本次操作时复用其绑定，单独整理或复核时才另作维护委派。偏好或事实维护资格不能代替专业职责。
+
+**单独取证。** Ego 沿原活动的有效依据明确证据缺口、获准来源、用途与范围。State 按 RecordContracts 核对原活动的专有条件及版本，按原依据、待查项、用途和材料版本查重，复用仍匹配的进度与成果。事实维护核对事实与归属，目标复核核对跟踪资格与本次复核责任，归档后查证核对未结效果及责任。无需为取证建立事务或 Fact。确需新增业务办理时交 Triage。
+
+认知取证属于执行。需要派工时，Ego 按 AssignWork 选择执行者，绑定原依据，按 ProjectView 提供资料。受派者经 SharedRecord 向原活动提交出处、证据、差异及候选解释。原流程按 ReviewScope 核实后采信，须独立核验时另派未参与相应执行的合格 Worker。原用途撤出、依据或资格失效时停用对应绑定，迟到结果仅留证。
 
 **无事务独立核验。** Ego 按 ReviewScope 另派未参与执行且满足累计隔离要求的 Worker。State 按 RecordContracts 的核验依据、核验项及实际补证或修正版本查重，复用有效进度或结论。待核须补齐所缺条件或有中断接续依据。隔离失效时，已核实的泄露范围及符合 ReviewScope 的新评审者和隔离方案可作为补核依据。未达标须有修正依据，换人或换编号不能重发相同核验。仅在 ReviewScope 确认继续投入后派发。按 ProjectView 发放资料，按 VerifyResult 核验，经 SharedRecord 回交。核验不继承原工单的业务或维护资格。
 
@@ -103,7 +108,7 @@ claimLocalWork(工单或动作引用, 工作与步骤, 输入版本, 执行代�
 1. **就绪。** 由已到达任务入口的本地实例或直调本地计算的 Tool 领取。Daemon 不代领。排队、拉起进程、核权、准备输入和预留均不算启动。就绪与运行只描述本次执行，不改变事务生命周期。
 2. **条件领取。** State 按实际工作和步骤查重，核对当前执行代次、实例身份、输入版本和未关闭状态。委派重核 RunAssignment 的启动准入、位置和隔离条件，直调重核 ExecuteAction 的共用条件。同步核实有效限制和 AllocateResource 额度。换实例或换入口不产生另一份工作。
 3. **原子进入。** 对当前工作版本做比较并交换（CAS）。在同一提交中将就绪转为运行、绑定执行实例、登记启动凭据并更新接续责任。正式重试同时核验 RetryLimit 的启动及计次条件，首次启动同次按 ReviewGate 分配复验轮次，任一条件失败均不进入。以 [CommitHistory](06-records.md) 的提交点为启动时点。实例须确认本次提交及绑定仍有效才可计算。重送仅返回当前有权查看的原凭据与进度，禁止再次启动或恢复过期绑定。
-4. **中断查证。** 回执丢失先按提交标识核对可信历史。已提交则保留启动事实，即使尚无产出。仅当该工作从一开始就受领取协议约束、确认未提交且已阻止迟到领取时，才能据此判定未启动。旧协议遗留的启动疑点仍须单独查证。无法核实时保留占用和查证待办。
+4. **中断查证。** 回执丢失先按提交标识核对可信历史。已提交则保留启动事实，即使尚无产出。仅在能证明本次执行从一开始就受可核实的领取协议约束、确认未提交且已阻止迟到领取时，才可据此判定未启动。缺少领取记录本身不足以排除启动。无法核实时保留占用和查证待办。
 5. **接续。** 可复用进度按工作、步骤、输入版本和执行代次留存检查点。RecoverAffair 核实旧执行已隔离、实际影响和检查点适用性后，新实例按领取条件重核并绑定新代次，关联原启动凭据。无可复用进度且必须重来时，正式重试按 RetryLimit 的不可接续规则结清。实际机时和费用按凭据单独核销。
 
 本地领取只证明进入任务。工单内的工具调用仍按 ExecuteAction 核验。使用外部服务或产生业务效果时，实际发起与结果仍分别由 DispatchAttempt 和 ReconcileAction 核实。
@@ -161,7 +166,7 @@ Implements: [Role: ROLES.Action.Avatar]
 4. 采用专业判断前按 ReviewScope 确认核验要求。唯一维护者按 RecordContracts 提交核实依据、适用期间及当前归属与事实版本。State 在同一次提交中核对资格与版本。由 Ego 维护且依据齐备时可随首次登记提交事实值，以本次核实的初始归属和新建标记为准。提交者为 Avatar 时，State 另核 RoleRegistration 中的有效任职及版本和 RunAssignment 的有效绑定。拒绝越权、版本冲突及重复现行记录。变化同步交 AssessImpact 标记受影响引用并复核，冻结历史保持原貌。
 5. 事实更新不触发长期偏好修订。若依据来自 User 接管，Ego 可另按 AttributeInput 判断是否反省。未决事实冲突同样交 AssessImpact。
 
-**维护与取证。** Ego 在自己的维护范围内可按 AssignWork 直接调度已获准且参数与检查条件均确定的工具动作。需认知执行时仍须委派，独立核验另派合格 Worker。Avatar 在归属生效后经 RunAssignment 取得独立维护工单，首次写入事实值也须核对绑定。关联事务全部归档后仍沿用有效归属，按 RecordContracts 核实维护依据，不沿用旧业务工单或另行立项。Worker 提交证据或差异不取得维护权。涉及已归档交付的纠正工作按 AssessImpact 另行处理。
+**维护与取证。** Ego 在自己的维护范围内可按 AssignWork 直接调度已获准且参数与检查条件均确定的工具动作。取证涉及认知执行时按 AssignWork 和 RunAssignment 委派。单独取证不取得事实写权。Avatar 在归属生效后经 RunAssignment 取得独立维护工单，首次写入事实值也须核对绑定。关联事务全部归档后仍沿用有效归属，按 RecordContracts 核实维护依据，不沿用旧业务工单或另行立项。涉及已归档交付的纠正工作按 AssessImpact 另行处理。
 
 **非个人共享事实的维护资格与执行绑定。** 任职、事实归属及本次工单分别核验。
 
