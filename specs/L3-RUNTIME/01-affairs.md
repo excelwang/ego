@@ -1,10 +1,10 @@
 ---
-version: 1.37.0
+version: 1.38.0
 ---
 
 # L3 · 信号与事务生命周期
 
-本组规格承接 L0 v1.20.0、L1 v1.38.0 和 L2 v1.36.0。八份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)、[本地机要处理](07-confidential-admin.md)和[动作投递与对账](08-dispatch.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.20.0、L1 v1.38.0 和 L2 v1.37.0。八份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)、[本地机要处理](07-confidential-admin.md)和[动作投递与对账](08-dispatch.md)。接口签名描述逻辑输入和结果，不限定编程语言。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
@@ -176,7 +176,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Rationale**: 资源有限时，选择一项工作也会改变其他事项的成本和风险。
 
-1. 找出共享资源、期限或承诺的事务。按 ResolveRules 核对已确认目标、长期取舍及现实限制，逐项比较收益、风险、期限和推迟其他工作的代价。按 AllocateResource 核对相关时段的实际可用量。排序结果不能直接挪用已有占用。
+1. 找出共享资源、期限或承诺的事务。按 ResolveRules 核对已确认目标、长期取舍及现实限制，逐项比较收益、风险、期限和推迟其他工作的代价。按 AllocateResource 核对相关时段的实际可用量，扣除未结义务的恢复预留。排序结果不能直接挪用已有占用或恢复预留。
 2. 能在授权内调整时，记录排序、理由、受影响的事项和调整后的安排，同步相应的监听条件。调整不能跳过冻结约定、审批或验收。
 3. 涉及 User 保留决定、已确认承诺或无法权衡的冲突时，维持原约定，暂停冲突动作，按 DecideAuthority 一并呈现可选安排及各自后果。把同一待决事项关联到受影响的事务，按 Transition 分别保留其余限制。User 拍板后按最新事实和授权重新核对。
 
@@ -243,7 +243,7 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Steps**
 
-1. 按当前有效的整体完成标准逐项核对产物、验收结论、未决变更和必要的现实结果。完成归档时，State 按 RecordContracts 核实业务准入，按 MaintainBundle 和 ReviewGate 重核适用的证据包与成果，无阶段事务同样适用。若采用阶段，只有已过门禁的里程碑可作为完成依据。
+1. 按当前有效的整体完成标准逐项核对产物、验收结论、未决变更和必要的现实结果。完成归档时，State 按 RecordContracts 核实业务准入，按 TrackQuery、MaintainBundle 和 ReviewGate 重核适用的集合依据、证据与成果，无阶段事务同样适用。若采用阶段，只有已过门禁的里程碑可作为完成依据。
 2. 缺少证据时说明缺口，继续办理或依 Transition 等待。提交动作的回执不能代替其后应发生的现实结果。
 3. 全部满足时由 Ego 给出完成结论，State 经 Transition 保留依据并只读归档。终止与放弃按 Transition 分别归档。归档本身不触发偏好写入。伴随的 User 接管输入交 AttributeInput，Ego 对具名 Bot 的验收反馈交 DomainReflection，二者分别保留来源。
 
