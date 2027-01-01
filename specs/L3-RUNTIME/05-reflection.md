@@ -1,5 +1,5 @@
 ---
-version: 1.31.0
+version: 1.34.0
 ---
 
 # L3 · 反省、偏好、当次裁决与专业经验
@@ -59,15 +59,15 @@ Implements: [Role: ROLES.Action.Ego]
 
 **Rationale**: 单个维护者未必可见其他档案中的同义规则。
 
-1. 请批前按 ReviewScope 核对所依赖的专业判断，由本地 Ego 比对全局和各领域的有效项、待审项及否决记录。比较适用对象、条件、实际约束与预期效果。待审项仅用于发现冲突，不参加事务决策。
+1. 请批前按 ReviewScope 核对所依赖的专业判断，本地 Ego 通过 [TrackQuery](06-records.md) 取得全局和各领域的有效项、待审项及否决记录，按同一快照比较适用对象、条件、实际约束与预期效果。待审项仅用于发现冲突，不参加事务决策。
 2. 同义项指向唯一原项，重复提案合并为一个待审目标，由有权者提案。条件交叠且效果冲突时先厘清范围，无法判断则暂缓请批。领域特化只保留引用及独有差异。同一领域不得按条目分配写权。仅维护者变化按 Emanate/Reabsorb 核对资格切换条件，条目实际适用域迁移按 TransferPreference 整体检查。
-3. 记录归属结论、对应差异、所涉领域档案的维护资格版本及相关条目版本。Ego 依次复核上次审查后的变化，重叠时重审归属，范围不清时全面比对。只向提案者反馈必要的归属结论，不开放其他档案或替其改写。
+3. Ego 保留审查所用的快照引用和归属结论，列明可能重叠的对象与条件、排除依据及所涉条目与维护资格版本。State 按 TrackQuery 从该快照起跟踪可能影响归属、适用范围、唯一性或否决效力的候选集合，含空集。不能仅按档案划界。Ego 按序复核相关差异，范围不清时全面比对。仅向提案者反馈必要的归属结论，不开放其他档案或替其改写。
 
 ## [algorithm] PreferenceWrite · 唯一写入权校验
 
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY
+> Covers L1: CONTRACTS.PREFERENCE_AUTHORITY.GLOBAL_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.DOMAIN_WRITER, CONTRACTS.PREFERENCE_AUTHORITY.APPROVAL, CONTRACTS.PREFERENCE_AUTHORITY.REVIEW_SCOPE, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.PREFERENCE_AUTHORITY.WORKER_READ_ONLY
 
 **Rationale**: 审阅、指挥、引用与持久修订具有不同权限。
 
@@ -82,7 +82,7 @@ write(维护者, 偏好归属, 目标与原版本或新建标记, 反省依据, 
 2. 采用无事务核验依据时按 ReviewGate 重核。核对修订目标、现有归属和 ReviewOwnership 的结论。未审查时先交 Ego 核对。执行环境、工单归属或原文访问权都不能代替偏好维护权。已有归属的规则不能另建可写副本。归属不明、基准变化或与 User 的有效否决冲突时不写入，退回相应维护者重新判断。
 3. **逐条审批。** 新增（含首条）、修改、删除、迁移均须逐条列明条目、维护者、范围、来源、操作、基准版本或新建标记及前后差异。按实际差异形成或复用提案，缺少明确批准时仅保留待批建议。Ego 按 DecideAuthority 核实待决项，经 RequestTakeover 邀请本人按 PreferenceReview 审阅。删除待批期间旧项仍可适用，已否决的除外。
 4. State 依据 Ego 按 Takeover 提交的处理结果及真实 User_Takeover 记录核对逐条审批所列具体变更。按 APPROVAL 和 PENDING 区分明确批准与其他输入。同次接管已明确批准完全匹配的变更时无需重复请批。
-5. State 在一次提交中核对 Ego 复核所依据的最近一次生效记录、相关版本、唯一维护者、逐条批准及最新否决。若已有其他变更先行生效，交 Ego 仅复核新增差异。User 否决现行项不等待此流程。生效变化涉及旧引用时同步按 AssessImpact 标记。待生效提案只有在所批基准、维护者、范围或差异改变时才须重新请批。Emanate/Reabsorb 仅切换维护资格不改变已生效条目的批准和版本。普通变更由唯一维护者提交。已有领域档案时，按 DomainPlaybook 重核维护者、资格版本及有效期间，缺位时停写。Avatar 另按 RunAssignment 重核绑定。由 Ego 按首条偏好建档时重核该域仍无指定维护者及撤权历史，确认本人对首条偏好及 Ego 维护的明确批准，与条目同次建立唯一 DomainPlaybook 和初始资格。State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
+5. State 在同一提交中核对 ReviewOwnership 确定的候选集合及相关条目版本、唯一维护者、逐条批准和最新否决。按 TrackQuery 核对新增、修改、删除和迁移。已有依据证实无关的变化不触发复核。相关版本变化或不能排除影响时，暂停相应写入，交 Ego 按 ReviewOwnership 复核后重验。User 否决现行项不等待此流程。生效变化涉及旧引用或 ResolveRules 确定的适用集合时同步按 AssessImpact 标记。待生效提案只有在所批基准、维护者、范围或差异改变时才须重新请批。Emanate/Reabsorb 仅切换维护资格不改变已生效条目的批准和版本。普通变更由唯一维护者提交。已有领域档案时，按 DomainPlaybook 重核维护者、资格版本及有效期间，缺位时停写。Avatar 另按 RunAssignment 重核绑定。由 Ego 按首条偏好建档时重核该域仍无指定维护者及撤权历史，确认本人对首条偏好及 Ego 维护的明确批准，与条目同次建立唯一 DomainPlaybook 和初始资格。State 同步更新版本和审计依据。删除保留历史，同一批准只生效一次。迁移按 TransferPreference 整体切换。
 
 ## [workflow] PreferenceReview · 审阅、纠正与否决
 
@@ -96,10 +96,10 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **Steps**
 
-1. User 可在统一视图浏览所有全局偏好与领域档案，含暂时无人维护的档案和本次决定未引用的条目。区分生效项、待批建议、已驳回或否决项和历史版本。可按决定查看实际引用、维护者及变更依据。只读审阅无需接管。
+1. User 可在统一视图浏览所有全局偏好与领域档案，含暂时无人维护的档案和本次决定未引用的条目。区分生效项、待批建议、已驳回或否决项和历史版本。可按决定查看实际引用、维护者及变更依据。只读审阅及展开原始依据按 [InspectAffair](02-control.md) 的本人带外查阅条件办理。
 2. User 可从选中条目直接接管，确认、手动提交纠正内容或一键否决，也可在接管时补充新的依据。Ego 按 Takeover 区分否决现行项、驳回提案和提出替代内容。否决按本人所见条目及版本核对，不将旧版否决自动套用到另一版本。单纯保存或送达提示不改变偏好效力。
 
-   **否决现行项。** State 在本人否决决定生效的同次提交中关联原输入、条目与版本，按 ResolveRules 立即排除该项并按 AssessImpact 限制受影响的引用。无须待审提案、维护者在任或提交档案修订。保留原文和历史，不转移写权。更换或恢复维护者不恢复已否决项。
+   **否决现行项。** State 在本人否决决定生效的同次提交中关联原输入、条目与版本，按 ResolveRules 立即排除该项并按 AssessImpact 限制受影响的引用。无须待审提案、当前维护者或档案修订。保留原文和历史，不转移写权。更换或恢复维护者不恢复已否决项。
 
 3. 按 PreferenceWrite 的逐条审批要求展示建议和依据。每项批准或驳回均经 Takeover 核实生效，未表态项保持待批。驳回替代建议不改变原项效力，也不恢复已否决项。
 4. 长期修订按 AttributeInput 归属与分派。只提出替代内容不自动否决原项。维护者缺位时保留纠正依据，后续写入仍须按 PreferenceWrite 核实合格来源、当前维护资格和逐条批准。确认不转移写入权，旧记录再次出现也不能撤销否决。
@@ -109,13 +109,14 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 Implements: [Role: ROLES.Action.Ego]
 Implements: [Component: COMPONENTS.Infrastructure.State]
 
-> Covers L1: CONTRACTS.REFLECTION.PRECEDENCE, CONTRACTS.REFLECTION.APPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.PENDING
+> Covers L1: CONTRACTS.REFLECTION.PRECEDENCE, CONTRACTS.REFLECTION.APPLICATION, CONTRACTS.PREFERENCE_AUTHORITY.PENDING, CONTRACTS.CONTINUITY.IMPACT
 
 **Rationale**: 解决具体冲突不会改变偏好的归属。
 
 - State 按 RecordContracts 筛选有效规则。Ego、Avatar 和 Worker 自主应用日常惯例，按任务关联所用偏好版本，无需为每处措辞或操作单独说明。关键取舍、涉及授权边界或存在冲突时，记录实际适用项及版本、范围、选择与理由。仅加载不代表实际采纳。
-- State 在采纳决定时核对当前版本及效力，对已判明的冲突按 PRECEDENCE 核验所选项。违反顺序、依据缺失或过期、冲突未决时拒绝相关决定并退回判断者。较低层可补充不冲突的细节。同级冲突由责任角色厘清范围或按下述流程上报。不得借推断、模板、摘要或历史记录恢复已排除内容。
-- Ego 将已核实的现实处境与仍适用的用户决定、获批偏好一并用于本次取舍。避免要求 User 重述。处境变化重新判断适用性，不自动产生新的意愿或授权。ReviewGoals 和 Prioritize 引用当次决定与适用的已批准偏好，目标记录不得另存通用取舍规则。偏好失效按 AssessImpact 复核依赖它的安排。
+- 取舍依赖当前适用的偏好时，沿原任务或决定明确对象、用途、领域和适用条件。State 按 TrackQuery 核对相关全局与领域偏好的动态集合，包括空集。沿原决定保存范围、集合版本及实际引用，按 ProjectView 仅提供获准内容。新增、迁移、适用范围或效力变化时，按变化前后的范围核对待采纳决定及仍依赖该取舍的待执行步骤。不能排除影响时按 AssessImpact 限制相关使用并复核，已证实无关的继续。
+- State 在采纳决定和依此执行前核对适用集合、条目版本及效力，对已判明的冲突按 PRECEDENCE 核验所选项。违反顺序、依据缺失或过期、冲突未决时拒绝相关决定并退回判断者。较低层可补充不冲突的细节。同级冲突由责任角色厘清范围或按下述流程上报。不得借推断、模板、摘要或历史记录恢复已排除内容。
+- Ego 将已核实的现实处境与仍适用的用户决定、获批偏好一并用于本次取舍。避免要求 User 重述。处境变化重新判断适用性，不自动产生新的意愿或授权。ReviewGoals 和 Prioritize 引用当次决定与适用的已批准偏好，目标记录不得另存通用取舍规则。偏好变化不改写历史决定、已成立的约定或义务。
 - 无法消解的冲突由执行者报告 Ego，确需 User 判断时按 DecideAuthority 处理。Ego 向下传达适用约束，无需开放无关档案。
 - 裁决只在本次范围内有效，保留所依据的规则引用。即使接管指令优先，改变冻结约定仍须经过 RequestChange，对外动作仍要通过 ExecuteAction。
 
@@ -148,8 +149,8 @@ Implements: [Component: COMPONENTS.Infrastructure.State]
 
 **Steps**
 
-1. 提炼方法。获准负责该项专业工作的 Avatar 在有效委派内引用实际执行、结果与验收依据，说明方法、适用条件、限制和失效条件。Worker 可经 HandleReport 报告观察，不提交长期方法。Ego 据反馈调整规划与验收安排，专业判断仍交执行者。涉及本人偏好、授权或冻结约定的部分分开交 AttributeInput、DecideAuthority 或 RequestChange，不能随方法生效。
-2. 验证版本。Avatar 按适用条件给出可复核的样例、检查标准与实测结果。Ego 按 ReviewScope 确认覆盖，须独立核验时另派合格 Worker，按 ReviewGate 核实结论。State 按 RecordContracts 核对相应验证结论、职责版本、执行绑定及方法基准，条件齐备才登记该版本的已验证范围。未验证的候选仅供获准验证。纯方法改进无需逐条请批，不改变既定标准，也不替代实际成果的验收。
-3. 按需引用。后续执行者按本次任务核对适用条件。State 经 ProjectView 仅提供获准的必要内容，保留方法版本与使用方的依赖。跨工单引用不开放原件、私有上下文或评审禁传信息。引用不授予写权、业务权限或资源。依据不足、条件不符时不得沿用。
+1. 提炼候选。获准负责该项专业工作的 Avatar 在有效委派内引用实际执行、结果与验收依据，说明方法、适用条件、限制和失效条件。候选保留版本和待核项，未验证的部分仅供获准验证。Worker 可经 HandleReport 报告观察，不提交长期方法。Ego 据反馈调整规划与验收安排，专业判断仍交执行者。涉及本人偏好、授权或冻结约定的部分分开交 AttributeInput、DecideAuthority 或 RequestChange，不能随方法生效。
+2. 验证或重验。Ego 明确候选版本、待核项及获准材料，按 RunAssignment 委派获准负责该方法的 Avatar。旧验证依据已失效时仍可据其定位待核项，不得沿用失效结论。Avatar 按适用条件给出可复核的样例、检查标准与实测结果。Ego 按 ReviewScope 确认覆盖，须独立核验时另派合格 Worker，按 ReviewGate 核实结论。State 按 RecordContracts 核对职责版本、执行绑定及方法基准，仅登记有效结论覆盖的候选版本和适用范围，其余部分保留待核或未通过的依据。纯方法改进无需逐条请批，不改变既定标准，也不替代实际成果的验收。
+3. 按需引用。后续执行者按本次任务核对适用条件。State 核实方法版本和验证依据仍有效、已验证范围覆盖本次用途后，经 ProjectView 仅提供获准的必要内容，保留方法版本与使用方的依赖。跨工单引用不开放原件、私有上下文或评审禁传信息。引用不授予写权、业务权限或资源。依据不足、条件不符时不得沿用。
 4. 复核影响。来源、适用条件、权限或验证依据变化时，State 按 AssessImpact 限制受影响的使用，沿引用标明待核结论。Ego 组织复核，必要时按 TrackContinuation 接续。以新证据核清前不恢复依赖，修订后重新验证相应版本，历史据实保留。
 5. 收回与移交。职责缩减、移交或撤销生效时立即终止相应写权，保留获准留存的方法版本、来源和限制。仍有效的方法可由另获授权的执行者只读复用。只有获准负责该方法且具备有效委派的 Avatar 可提交后续版本。无人接任时保留历史，Ego 继续按 AssignWork 委派认知执行。
