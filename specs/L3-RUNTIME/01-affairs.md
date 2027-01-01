@@ -1,10 +1,10 @@
 ---
-version: 1.33.0
+version: 1.34.0
 ---
 
 # L3 · 信号与事务生命周期
 
-本组规格承接 L0 v1.18.0、L1 v1.35.0 和 L2 v1.32.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
+本组规格承接 L0 v1.19.0、L1 v1.36.0 和 L2 v1.33.0。七份文件分别规定事务、[接管与授权](02-control.md)、[委派与执行](03-execution.md)、[独立验收](04-assurance.md)、[反省与偏好](05-reflection.md)、[逻辑对象](06-records.md)和[本地机要处理](07-confidential-admin.md)。接口签名描述逻辑输入和结果，不限定编程语言。
 
 ## [interface] ObserveSignal · 外部信号与校验
 
