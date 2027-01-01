@@ -1,5 +1,5 @@
 ---
-version: 1.18.0
+version: 1.19.0
 ---
 
 # L3 · 发票报销
@@ -16,7 +16,7 @@ Implements: [Role: ROLES.Demo.Ego]
 
 **Steps**
 
-1. Ego 按 ObserveSignal 约定电子发票（PDF、OFD）和行程单的来源、账期、只读范围与触发条件。采集、关账告警和交单分别核权。Ego 按 DecideAuthority 预先核定查询参数和告警字段各自允许的组合与取值范围。State 逐次匹配实际值，越界或需新判断时停查或停发并记录缺口。
+1. Ego 按 ObserveSignal 约定电子发票（PDF、OFD）和行程单的来源、账期、只读范围与触发条件。采集、关账告警和交单分别核权。外部采集许可不含隐私目录读写权。需收存或调取目录内票据时，按 AssignSecretary 委派秘书，缺位时保留待办，目录外获准的查询和关账告警继续。Ego 按 DecideAuthority 预先核定查询参数和告警字段各自允许的组合与取值范围。State 逐次匹配实际值，越界或需新判断时停查或停发并记录缺口。
    - 轮询或补查由 Daemon 凭有效 Watch 经 ActionGrant 和 ExecuteAction 查询。采集权限不足时停查，可补授权时按 DecideAuthority 沿原委托或 Watch 请批，无需预建报销事务。按账期区分已核实无票和缺少覆盖，两者均不取消下期归集。User 可在接管时提交纸票、定额票、登机牌、水单与会议通知。
    - 按月度、年度关账时间和补件、填单、验收、审批与交单耗时，经 [WatchTiming](../../specs/L3-RUNTIME/01-affairs.md) 约定预警点并说明告警依赖。Ego 无响应时，Daemon 凭关账 Watch 发送获准的基础告警，不附票据、金额或申请明细。渠道受限或中断时按 WatchTiming、Takeover 和 WakeAgents 处理。恢复后核对漏报区间、在途交单和剩余时间，补报影响。时间不足时报告未结申请、缺口及补救。临近关账不等于超期。
 2. Ego 经 Triage 按差旅、会议、采购或测试等事由核对目标，关联原件与提取字段。采集不授权填单。确认报销目标已立项后，列明材料、条件与补件责任，经 AssignSecretary 委派本地机要秘书核对票据。
@@ -40,7 +40,7 @@ Implements: [Role: ROLES.Demo.Bot]
 2. 依据该申请适用的单位制度确定取值日期。若按出差日期填报，调动前在甲单位出差、调动后在乙单位出差的两笔记录分别引用相应期间的单位。模板不得默认填写当前单位，已归档的凭证保留原貌。
 3. 同期任职证明相互矛盾或缺少适用记录时，暂停受影响字段的填报，提交出处给 Ego 按 [ReconcileFact](../../specs/L3-RUNTIME/03-execution.md) 核实。秘书可继续整理无关票据。核实后仅由 Ego 维护个人事实，秘书重核关联表单，Ego 复核证据包。
 4. 先核对制度规定的附件顺序和表单格式。可选部分按 HandleConfidentialAdmin 处理。若本次已确认按行程排序，秘书须标明与按金额排序偏好的冲突及本次选择依据，按 ResolveRules 核验后生成草稿。单位变化不改变风险偏好。
-5. 将草稿、材料版本和缺口经 SharedRecord 交回。预算归属未定时留待核实，待 ClaimMaterials 确定科目后按决定补填。需要向专业执行者提供资料时，按权限裁剪，脱敏或还原按 AssignSecretary 分工。明确映射可直调本地 Tool，还原后按 RestoreFields 核对版本和字段差异。交单前秘书仍须将最终表单与原始凭证逐项核对。秘书不批准交单或付款，退补重新核实受影响字段。
+5. 将草稿、材料版本和缺口经 SharedRecord 交回。预算归属未定时留待核实，待 ClaimMaterials 确定科目后按决定补填。需要向专业执行者提供资料时，按权限裁剪，脱敏或还原按 AssignSecretary 分工。明确映射按 AssignSecretary 的机要步骤分工调用本地 Tool，还原后按 RestoreFields 核对版本和字段差异。隐私目录内的票据仅由秘书提供获准的脱敏协作版本，财务判断或独立核验缺证时不得直接取原件。交单前秘书仍须将最终表单与原始凭证逐项核对。秘书不批准交单或付款，退补重新核实受影响字段。
 
 ## [workflow] InvoiceIdentity · 核实票据、交单与到账归属
 
